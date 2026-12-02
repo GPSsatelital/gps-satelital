@@ -1702,3 +1702,25 @@ aprobadas y no se borran. El SQL para volver a ponerlas, con sus textos, está e
 **Lo que no cambia:** el aviso de recolección (`aviso_recoleccion_v1`), la moto retenida, el estado de cuenta, el
 cálculo de cuánto debe y la vitrina de ZALA. Las nuevas empiezan por `cobro_`, así que ZALA las sigue contando como
 cobro (un contacto al día, el horario y el freno de ráfaga, igual que antes).
+
+### D-097 · 1-dic-2026 · La pestaña de Deudas muestra todas las deudas con su historia, y el cambio a mano de una deuda siempre deja rastro
+**De dónde sale:** pedido del dueño el 1-dic, a partir de SAMIR LLAMAS (IGJ83I): quitarle una lavada que nunca se hizo
+y «mejorar al máximo la sección de deudas», porque cuando una deuda pasa a otro lado (al acuerdo, pagada, quitada) ya
+no se ve su historial. Se midió la flota: la pestaña salía vacía en 105 contratos, y los 4 supervisores que pueden
+editar deudas perdían la notica del cambio sin aviso (de 262 noticas de deudas, ninguna edición era de ellos).
+**Qué se decidió** (cada punto, en la opción recomendada, de a una pregunta):
+1. **Deudas ahora; lo demás aparte.** El rastro de las recogidas, las entregas y los acuerdos es otra tarea.
+2. **Cartera y la Ficha del cliente usan la misma pieza** (`DeudasConHistoria`): arriba «Deudas por cobrar hoy» con
+   su total; abajo, por grupos, las que están dentro del acuerdo, las rodadas, las pagadas y las quitadas. Al tocar
+   una sale su historia: quién la anotó, los cambios a mano, si entró al acuerdo y cómo va.
+3. **Solo lo seguro:** la historia no adivina con qué pago se pagó cada deuda (hoy la base no lo guarda).
+4. **Las noticas, siempre y para todos:** quien puede editar deudas deja su notica a su nombre (el SUBADMIN, solo en
+   sus contratos), la notica dice de cuál deuda es, y la lee quien puede ver esa deuda. Migración 231.
+5. **La ventana de editar muestra y avisa:** «el cliente ya abonó $X», y antes de guardar avisa si el cambio borra
+   abonos. Se puede guardar igual. Quitar una deuda con abonos también avisa.
+6. **Quitar una deuda ya pagada** (que su plata vuelva a saldo a favor): aparte, después, junto con guardar con qué
+   pago se pagó cada deuda.
+**Cómo volver atrás:** la cabecera de la 231 tiene el SQL para quitar las dos reglas y la función; la columna
+`deuda_id` puede quedarse. La pantalla vuelve con el commit anterior.
+**Lo que no cambia:** el motor de reparto, `loQueDebe`, las cifras que se cobran, «Registrar deuda», Inmovilizaciones,
+el número de la pestaña y la vitrina de ZALA (C29 del diccionario: ZALA no lo lee).

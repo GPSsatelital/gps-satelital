@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ImgPrivada from "../components/ImgPrivada";
 import FotoCliente from "../components/FotoCliente";
 import { IdCard, Phone, MessageCircle, MapPin } from "lucide-react";
@@ -17,6 +17,8 @@ import { useTaller } from "../hooks/useTaller";
 import { usePrestamosDoc } from "../hooks/usePrestamosDoc";
 import { useCesiones, contratosDeCliente, esDeSuTramo, cesionPendienteDeCliente } from "../hooks/useCesiones";
 import LineaTiempo from "../components/LineaTiempo";
+import DeudasConHistoria from "../components/DeudasConHistoria";
+import type { NotaDeuda } from "../utils/historiaDeudas";
 import LibroSemanas from "../components/LibroSemanas";
 import { formatDiaPago } from "../utils/cicloPago";
 import { elegirConvenioPorCobrar } from "../utils/convenioPorCobrar";
@@ -291,6 +293,15 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
       .sort((a, b) => b.created_at.localeCompare(a.created_at)),
     [convenios, contratoIds, clienteId, contratos, cesiones]
   );
+  // Pestaña Deudas: la placa de cada deuda (puede tener varios contratos) y solo las noticas de
+  // cuando el contrato era suyo (cesiones), igual que las deudas de arriba.
+  const placaDeContrato = useCallback((contratoId: string) => {
+    const c = contratos.find(x => x.id === contratoId);
+    return c?.moto_id ? motos.find(m => m.id === c.moto_id)?.placa : undefined;
+  }, [contratos, motos]);
+  const notaEsDeSuTramo = useCallback((n: NotaDeuda) =>
+    esDeSuTramo(clienteId, n.contrato_id, n.created_at, contratos, cesiones),
+    [clienteId, contratos, cesiones]);
   const visitasCliente = useMemo(() =>
     visitas.filter(v => v.cliente_id === clienteId).sort((a, b) => b.fecha.localeCompare(a.fecha)),
     [visitas, clienteId]
@@ -1019,28 +1030,14 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
 
       {/* ── Tab: Deudas ── */}
       {tab === "deudas" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {deudasCliente.length === 0 ? (
-            <Card><div style={{ textAlign: "center", padding: "32px 0", color: "var(--muted)" }}>Sin deudas registradas.</div></Card>
-          ) : deudasCliente.map(d => {
-            const ec = d.estado === "pendiente" ? { bg: "var(--bad-soft)", color: "var(--bad-ink)" } : d.estado === "en_convenio" ? { bg: "var(--warn-soft)", color: "var(--warn-ink)" } : d.estado === "rodada" ? { bg: "var(--accent-soft)", color: "var(--accent-ink)" } : { bg: "var(--ok-soft)", color: "var(--ok-ink)" };
-            return (
-              <Card key={d.id} borderColor={ec.color}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 14, color: "var(--text)", marginBottom: 4 }}>{d.descripcion}</div>
-                    <div style={{ fontSize: 12, color: "var(--muted)" }}>{d.concepto.replace(/_/g, " ")}</div>
-                    <div style={{ marginTop: 8 }}><Badge bg={ec.bg} color={ec.color}>{d.estado}</Badge></div>
-                  </div>
-                  <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: ec.color }}>${fmt(d.monto_pendiente)}</div>
-                    <div style={{ fontSize: 11, color: "var(--faint)" }}>de ${fmt(d.monto)}</div>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        <DeudasConHistoria
+          deudas={deudasCliente}
+          convenios={conveniosCliente}
+          contratoIds={contratosCliente.map(c => c.id)}
+          isMobile={isMobile}
+          placaDe={contratosCliente.length > 1 ? placaDeContrato : undefined}
+          filtroNota={notaEsDeSuTramo}
+        />
       )}
 
       {/* ── Tab: Convenios ── */}

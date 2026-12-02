@@ -77,24 +77,35 @@ export function useDeudas() {
       : deudaActual.estado === "en_convenio" ? "en_convenio" : "pendiente";
 
     const { error } = await supabase.from("deudas").update({ ...cambios, estado }).eq("id", deudaActual.id);
-    if (error) return { error: error.message };
+    if (error) return { error: error.message, avisoRastro: null };
 
-    const filas: { contrato_id: string; campo: string; valor_anterior: string; valor_nuevo: string; editado_por: string }[] = [];
+    const filas: { contrato_id: string; deuda_id: string; campo: string; valor_anterior: string; valor_nuevo: string; editado_por: string }[] = [];
     if (cambios.concepto !== deudaActual.concepto) {
-      filas.push({ contrato_id: deudaActual.contrato_id, campo: "Deuda: concepto", valor_anterior: deudaActual.concepto, valor_nuevo: cambios.concepto, editado_por: editadoPor });
+      filas.push({ contrato_id: deudaActual.contrato_id, deuda_id: deudaActual.id, campo: "Deuda: concepto", valor_anterior: deudaActual.concepto, valor_nuevo: cambios.concepto, editado_por: editadoPor });
     }
     if (cambios.descripcion !== deudaActual.descripcion) {
-      filas.push({ contrato_id: deudaActual.contrato_id, campo: "Deuda: descripción", valor_anterior: deudaActual.descripcion, valor_nuevo: cambios.descripcion, editado_por: editadoPor });
+      filas.push({ contrato_id: deudaActual.contrato_id, deuda_id: deudaActual.id, campo: "Deuda: descripción", valor_anterior: deudaActual.descripcion, valor_nuevo: cambios.descripcion, editado_por: editadoPor });
     }
     if (cambios.monto !== deudaActual.monto) {
-      filas.push({ contrato_id: deudaActual.contrato_id, campo: "Deuda: monto original", valor_anterior: String(deudaActual.monto), valor_nuevo: String(cambios.monto), editado_por: editadoPor });
+      filas.push({ contrato_id: deudaActual.contrato_id, deuda_id: deudaActual.id, campo: "Deuda: monto original", valor_anterior: String(deudaActual.monto), valor_nuevo: String(cambios.monto), editado_por: editadoPor });
     }
     if (cambios.monto_pendiente !== deudaActual.monto_pendiente) {
-      filas.push({ contrato_id: deudaActual.contrato_id, campo: "Deuda: monto pendiente", valor_anterior: String(deudaActual.monto_pendiente), valor_nuevo: String(cambios.monto_pendiente), editado_por: editadoPor });
+      filas.push({ contrato_id: deudaActual.contrato_id, deuda_id: deudaActual.id, campo: "Deuda: monto pendiente", valor_anterior: String(deudaActual.monto_pendiente), valor_nuevo: String(cambios.monto_pendiente), editado_por: editadoPor });
     }
-    if (filas.length > 0) await supabase.from("contratos_auditoria").insert(filas);
+    // La notica del cambio (quién, cuándo, cómo estaba). Antes el error se ignoraba: a los
+    // supervisores con permiso de editar deudas pero no contratos la base no los dejaba escribirla
+    // y el cambio quedaba sin rastro, sin aviso (mig 231, 1-dic-2026). Si la base todavía no
+    // tiene la columna `deuda_id`, se escribe sin ella.
+    let avisoRastro: string | null = null;
+    if (filas.length > 0) {
+      let r = await supabase.from("contratos_auditoria").insert(filas);
+      if (r.error && /deuda_id/.test(r.error.message)) {
+        r = await supabase.from("contratos_auditoria").insert(filas.map(({ deuda_id: _sinColumna, ...f }) => f));
+      }
+      if (r.error) avisoRastro = `La deuda se guardó, pero no quedó la notica del cambio en el historial (${r.error.message}). Avísale al administrador.`;
+    }
 
-    return { error: null };
+    return { error: null, avisoRastro };
   }
 
   async function eliminarDeuda(id: string) {

@@ -112,6 +112,8 @@ import { useEfectivoFirmaHuella } from "../hooks/useEfectivoFirmaHuella";
 import { exigeFirmaHuella } from "../utils/firmaHuellaEfectivo";
 import { Chip, Badge, Btn, type BadgeTone } from "../components/atomos";
 import { ItemLista } from "../components/ListaEstandar";
+import DeudasConHistoria from "../components/DeudasConHistoria";
+import { yaAbonado, abonoQueSePierde } from "../utils/historiaDeudas";
 import MontoOculto, { GrupoMontoOculto } from "../components/MontoOculto";
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -778,6 +780,8 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   const [editDeudaError, setEditDeudaError] = useState<string | null>(null);
   const [guardandoEditDeuda, setGuardandoEditDeuda] = useState(false);
   const [eliminandoDeuda, setEliminandoDeuda] = useState(false);
+  // Cuánto de lo ya abonado borraría el cambio. Se muestra el aviso y se espera «Guardar igual».
+  const [avisoAbonoPerdido, setAvisoAbonoPerdido] = useState(0);
 
   function abrirEdicionDeuda(d: Deuda) {
     setDeudaEditandoId(d.id);
@@ -786,9 +790,10 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
     setEditMonto(String(d.monto));
     setEditMontoPendiente(String(d.monto_pendiente));
     setEditDeudaError(null);
+    setAvisoAbonoPerdido(0);
   }
 
-  async function guardarEdicionDeuda(d: Deuda) {
+  async function guardarEdicionDeuda(d: Deuda, aunqueBorreAbonos = false) {
     if (guardandoEditDeuda || !profile) return;
     const nuevoMontoOriginal = Number(editMonto);
     const nuevoPendiente = Number(editMontoPendiente);
@@ -800,15 +805,22 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
       setEditDeudaError("El pendiente no puede ser mayor al monto original.");
       return;
     }
+    // Caso JAIRO MARIMON (RLI14H): había abonado $380.000 y al corregir el valor se escribió lo
+    // mismo en las dos casillas. No se bloquea (puede ser un pacto, como DPU50I): se avisa y se
+    // guarda solo si confirma.
+    const pierde = abonoQueSePierde(d, nuevoMontoOriginal, nuevoPendiente);
+    if (pierde > 0 && !aunqueBorreAbonos) { setAvisoAbonoPerdido(pierde); return; }
     setGuardandoEditDeuda(true);
     try {
-      const { error } = await editarDeuda(
+      const { error, avisoRastro } = await editarDeuda(
         d,
         { concepto: editConcepto, descripcion: editDescripcion, monto: nuevoMontoOriginal, monto_pendiente: nuevoPendiente },
         profile.id,
       );
       if (error) { setEditDeudaError(error); return; }
       setDeudaEditandoId(null);
+      setAvisoAbonoPerdido(0);
+      if (avisoRastro) alert(avisoRastro);
     } finally {
       setGuardandoEditDeuda(false);
     }
@@ -817,11 +829,18 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   // El borrado queda registrado en el historial del contrato (mig 101, trigger en la BD: se
   // escribe venga de donde venga el borrado). Se le dice al funcionario para que no lo use como
   // atajo — y porque si lo que quiere es dejarla en cero, editarla conserva mejor la historia.
-  async function handleEliminarDeuda(id: string, d?: { concepto: string; descripcion: string; monto_pendiente: number }) {
+  async function handleEliminarDeuda(id: string, d?: { concepto: string; descripcion: string; monto: number; monto_pendiente: number }) {
     if (guardandoEditDeuda) return;
     const cual = d ? `\n\n${d.descripcion || d.concepto} — $${fmt(d.monto_pendiente)} pendiente` : "";
+    // Lo abonado a una deuda que se quita no vuelve al cliente: el pago sigue diciendo «a deudas»
+    // y no pasa a saldo a favor (19 deudas por cobrar tenían abonos el 1-dic-2026).
+    const abonado = d ? yaAbonado(d) : 0;
+    const avisoAbonos = abonado > 0
+      ? `⚠️ El cliente ya abonó $${fmt(abonado)} a esta deuda. Si la quitas, esa plata NO vuelve al cliente ni pasa a saldo a favor.\n\n`
+      : "";
     if (!confirm(
       `¿Eliminar esta deuda?${cual}\n\n`
+      + avisoAbonos
       + "La deuda desaparece de la cartera del cliente y no se puede deshacer.\n\n"
       + "Queda registrado en el historial del contrato: qué deuda era, de cuánto, quién la borró y cuándo."
     )) return;
@@ -1338,6 +1357,10 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   const deudasContrato = contratoSeleccionadoId
     ? deudas.filter(d => d.contrato_id === contratoSeleccionadoId && d.estado === "pendiente")
     : [];
+  // La pestaña Deudas muestra TODAS (dueño, 1-dic-2026): las que entraron a un acuerdo, las pagadas
+  // y las quitadas también, cada una con su historia. Las cuentas siguen usando `deudasContrato`.
+  const deudasContratoTodas = contratoSeleccionadoId ? deudas.filter(d => d.contrato_id === contratoSeleccionadoId) : [];
+  const conveniosContrato = contratoSeleccionadoId ? convenios.filter(c => c.contrato_id === contratoSeleccionadoId) : [];
 
   // Para el editor de la partitura: también las 'en_convenio' — son precisamente las que viven
   // dentro del convenio y deben poder engancharse a su renglón (así se cierran solas al pagarse).
@@ -2783,11 +2806,20 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
           {/* Tab Deudas */}
           {detailTab === "deudas" && (
             <div style={{ display: "grid", gap: 10 }}>
-              {deudasContrato.length === 0 ? (
-                <div style={{ color: "var(--muted)", fontSize: 14 }}>Sin deudas pendientes.</div>
-              ) : deudasContrato.map(d => (
-                deudaEditandoId === d.id ? (
-                  <div key={d.id} style={{ padding: 14, borderRadius: 12, background: "var(--soft2)", border: "1px solid var(--line)", display: "grid", gap: 10 }}>
+              <DeudasConHistoria
+                deudas={deudasContratoTodas}
+                convenios={conveniosContrato}
+                contratoIds={contratoSeleccionadoId ? [contratoSeleccionadoId] : []}
+                isMobile={isMobile}
+                puedeEditar={puedeEditarDeuda}
+                onEditar={abrirEdicionDeuda}
+                editandoId={deudaEditandoId}
+                textoVacio="Este contrato no tiene deudas registradas."
+                renderEditor={d => {
+                  const abonado = yaAbonado(d);
+                  const pendienteSugerido = Math.max(Number(editMonto || 0) - abonado, 0);
+                  return (
+                  <div style={{ padding: 14, borderRadius: 12, background: "var(--soft2)", border: "1px solid var(--line)", display: "grid", gap: 10 }}>
                     <div>
                       <div style={labelStyle}>Concepto</div>
                       <select style={inputStyle} value={editConcepto} onChange={e => setEditConcepto(e.target.value as ConceptoDeuda)}>
@@ -2806,35 +2838,46 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                       <div style={labelStyle}>Descripción</div>
                       <input style={inputStyle} value={editDescripcion} onChange={e => setEditDescripcion(e.target.value)} />
                     </div>
+                    {abonado > 0 && (
+                      <div style={{ background: "var(--ok-soft)", color: "var(--ok-ink)", borderRadius: 10, padding: "8px 12px", fontSize: 13, fontWeight: 600 }}>
+                        El cliente ya abonó $ {fmt(abonado)} de esta deuda
+                        <div style={{ fontSize: 12, fontWeight: 400 }}>Valía $ {fmt(d.monto)} y le faltan $ {fmt(d.monto_pendiente)}.</div>
+                      </div>
+                    )}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                      <MoneyInput label="Monto original" value={editMonto} onChange={setEditMonto} />
-                      <MoneyInput label="Monto pendiente" value={editMontoPendiente} onChange={setEditMontoPendiente} />
+                      <MoneyInput label="Monto original" value={editMonto} onChange={v => { setEditMonto(v); setAvisoAbonoPerdido(0); }} />
+                      <MoneyInput label="Monto pendiente" value={editMontoPendiente} onChange={v => { setEditMontoPendiente(v); setAvisoAbonoPerdido(0); }} />
                     </div>
                     <div style={{ fontSize: 12, color: "var(--faint)" }}>Si el pendiente llega a $0, la deuda queda marcada como pagada automáticamente.</div>
                     {editDeudaError && <div style={{ color: "var(--bad-ink)", fontSize: 13, fontWeight: 600 }}>{editDeudaError}</div>}
+                    {avisoAbonoPerdido > 0 ? (
+                      <>
+                        <div style={{ background: "var(--warn-soft)", color: "var(--warn-ink)", border: "1px solid var(--warn-line)", borderRadius: 10, padding: "8px 12px", fontSize: 13 }}>
+                          <div style={{ fontWeight: 700 }}>⚠️ Con este cambio, $ {fmt(avisoAbonoPerdido)} de lo que el cliente ya abonó dejan de contar.</div>
+                          <div style={{ fontSize: 12, marginTop: 4 }}>
+                            Si fue un trato con el cliente, guarda igual. Si no, revisa el monto pendiente: con un valor de $ {fmt(Number(editMonto || 0))} y lo que ya abonó, le faltarían $ {fmt(pendienteSugerido)}.
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <button onClick={() => setAvisoAbonoPerdido(0)} style={{ ...miniBtn("var(--soft)", "var(--muted2)"), flex: 1 }}>Corregir</button>
+                          <button onClick={() => guardarEdicionDeuda(d, true)} disabled={guardandoEditDeuda} style={{ ...primaryBtn, flex: 1, opacity: guardandoEditDeuda ? 0.6 : 1 }}>
+                            {guardandoEditDeuda ? "Guardando..." : "Guardar igual"}
+                          </button>
+                        </div>
+                      </>
+                    ) : (
                     <div style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => setDeudaEditandoId(null)} style={{ ...miniBtn("var(--soft)", "var(--muted2)"), flex: 1 }}>Cancelar</button>
+                      <button onClick={() => { setDeudaEditandoId(null); setAvisoAbonoPerdido(0); }} style={{ ...miniBtn("var(--soft)", "var(--muted2)"), flex: 1 }}>Cancelar</button>
                       <button onClick={() => handleEliminarDeuda(d.id, d)} disabled={guardandoEditDeuda} style={{ ...miniBtn("var(--bad-soft)", "var(--bad-ink)"), flex: 1, opacity: guardandoEditDeuda ? 0.6 : 1 }}>{eliminandoDeuda ? "Eliminando..." : "🗑️ Eliminar"}</button>
                       <button onClick={() => guardarEdicionDeuda(d)} disabled={guardandoEditDeuda} style={{ ...primaryBtn, flex: 1, opacity: guardandoEditDeuda ? 0.6 : 1 }}>
                         {guardandoEditDeuda && !eliminandoDeuda ? "Guardando..." : "Guardar"}
                       </button>
                     </div>
+                    )}
                   </div>
-                ) : (
-                  <div key={d.id} style={{ padding: "10px 12px", borderRadius: 12, background: "#fff7f7", border: "1px solid var(--bad-line)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 13 }}>{d.concepto.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}</div>
-                      <div style={{ fontSize: 12, color: "var(--muted)" }}>{d.descripcion}</div>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <div style={{ fontWeight: 700, fontSize: 15, color: "var(--bad-ink)", whiteSpace: "nowrap" }}>$ {fmt(d.monto_pendiente)}</div>
-                      {puedeEditarDeuda && (
-                        <button onClick={() => abrirEdicionDeuda(d)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 15 }}>✏️</button>
-                      )}
-                    </div>
-                  </div>
-                )
-              ))}
+                  );
+                }}
+              />
               {puedeEditarDeuda && (
                 <div>
                   <button onClick={() => setMostrarFormDeuda(v => !v)} style={miniBtn("var(--soft)", "var(--muted2)")}>

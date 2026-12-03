@@ -1412,9 +1412,13 @@ con «Módulo de visitas por confirmar» (más abajo).
   cuenta lo confirmado: un pago que la oficina todavía no confirmó deja al cliente como si no hubiera pagado. Del
   pasado no se puede medir cuáles estaban sin confirmar, porque `pagos` no guarda la hora de la confirmación.
   ⚠️ **Por explicar cuando toque:** cómo se cuentan (¿como pagados, o aparte?) y dónde los ve el funcionario.
-- [ ] 💻 **Fecha de nacimiento y edad de cada cliente.** Hoy ese dato no existe: medido el 19-nov, no aparece ni en el
-  código ni en las migraciones. La edad se calcula sola a partir de la fecha. ⚠️ **Por explicar cuando toque:** si es
-  obligatoria al registrar y qué se hace con los clientes que ya están.
+- [ ] 🏢 ✅ **Fecha de nacimiento y edad de cada cliente — 22 años o más para ingresar (D-098, 3-dic).** PUBLICADO el
+  3-dic, con la 233 corrida ese mismo día (columna, 2 frenos, anotada, 0 clientes de prueba): fecha obligatoria al
+  registrar, freno a menores de 22 en la pantalla y en la base, edad en el panel y la ficha, el contrato y la cesión
+  la exigen al que entra, y se quitó «Clientes» de Importación Excel. **Falta (oficina):** llenarles la fecha a los 7
+  en camino antes de su contrato (Clientes → «Actualizar datos / documentos»): FABIO HERNANDEZ
+  ORTIZ, HELLEN CASANOVA PITALUA, YORDAN DAVID ROCHA CORREA y YORDAN FELIPE BELTRAN REYES (aprobados), EMILIO ALMANZA
+  ARRIETA (listo para visita), EDINSON PARRA AMADOR y XAVIERJOSE JIMENEZ MORALES (pendientes de evaluación).
 
 *Pedido por el dueño el mismo 19-nov, en el chat:* «desactivar que se puedan aprobar los clientes por excepción cuando
 les falta un documento».

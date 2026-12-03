@@ -6,7 +6,9 @@ import { normalizarNombreGrupo } from "../utils/grupos";
 
 function fmt(n: number) { return n.toLocaleString("es-CO"); }
 
-type TipoImport = "motos" | "clientes" | "pagos";
+// D-098 (3-dic-2026): los clientes ya no se importan. Entran SOLO por el registro de la app, que
+// exige la fecha de nacimiento y los 22 años; la importación los dejaba «Activo» sin papeles ni visita.
+type TipoImport = "motos" | "pagos";
 type Paso = 1 | 2 | 3;
 type ColMap = Record<string, string>;
 
@@ -20,14 +22,6 @@ const CAMPOS_MOTOS = [
   { key: "numero_chasis", label: "N° Chasis", req: false },
   { key: "cilindraje", label: "Cilindraje", req: false },
   { key: "propietario", label: "Propietario", req: false },
-];
-
-const CAMPOS_CLIENTES = [
-  { key: "nombre", label: "Nombre", req: true },
-  { key: "cedula", label: "Cédula", req: true },
-  { key: "telefono", label: "Teléfono", req: false },
-  { key: "whatsapp", label: "WhatsApp", req: false },
-  { key: "direccion", label: "Dirección", req: false },
 ];
 
 const CAMPOS_PAGOS = [
@@ -66,7 +60,6 @@ function parseMonto(val: unknown): number {
 
 const TIPOS = [
   { key: "motos" as TipoImport, label: "Motos", icon: "🏍️", desc: "Placa, marca, grupo, color" },
-  { key: "clientes" as TipoImport, label: "Clientes", icon: "👥", desc: "Nombre, cédula, teléfono" },
   { key: "pagos" as TipoImport, label: "Pagos históricos", icon: "💵", desc: "Placa o cédula, valor, fecha" },
 ];
 
@@ -108,7 +101,7 @@ export default function ImportacionView() {
     return () => window.removeEventListener("resize", handler);
   }, []);
 
-  const camposActivos = tipo === "motos" ? CAMPOS_MOTOS : tipo === "clientes" ? CAMPOS_CLIENTES : CAMPOS_PAGOS;
+  const camposActivos = tipo === "motos" ? CAMPOS_MOTOS : CAMPOS_PAGOS;
 
   function processFile(file: File) {
     setFileName(file.name);
@@ -173,10 +166,6 @@ export default function ImportacionView() {
       if (!String(r.grupo ?? "").trim()) return `Fila ${idx + 1}: falta el grupo`;
       if (!grupoDeFila(r)) return `Fila ${idx + 1}: grupo inválido "${r.grupo}" (los que hay: ${codigosPrendidos.join(", ")})`;
     }
-    if (tipo === "clientes") {
-      if (!r.nombre) return `Fila ${idx + 1}: nombre vacío`;
-      if (!r.cedula) return `Fila ${idx + 1}: cédula vacía`;
-    }
     if (tipo === "pagos") {
       if (!r.identificador) return `Fila ${idx + 1}: identificador vacío`;
       if (!parseMonto(r.valor)) return `Fila ${idx + 1}: valor inválido`;
@@ -212,23 +201,6 @@ export default function ImportacionView() {
       for (let i = 0; i < rows.length; i += batch) {
         const chunk = rows.slice(i, i + batch);
         const { error } = await supabase.from("motos").upsert(chunk, { onConflict: "placa" });
-        if (error) errores.push(`Batch ${Math.floor(i / batch) + 1}: ${error.message}`);
-        setProgreso({ actual: Math.min(i + batch, rows.length), total: rows.length, errores: [...errores] });
-      }
-    }
-
-    if (tipo === "clientes") {
-      const rows = validos.map(({ r }) => ({
-        nombre: String(r.nombre ?? "").toUpperCase().trim(),
-        cedula: String(r.cedula ?? "").replace(/\D/g, ""),
-        telefono: String(r.telefono ?? "").trim() || null,
-        whatsapp: String(r.whatsapp ?? "").trim() || null,
-        direccion: String(r.direccion ?? "").trim() || null,
-        estado: "Activo",
-      }));
-      for (let i = 0; i < rows.length; i += batch) {
-        const chunk = rows.slice(i, i + batch);
-        const { error } = await supabase.from("clientes").upsert(chunk, { onConflict: "cedula" });
         if (error) errores.push(`Batch ${Math.floor(i / batch) + 1}: ${error.message}`);
         setProgreso({ actual: Math.min(i + batch, rows.length), total: rows.length, errores: [...errores] });
       }
@@ -292,7 +264,7 @@ export default function ImportacionView() {
               Importación de Datos
             </h1>
             <p style={{ margin: 0, fontSize: 13, color: "var(--faint)", marginTop: 2 }}>
-              Carga tus clientes, motos y contratos desde Excel
+              Carga tus motos y pagos históricos desde Excel
             </p>
           </div>
         </div>

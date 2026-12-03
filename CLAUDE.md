@@ -633,6 +633,12 @@ visitas filtradas por asignada_a === yo (NO por moto — el prospecto aún no ti
 ## PROCESO COMPLETO DE UN CLIENTE NUEVO
 
 ### Paso 1 — Registro inicial (`ClientesView`)
+- 🔴 **Edad mínima: 22 años o más, sin excepción** (D-098, 3-dic-2026). La fecha de nacimiento
+  (`clientes.fecha_nacimiento`, de la cédula) es **obligatoria al registrar**: un menor de 22 no se
+  guarda. Solo el cliente: la acompañante no tiene mínimo. Los clientes de antes no la tienen: el
+  contrato y la cesión la exigen al que todavía no tiene moto. La edad no se guarda, se calcula
+  (`src/utils/edad.ts` ↔ `problema_nacimiento()` en la base, mig 233). Los clientes entran SOLO por
+  este registro (la importación de clientes por Excel se quitó).
 - Define `ruta_contrato`: `"diario"` o `"tiempo_definido"`
 - Registra `ingreso_inicial` (mínimo $100.000, ideal $280.500 = 55% de $510.000)
 - **Este `ingreso_inicial` se pre-carga en el wizard de contrato como `ahorro_inicial`**
@@ -787,7 +793,7 @@ De 11 pestañas en scroll horizontal → **4 secciones** por propósito (no por 
 ## BASE DE DATOS — TABLAS Y CAMPOS CLAVE
 
 ### `clientes`
-`id` | `nombre` | `cedula` | `telefono` | `whatsapp` | `mismo_whatsapp` | `direccion` | `fuente_llegada` | `ruta_contrato` (diario/tiempo_definido) | **`ingreso_inicial`** (número — lo que pagó al registrarse) | `referido_por_cedula` | `referido_por_nombre` | `referidos_confirmados` | `acompanante_*` | `documentos_cliente` (jsonb) | `documentos_acompanante` (jsonb) | `estado` | `excepcion_*` | `lista_negra` | `lista_negra_reversible` | `created_at`
+`id` | `nombre` | `cedula` | **`fecha_nacimiento`** (date, mig 233 — obligatoria al registrar, 22+) | `telefono` | `whatsapp` | `mismo_whatsapp` | `direccion` | `fuente_llegada` | `ruta_contrato` (diario/tiempo_definido) | **`ingreso_inicial`** (número — lo que pagó al registrarse) | `referido_por_cedula` | `referido_por_nombre` | `referidos_confirmados` | `acompanante_*` | `documentos_cliente` (jsonb) | `documentos_acompanante` (jsonb) | `estado` | `excepcion_*` | `lista_negra` | `lista_negra_reversible` | `created_at`
 
 **Estados:** `En proceso` → `Listo para visita` → `Pendiente evaluación` → `Aprobado` → `Activo` → `En riesgo` / `En mora` → `Retirado` / `Rechazado` / `Lista negra`
 

@@ -44,6 +44,9 @@ export type Cliente = {
   id: string;
   nombre: string;
   cedula: string;
+  /** "AAAA-MM-DD" (mig 233, D-098). Obligatoria al registrar desde el 3-dic-2026; los clientes de
+   *  antes la tienen vacía. La edad no se guarda: se calcula con `utils/edad.ts`. */
+  fecha_nacimiento: string | null;
   direccion: string;
   fuente_llegada: string | null;
   telefono: string;
@@ -86,6 +89,9 @@ export type Cliente = {
 export type NuevoCliente = {
   nombre: string;
   cedula: string;
+  /** "AAAA-MM-DD" (mig 233, D-098). Obligatoria al registrar desde el 3-dic-2026; los clientes de
+   *  antes la tienen vacía. La edad no se guarda: se calcula con `utils/edad.ts`. */
+  fecha_nacimiento: string | null;
   direccion: string;
   fuente_llegada: string | null;
   telefono: string;

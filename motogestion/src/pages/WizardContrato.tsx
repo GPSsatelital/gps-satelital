@@ -14,6 +14,7 @@ import LectorHuella from "../components/LectorHuella";
 import ModalConvenio from "../components/ModalConvenio";
 import { calcularProrrateoInicial, proximoDiaPago, totalCajasContrato } from "../utils/cicloPago";
 import { hoyISO } from "../utils/fecha";
+import { problemaNacimiento } from "../utils/edad";
 import { papelesMoto, resumenPapeles, textoBloqueo } from "../utils/papelesMoto";
 import { ANGULOS_FOTO, IconoAngulo, type AnguloFoto } from "../components/FotosAngulos";
 import { CONCEPTO_CONVENIO_BASE } from "../utils/cuentaLiquidacion";
@@ -212,6 +213,15 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
   }, [liquidaciones, form.cliente_id]);
   const quedaDebiendo = !!liqPendienteDelCliente && liqPendienteDelCliente.saldo_final < 0;
 
+  // D-098 (3-dic-2026): para ingresar debe tener 22 años o más, sin excepción. Los que se
+  // registraron antes de la regla no tienen la fecha: se les pide aquí, antes de la moto. La
+  // base frena igual al crear el contrato (mig 233).
+  const problemaEdadCliente = clienteActual
+    ? (clienteActual.fecha_nacimiento
+        ? problemaNacimiento(clienteActual.fecha_nacimiento, hoyISO(), "ingreso")
+        : "Falta su fecha de nacimiento. Llénela en Clientes, con «Actualizar datos / documentos», antes de hacerle el contrato.")
+    : null;
+
   const clientesAprobados = clientes.filter(c => {
     if (c.estado !== "Aprobado") return false;
     const tieneContrato = contratos.some(ct => ct.cliente_id === c.id && (ct.estado === "Activo" || ct.estado === "En proceso") && ct.id !== contratoId);
@@ -391,6 +401,7 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
     const cliente = clientes.find(c => c.id === form.cliente_id);
     if (!cliente) { setError("Cliente no encontrado."); return; }
     if (cliente.estado !== "Aprobado") { setError("El cliente debe estar en estado 'Aprobado' para crear un contrato."); return; }
+    if (problemaEdadCliente) { setError(`⛔ ${problemaEdadCliente}`); return; }
     if (quedaDebiendo && liqPendienteDelCliente) {
       setError(
         `No se le puede entregar otra moto: tiene la liquidación ${liqPendienteDelCliente.numero} sin cerrar y queda debiendo `
@@ -790,6 +801,16 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
                          —cobrando, o dejando la deuda registrada— y vuelve.</>
                       : <>No lo frena: no quedó debiendo, solo falta terminarla. Pero ciérrala, porque
                          mientras tanto su moto anterior sigue amarrada a ese contrato.</>}
+                  </div>
+                )}
+
+                {/* Igual que la liquidación: el aviso sale al elegir, no después de llenar todo. */}
+                {problemaEdadCliente && (
+                  <div style={{
+                    marginTop: 10, padding: "11px 13px", borderRadius: 12, fontSize: 13, lineHeight: 1.5,
+                    background: "var(--bad-soft)", border: "1px solid var(--bad-line)", color: "var(--bad-ink)",
+                  }}>
+                    ⛔ {problemaEdadCliente}
                   </div>
                 )}
               </div>

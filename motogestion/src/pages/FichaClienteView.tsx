@@ -22,7 +22,8 @@ import type { NotaDeuda } from "../utils/historiaDeudas";
 import LibroSemanas from "../components/LibroSemanas";
 import { formatDiaPago } from "../utils/cicloPago";
 import { elegirConvenioPorCobrar } from "../utils/convenioPorCobrar";
-import { fmtFechaLarga } from "../utils/fecha";
+import { fmtFechaLarga, hoyISO } from "../utils/fecha";
+import { textoEdad } from "../utils/edad";
 import { generarHTMLAutorizacionDatos, generarHTMLAcuerdoPago } from "../hooks/useDocumentos";
 import { marcaDeFirma } from "../utils/convenioFirmas";
 import { useAuth } from "../contexts/AuthContext";
@@ -546,6 +547,7 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
               <SectionTitle>Datos personales</SectionTitle>
               <InfoRow label="Nombre" value={<span style={{ textTransform: "uppercase" }}>{cliente.nombre}</span>} />
               <InfoRow label="Cédula" value={cliente.cedula} mono />
+              <InfoRow label="Edad" value={textoEdad(cliente.fecha_nacimiento, hoyISO())} />
               <InfoRow label="Teléfono" value={cliente.telefono || "—"} />
               <InfoRow label="WhatsApp" value={cliente.mismo_whatsapp ? cliente.telefono : (cliente.whatsapp || "—")} />
               <InfoRow label="Dirección" value={cliente.direccion || "—"} />

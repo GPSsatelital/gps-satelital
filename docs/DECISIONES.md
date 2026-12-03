@@ -1724,3 +1724,30 @@ editar deudas perdían la notica del cambio sin aviso (de 262 noticas de deudas,
 `deuda_id` puede quedarse. La pantalla vuelve con el commit anterior.
 **Lo que no cambia:** el motor de reparto, `loQueDebe`, las cifras que se cobran, «Registrar deuda», Inmovilizaciones,
 el número de la pestaña y la vitrina de ZALA (C29 del diccionario: ZALA no lo lee).
+
+### D-098 · 3-dic-2026 · Para ingresar, el cliente debe tener 22 años o más: la fecha de nacimiento es obligatoria al registrar
+**De dónde sale:** regla nueva del dueño el 3-dic, pedida desde la sesión principal: «uno de los requisitos es que
+deben ser igual o mayores a 22 años». Ya estaba en PENDIENTES (lista del 19-nov) como «Fecha de nacimiento y edad de
+cada cliente». Se midió el 3-dic: el dato no existía; 501 clientes (367 activos, 122 retirados, 1 egresado,
+4 rechazados y 7 en camino sin moto: 4 aprobados, 2 pendientes de evaluación y 1 listo para visita).
+**Qué se decidió** (de a una pregunta; en todas, la opción recomendada salvo la 6):
+1. **Frena al registrar:** a un menor de 22 la app no lo guarda, para no gastar visita ni documentos. El aviso dice
+   cuándo cumple 22.
+2. **La fecha es obligatoria al registrar.** Sale de la cédula y se escribe a mano.
+3. **Los de antes:** activos y retirados quedan «sin dato»; se llena al editar y no frena nada. A los que todavía no
+   tienen moto se les pide antes del contrato (el asistente de contrato y la cesión no dejan seguir sin ella).
+4. **Sin excepción** para nadie.
+5. **Solo el cliente:** la acompañante no tiene mínimo ni se le pide la fecha.
+6. **Los clientes ya no se importan por Excel** (dueño: «ya no habrá más migraciones, todos salen desde la app»). Se
+   quitó el botón «Clientes» de Importación Excel, que los dejaba «Activo» sin papeles ni visita. Motos y pagos siguen.
+7. **Error de dedo:** una fecha que dé más de 100 años o que sea futura no se guarda (propuesto en el plan, aprobado).
+**Cómo se calcula:** la edad no se guarda; se calcula cada vez desde `clientes.fecha_nacimiento` (años cumplidos en
+hora de Colombia; el nacido un 29 de febrero cumple el 1 de marzo en años no bisiestos). `src/utils/edad.ts` y las
+funciones `edad_en_anios` / `problema_nacimiento` de la base son espejo: misma cuenta y mismos textos.
+**Dos capas:** la pantalla avisa al escribir la fecha; la base (migración 233) no deja crear un cliente sin fecha o
+menor de 22, ni hacerle contrato o cederle uno a un cliente «Aprobado» que no cumpla.
+**ZALA no recibe la fecha:** es un dato personal que no usa para cobrar. Excepción consciente a la regla de la vitrina.
+**Cómo volver atrás:** la cabecera de la 233 tiene el SQL para quitar los dos frenos; la columna y las funciones
+pueden quedarse. La pantalla vuelve con el commit anterior.
+**Lo que no cambia:** documentos, visita y aprobación; la acompañante; el guardián de clientes que ya existía; la
+cartera, la plata y ZALA; la importación de motos y de pagos.

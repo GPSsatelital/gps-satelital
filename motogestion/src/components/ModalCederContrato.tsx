@@ -14,6 +14,7 @@ import { usePrestamos } from "../hooks/usePrestamos";
 import { useAuth } from "../contexts/AuthContext";
 import { valorPeriodoReal, formatDiaPago } from "../utils/cicloPago";
 import { hoyISO } from "../utils/fecha";
+import { problemaNacimiento } from "../utils/edad";
 import { papelesMoto, textoBloqueo } from "../utils/papelesMoto";
 import { labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
 import CanvasFirma from "./CanvasFirma";
@@ -142,8 +143,12 @@ export default function ModalCederContrato({ contrato, onClose, onDone }: Props)
   const requisitos = useMemo(() => {
     if (!cesionario) return [];
     const tieneOtro = contratos.some(c => c.cliente_id === cesionario.id && ["Activo", "En proceso", "Suspendido"].includes(c.estado));
+    // D-098: recibir un contrato cedido también es ingresar, así que rige el mínimo de 22 años.
+    // La base frena igual al cambiar el dueño del contrato (mig 233).
+    const problemaEdad = problemaNacimiento(cesionario.fecha_nacimiento, hoyISO(), "ingreso");
     return [
       { ok: cesionario.estado === "Aprobado", t: "Está Aprobado", ayuda: "Se aprueba en Clientes, tras la visita." },
+      { ok: !problemaEdad, t: "Tiene 22 años o más", ayuda: !problemaEdad ? "" : cesionario.fecha_nacimiento ? problemaEdad : `${problemaEdad} Se llena en Clientes, con «Actualizar datos / documentos».` },
       { ok: !!documentosListos(cesionario.documentos_cliente), t: "Documentos completos", ayuda: "Súbelos en su ficha → Documentos." },
       { ok: !!cesionario.acompanante_nombre, t: "Tiene acompañante registrada", ayuda: "Se registra en su ficha." },
       { ok: visitas.some(v => v.cliente_id === cesionario.id && (v.resultado ?? "").toLowerCase().includes("aprob")), t: "Visita domiciliaria aprobada", ayuda: "Se aprueba en Clientes." },

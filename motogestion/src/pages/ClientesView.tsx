@@ -35,6 +35,7 @@ import { Chip, Badge, type BadgeTone } from "../components/atomos";
 import { abrirDocumento } from "../lib/storagePrivado";
 import { useCedulasEquipo } from "../hooks/useCedulasEquipo";
 import { alEscogerDelEquipo, tarjetaLlenadaPorLaApp, ROLES_QUE_VEN_CEDULAS_EQUIPO } from "../utils/referidoEquipo";
+import { problemaNacimiento, textoEdad, edadEnAnios } from "../utils/edad";
 
 
 const labelStyle: React.CSSProperties = { marginBottom: 6, fontSize: 14, fontWeight: 600, color: "var(--muted2)" };
@@ -259,6 +260,7 @@ function emptyForm(): NuevoCliente {
   return {
     nombre: "",
     cedula: "",
+    fecha_nacimiento: null,
     direccion: "",
     fuente_llegada: "",
     referido_por_funcionario: null,
@@ -742,6 +744,10 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
       return;
     }
 
+    // D-098: para ingresar debe tener 22 años o más, sin excepción. La base frena igual (mig 233).
+    const problemaEdad = problemaNacimiento(form.fecha_nacimiento, hoyISO(), "ingreso");
+    if (problemaEdad) { setFormError(`⛔ ${problemaEdad}`); return; }
+
     const enListaNegra = clientes.find((c) => c.cedula.trim() === form.cedula.trim() && c.lista_negra);
     if (enListaNegra) {
       setFormError(`⛔ Esta cédula está en lista negra${enListaNegra.lista_negra_reversible ? " (reversible — contacta al admin principal)" : " (irreversible)"}.`);
@@ -894,6 +900,7 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
       id: cliente.id,
       nombre: cliente.nombre,
       cedula: cliente.cedula,
+      fecha_nacimiento: cliente.fecha_nacimiento ?? null,
       direccion: cliente.direccion,
       fuente_llegada: cliente.fuente_llegada,
       referido_por_funcionario: cliente.referido_por_funcionario,
@@ -930,6 +937,11 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
       setFormError("Completa nombre, cédula, dirección y teléfono.");
       return;
     }
+
+    // D-098: al editar, la fecha puede quedar vacía (los clientes de antes no la tienen) y no hay
+    // mínimo, porque esa persona ya entró. El mínimo de 22 lo exigen el contrato y la cesión.
+    const problemaEdad = problemaNacimiento(editForm.fecha_nacimiento, hoyISO(), "dato");
+    if (problemaEdad) { setFormError(`⛔ ${problemaEdad}`); return; }
 
     // Misma regla que al registrar: nombre y cédula de quien refirió van juntos o no van. Si la
     // exigiera solo el formulario de registro, editar sería el hueco por donde se cuela el dato
@@ -1257,6 +1269,19 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <div><div style={labelStyle}>Nombre</div><input style={{ ...inputStyle, textTransform: "uppercase" }} value={data.nombre} onChange={(e) => update({ nombre: e.target.value.toUpperCase() })} /></div>
             <div><div style={labelStyle}>Cédula</div><input style={inputStyle} value={data.cedula} onChange={(e) => update({ cedula: e.target.value })} /></div>
+            {/* D-098: 22 años o más para ingresar. Al registrar es obligatoria; al editar a uno de
+                antes puede quedar vacía. El aviso sale apenas se escribe, antes de tocar Guardar. */}
+            <div style={{ gridColumn: "1 / -1", minWidth: 0 }}>
+              <div style={labelStyle}>Fecha de nacimiento (está en la cédula){esNuevo ? "" : " · si no la tiene, déjela vacía"}</div>
+              <input type="date" style={inputStyle} max={hoyISO()} value={data.fecha_nacimiento ?? ""}
+                onChange={(e) => update({ fecha_nacimiento: e.target.value || null })} />
+              {data.fecha_nacimiento && (() => {
+                const problema = problemaNacimiento(data.fecha_nacimiento, hoyISO(), esNuevo ? "ingreso" : "dato");
+                if (problema) return <div style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: "var(--bad-ink)" }}>⛔ {problema}</div>;
+                const edad = edadEnAnios(data.fecha_nacimiento, hoyISO());
+                return <div style={{ marginTop: 4, fontSize: 12, color: "var(--muted2)" }}>{edad} {edad === 1 ? "año" : "años"}</div>;
+              })()}
+            </div>
             <div><div style={labelStyle}>Dirección</div><input style={inputStyle} value={data.direccion} onChange={(e) => update({ direccion: e.target.value })} /></div>
             <div><div style={labelStyle}>Fuente de llegada</div><input style={inputStyle} value={data.fuente_llegada ?? ""} onChange={(e) => update({ fuente_llegada: e.target.value })} /></div>
             {/* QUIÉN LO TRAJO (mig 153). Si es alguien del equipo, esa persona cobra $30.000 en su
@@ -1839,9 +1864,10 @@ function DetalleClienteContenido({ selectedCliente, role, visitas, onEdit, onVis
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         <InfoBox label="Cédula" value={selectedCliente.cedula} />
+        <InfoBox label="Edad" value={textoEdad(selectedCliente.fecha_nacimiento, hoyISO())} />
         <InfoBox label="Teléfono" value={selectedCliente.telefono} />
         <InfoBox label="WhatsApp" value={selectedCliente.whatsapp || "Sin registrar"} />
-        <InfoBox label="Fuente" value={selectedCliente.fuente_llegada || "Sin registrar"} />
+        <InfoBox label="Fuente" value={selectedCliente.fuente_llegada || "Sin registrar"} full />
         <InfoBox label="Ruta" value={selectedCliente.ruta_contrato === "tiempo_definido" ? "Tiempo definido" : "Diario (acumula base)"} full />
         <InfoBox label="Dirección" value={selectedCliente.direccion} full />
         <InfoBox label="Acompañante" value={`${selectedCliente.acompanante_nombre || "Sin registrar"} · Tel: ${selectedCliente.acompanante_telefono || "Sin teléfono"}`} full />

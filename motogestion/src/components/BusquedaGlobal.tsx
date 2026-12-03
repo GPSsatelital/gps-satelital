@@ -4,6 +4,9 @@ import type { Cliente } from "../hooks/useClientes";
 import type { Moto } from "../hooks/useMotos";
 import type { Contrato } from "../hooks/useContratos";
 import { formatDiaPago } from "../utils/cicloPago";
+import { usePrestadas } from "../hooks/usePrestadas";
+import { etiquetaPrestada, avisoMotoPrestamo } from "./marcasPrestamo";
+import { contratoTienePlaca } from "../utils/prestamoReemplazo";
 
 interface Props {
   onClose: () => void;
@@ -50,6 +53,7 @@ type PreviewItem = { tipo: "cliente"; id: string } | { tipo: "moto"; id: string 
 export default function BusquedaGlobal({ onClose, onNavegar, clientes, motos, contratos }: Props) {
   const [query, setQuery] = useState("");
   const [preview, setPreview] = useState<PreviewItem | null>(null);
+  const prestamosReemplazo = usePrestadas();
   const inputRef = useRef<HTMLInputElement>(null);
   const isMobile = window.innerWidth < 700;
 
@@ -65,10 +69,10 @@ export default function BusquedaGlobal({ onClose, onNavegar, clientes, motos, co
     m.placa.toLowerCase().includes(q) || m.marca.toLowerCase().includes(q) || m.modelo.toLowerCase().includes(q)
   ).slice(0, 6);
 
+  // También por la placa de su moto propia: mientras anda en una prestada, el contrato apunta a la prestada.
   const contratosFiltrados = q.length < 2 ? [] : contratos.filter(c => {
-    const moto = motos.find(m => m.id === c.moto_id);
     const cliente = clientes.find(cl => cl.id === c.cliente_id);
-    return (moto && moto.placa.toLowerCase().includes(q)) || (cliente && cliente.nombre.toLowerCase().includes(q));
+    return contratoTienePlaca(c, motos, prestamosReemplazo, q) || (cliente && cliente.nombre.toLowerCase().includes(q));
   }).slice(0, 4);
 
   const hayResultados = clientesFiltrados.length > 0 || motosFiltradas.length > 0 || contratosFiltrados.length > 0;
@@ -254,6 +258,9 @@ export default function BusquedaGlobal({ onClose, onNavegar, clientes, motos, co
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.placa}</div>
                       <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 1 }}>{m.marca} {m.modelo} · {m.grupo}</div>
+                      {avisoMotoPrestamo({ motoId: m.id, prestamos: prestamosReemplazo, contratos, clientes, motos, compacto: true }) && (
+                        <div style={{ marginTop: 4 }}>{avisoMotoPrestamo({ motoId: m.id, prestamos: prestamosReemplazo, contratos, clientes, motos, compacto: true })}</div>
+                      )}
                     </div>
                     <Badge label={m.estado === "Mantenimiento" ? "En taller" : m.estado} />
                     <span style={{ color: "var(--line2)", fontSize: 18, marginLeft: 4 }}>›</span>
@@ -275,6 +282,7 @@ export default function BusquedaGlobal({ onClose, onNavegar, clientes, motos, co
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)", textTransform: "uppercase", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cliente?.nombre ?? "Sin cliente"}</div>
                         <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 1 }}>{moto?.placa ?? "—"} · {c.forma_pago ?? c.tipo_ruta}</div>
+                        {etiquetaPrestada(c.id, prestamosReemplazo, motos) && <div style={{ marginTop: 4 }}>{etiquetaPrestada(c.id, prestamosReemplazo, motos)}</div>}
                       </div>
                       <Badge label={c.estado} />
                       <span style={{ color: "var(--line2)", fontSize: 18, marginLeft: 4 }}>›</span>

@@ -35,6 +35,8 @@ import ModalRecoleccion from "../components/ModalRecoleccion";
 import ModalDocumentosMoto from "../components/ModalDocumentosMoto";
 import ModalDescargar, { type ColumnaDescarga } from "../components/ModalDescargar";
 import AvisoPrestamosMoto from "../components/AvisoPrestamosMoto";
+import { usePrestadas } from "../hooks/usePrestadas";
+import { avisoMotoPrestamo } from "../components/marcasPrestamo";
 import ModalIniciarLiquidacion from "../components/ModalIniciarLiquidacion";
 import ModalIngresoTaller from "../components/ModalIngresoTaller";
 import { useTaller } from "../hooks/useTaller";
@@ -123,6 +125,10 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
   const { filtrarMotos } = useScope();
   const { contratos, suspenderContrato } = useContratos();
   const { clientes } = useClientes();
+  const prestamosReemplazo = usePrestadas();
+  // La moto en un préstamo de reemplazo: la prestada dice a quién, la propia guardada dice de quién es.
+  const avisoPrestamo = (motoId: string, compacto?: boolean) =>
+    avisoMotoPrestamo({ motoId, prestamos: prestamosReemplazo, contratos, clientes, motos, compacto });
   const { deudas, registrarDeuda } = useDeudas();
   const { pagos } = usePagos();
   const { convenios } = useConvenios();
@@ -693,6 +699,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
           </div>
           <StatusBadge status={selectedMoto.estado} />
         </div>
+        {avisoPrestamo(selectedMoto.id)}
         {onNavigate && <button onClick={() => onNavigate("ficha_moto", selectedMoto.id)} style={{ padding: "10px 16px", borderRadius: 12, border: "1px solid var(--accent)", background: "var(--accent-soft2)", color: "var(--accent)", cursor: "pointer", fontWeight: 700, fontSize: 14 }}>📋 Ver ficha completa →</button>}
         {editandoMoto ? (
           <div style={{ background: "var(--soft2)", borderRadius: 14, padding: 16, border: "1px solid var(--line)", display: "grid", gap: 10 }}>
@@ -882,6 +889,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                         rielColor={sc.color}
                         seleccionado={selectedId === moto.id}
                         onClick={() => setSelectedId(moto.id)}
+                        marca={avisoPrestamo(moto.id, true)}
                       />
                     );
                   })}
@@ -931,6 +939,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                     rielColor={sc.color}
                     seleccionado={selectedId === moto.id}
                     onClick={() => setSelectedId(moto.id)}
+                    marca={avisoPrestamo(moto.id, true)}
                   />
                 );
               })}

@@ -24,6 +24,9 @@ import { useMotos, type GrupoMoto } from "../hooks/useMotos";
 import { useGrupos } from "../hooks/useGrupos";
 import { problemaNombreGrupo } from "../utils/grupos";
 import { usePrestamos } from "../hooks/usePrestamos";
+import { RecuadroPrestada } from "../components/MarcaPrestada";
+import { etiquetaPrestada } from "../components/marcasPrestamo";
+import { contratoTienePlaca } from "../utils/prestamoReemplazo";
 import { useDeudas, type ConceptoDeuda, type Deuda } from "../hooks/useDeudas";
 import { useConvenios } from "../hooks/useConvenios";
 import { useIngresosNoIdentificados, normalizarRef } from "../hooks/useIngresosNoIdentificados";
@@ -1296,10 +1299,9 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
     const q = busqueda.toLowerCase();
     const filtrada = !q ? base : base.filter(c => {
       const cliente = clientes.find(cl => cl.id === c.cliente_id);
-      const moto = motos.find(m => m.id === c.moto_id);
       return (
         (cliente?.nombre ?? "").toLowerCase().includes(q) ||
-        (moto?.placa ?? "").toLowerCase().includes(q)
+        contratoTienePlaca(c, motos, prestamos, q)
       );
     });
     // El que más días lleva en mora, de primero (pedido del dueño, 9-sep-2026). Antes salía en
@@ -1317,7 +1319,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
       if (a.suspendido !== b.suspendido) return a.suspendido ? 1 : -1;
       return b.diasMora - a.diasMora;
     });
-  }, [filtroContratos, filtroGrupoContratos, filtroCobradorContratos, resumenContratos, enMora, enGabela, alDia, conConvenio, retenidos, conEmpalme, paganHoyDiario, paganHoyPeriodico, busqueda, clientes, motos]);
+  }, [filtroContratos, filtroGrupoContratos, filtroCobradorContratos, resumenContratos, enMora, enGabela, alDia, conConvenio, retenidos, conEmpalme, paganHoyDiario, paganHoyPeriodico, busqueda, clientes, motos, prestamos]);
 
   // ── Contrato seleccionado ─────────────────────────────────────────────────
   const contratoDetalle = contratoSeleccionadoId
@@ -1578,8 +1580,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
     const q = modalBusqueda.trim().toLowerCase();
     if (!q) return true;
     const cliente = clientes.find(cl => cl.id === c.cliente_id);
-    const moto = motos.find(m => m.id === c.moto_id);
-    return (cliente?.nombre ?? "").toLowerCase().includes(q) || (moto?.placa ?? "").toLowerCase().includes(q);
+    return (cliente?.nombre ?? "").toLowerCase().includes(q) || contratoTienePlaca(c, motos, prestamos, q);
   });
   function etiquetaContrato(c: typeof resumenContratos[number]) {
     const cliente = clientes.find(cl => cl.id === c.cliente_id);
@@ -1944,17 +1945,16 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
         if (!q) return true;
         const c = contratos.find(ct => ct.id === p.contrato_id);
         const cl = c ? clientes.find(cl => cl.id === c.cliente_id) : null;
-        const m = c?.moto_id ? motos.find(mo => mo.id === c.moto_id) : null;
         return (cl?.nombre ?? "").toLowerCase().includes(q)
           || (cl?.cedula ?? "").includes(q)
-          || (m?.placa ?? "").toLowerCase().includes(q);
+          || (!!c && contratoTienePlaca(c, motos, prestamos, q));
       });
     return [...base].sort((a, b) => {
       if (a.estado === "Pendiente" && b.estado !== "Pendiente") return -1;
       if (b.estado === "Pendiente" && a.estado !== "Pendiente") return 1;
       return 0;
     });
-  }, [pagos, filtroPagos, busquedaHistorial, contratos, clientes, motos]);
+  }, [pagos, filtroPagos, busquedaHistorial, contratos, clientes, motos, prestamos]);
 
   const avisoCargaPagos = errorPagos && (
     <div role="alert" style={{ marginTop: 12, marginBottom: 12, color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "12px 16px", borderRadius: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
@@ -2303,6 +2303,9 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
               )}
             </div>
           </div>
+          {/* La placa de arriba es la PRESTADA mientras dure el préstamo: el recuadro lo dice. Va
+              debajo de la cabecera y no en la columna del nombre, que en el celular mide 179 px. */}
+          <RecuadroPrestada contratoId={contratoDetalle.id} prestamos={prestamos} motos={motos} pagos={pagos} marginTop={12} />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
             <button onClick={imprimirEstadoCuenta} style={{ ...secondaryBtn, fontSize: 12, padding: "7px 12px" }}>📄 Estado de cuenta</button>
             {/* El detallado es hoja carta: trae el historial COMPLETO con a qué se aplicó cada
@@ -3368,6 +3371,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
               rielColor={rielColor}
               seleccionado={seleccionado}
               onClick={() => setContratoSeleccionadoId(c.id)}
+              marca={etiquetaPrestada(c.id, prestamos, motos)}
               extra={
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
@@ -3549,8 +3553,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
         const listaHoy = grupoActivo.lista.filter(c => {
           if (!qHoy) return true;
           const cliente = clientes.find(cl => cl.id === c.cliente_id);
-          const moto = motos.find(m => m.id === c.moto_id);
-          return (cliente?.nombre ?? "").toLowerCase().includes(qHoy) || (moto?.placa ?? "").toLowerCase().includes(qHoy);
+          return (cliente?.nombre ?? "").toLowerCase().includes(qHoy) || contratoTienePlaca(c, motos, prestamos, qHoy);
         });
 
         // Pendientes primero (I): los que tienen alguna tarea sin hacer van arriba
@@ -3678,6 +3681,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                               : <span>{c.forma_pago === "Diario" ? "Diario" : `Paga ${formatDiaPago(c)}`}</span>
                             }
                           </div>
+                          {etiquetaPrestada(c.id, prestamos, motos) && <div style={{ marginTop: 4 }}>{etiquetaPrestada(c.id, prestamos, motos)}</div>}
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                           <EstadoBadge estado={c.estadoCartera} />
@@ -3752,9 +3756,8 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
           if (!q.trim()) return true;
           const contrato = contratos.find(c => c.id === p.contrato_id);
           const cliente = contrato ? clientes.find(cl => cl.id === contrato.cliente_id) : null;
-          const moto = contrato ? motos.find(m => m.id === contrato.moto_id) : null;
           const qq = q.toLowerCase();
-          return (cliente?.nombre ?? "").toLowerCase().includes(qq) || (moto?.placa ?? "").toLowerCase().includes(qq);
+          return (cliente?.nombre ?? "").toLowerCase().includes(qq) || (!!contrato && contratoTienePlaca(contrato, motos, prestamos, qq));
         }
 
         const transferencias = pagosPendientes
@@ -4087,8 +4090,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                       .filter(r => {
                         if (!q) return true;
                         const cliente = clientes.find(cl => cl.id === r.cliente_id);
-                        const moto = motos.find(m => m.id === r.moto_id);
-                        return (cliente?.nombre ?? "").toLowerCase().includes(q) || (moto?.placa ?? "").toLowerCase().includes(q);
+                        return (cliente?.nombre ?? "").toLowerCase().includes(q) || contratoTienePlaca(r, motos, prestamos, q);
                       })
                       .sort((a, b) => orden(a.estadoCartera) - orden(b.estadoCartera));
                     if (lista.length === 0) return <div style={{ color: "var(--muted)", fontSize: 14, textAlign: "center", padding: "16px 0" }}>No tienes contratos asignados disponibles para cobrar.</div>;
@@ -4104,6 +4106,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 14, textTransform: "uppercase" }}>{cliente?.nombre || "Sin cliente"}</div>
                             {moto && <div style={{ marginTop: 3 }}><Placa placa={moto.placa} grupo={moto.grupo} size="sm" /></div>}
+                            {etiquetaPrestada(r.id, prestamos, motos) && <div style={{ marginTop: 4 }}>{etiquetaPrestada(r.id, prestamos, motos)}</div>}
                           </div>
                           <EstadoBadge estado={r.estadoCartera} />
                         </div>

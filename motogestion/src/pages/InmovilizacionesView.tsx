@@ -39,6 +39,7 @@ import { useUbicaciones } from "../hooks/useUbicaciones";
 import { usePrestamos } from "../hooks/usePrestamos";
 import { Chip } from "../components/atomos";
 import { recepcionDelContrato } from "../utils/recepcionDelContrato";
+import { cuentaAlquiler as cuentaAlquilerPrestamo } from "../utils/prestamoReemplazo";
 import { useLiquidaciones } from "../hooks/useLiquidaciones";
 import Placa from "../components/Placa";
 import FirmaHuellaEfectivo from "../components/FirmaHuellaEfectivo";
@@ -550,17 +551,9 @@ export default function InmovilizacionesView({ onNavigate }: { onNavigate?: (vie
   // Cuenta del alquiler de una prestada: lo generado hasta hoy menos lo que ya pagó.
   // El panel solo mostraba "$X/día" como texto fijo — nadie llevaba el saldo, así que al devolver
   // la moto el alquiler no cobrado desaparecía sin quedar como deuda de nadie.
+  // La cuenta vive en utils/prestamoReemplazo (la usa también el recuadro del cliente prestado).
   function cuentaAlquiler(p: { contrato_id: string; fecha_inicio: string; fecha_fin: string | null; tarifa_dia: number }) {
-    const hasta = p.fecha_fin ?? hoyISO();
-    const dias = Math.max(1, Math.round(
-      (new Date(hasta + "T00:00:00").getTime() - new Date(p.fecha_inicio + "T00:00:00").getTime()) / 86400000,
-    ));
-    const generado = dias * p.tarifa_dia;
-    const pagado = pagos
-      .filter(x => x.contrato_id === p.contrato_id && x.tipo_registro === "alquiler_reemplazo"
-        && x.estado !== "Rechazado" && x.fecha >= p.fecha_inicio)
-      .reduce((s, x) => s + x.valor, 0);
-    return { dias, generado, pagado, saldo: Math.max(generado - pagado, 0) };
+    return cuentaAlquilerPrestamo(p, pagos, hoyISO());
   }
 
   /**

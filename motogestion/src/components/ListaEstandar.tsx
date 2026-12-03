@@ -42,7 +42,7 @@ export function ListBox({ isMobile, children, maxHeightVh, scrollRef }: {
 //  · extra    → contenido debajo, a todo el ancho (barra de progreso, botones…)
 //  · rielColor→ color del riel izquierdo (estado); si no, transparente
 export function ItemLista({
-  placa, grupo, titulo, subtitulo, right, extra, rielColor, seleccionado, onClick, tituloCompleto, foto,
+  placa, grupo, titulo, subtitulo, right, extra, rielColor, seleccionado, onClick, tituloCompleto, foto, marca,
 }: {
   /** Algo a la izquierda de todo — la cara del cliente (`FotoCliente`) en la lista de Clientes. */
   foto?: ReactNode;
@@ -56,6 +56,9 @@ export function ItemLista({
   subtitulo?: ReactNode;
   right?: ReactNode;
   extra?: ReactNode;
+  /** Una marca a lo ancho de la fila, debajo del nombre — ej. «🔄 PRESTADA · su moto: RML42H».
+   *  Va aparte de `extra` para que ninguna lista tenga que rearmar lo que ya pone ahí. */
+  marca?: ReactNode;
   rielColor?: string;
   seleccionado?: boolean;
   onClick?: () => void;
@@ -98,6 +101,7 @@ export function ItemLista({
           </div>
         )}
       </div>
+      {marca != null && marca !== false && <div style={{ marginTop: 8, minWidth: 0 }}>{marca}</div>}
       {extra != null && extra !== false && <div style={{ marginTop: 8 }}>{extra}</div>}
     </motion.div>
   );

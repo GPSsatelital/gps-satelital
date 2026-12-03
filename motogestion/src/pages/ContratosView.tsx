@@ -4,6 +4,9 @@ import { useClientes } from "../hooks/useClientes";
 import { useMotos, type GrupoMoto } from "../hooks/useMotos";
 import { useGrupos } from "../hooks/useGrupos";
 import { usePrestamos } from "../hooks/usePrestamos";
+import { RecuadroPrestada } from "../components/MarcaPrestada";
+import { etiquetaPrestada } from "../components/marcasPrestamo";
+import { contratoTienePlaca } from "../utils/prestamoReemplazo";
 import { useAuth } from "../contexts/AuthContext";
 import { useScope } from "../contexts/SubadminScopeContext";
 import { useBackGuard } from "../contexts/BackNav";
@@ -205,14 +208,13 @@ export default function ContratosView({ initialFilter = "", initialOpenForm = fa
       }
       if (!q) return true;
       const cliente = clientes.find(cl => cl.id === c.cliente_id);
-      const moto = motos.find(m => m.id === c.moto_id);
       return (
         (cliente?.nombre ?? "").toLowerCase().includes(q) ||
-        (moto?.placa ?? "").toLowerCase().includes(q) ||
+        contratoTienePlaca(c, motos, prestamos, q) ||
         (cliente?.cedula ?? "").includes(q)
       );
     });
-  }, [contratos, filtroEstado, filtroGrupo, busqueda, clientes, motos]);
+  }, [contratos, filtroEstado, filtroGrupo, busqueda, clientes, motos, prestamos]);
 
   // Los grupos prendidos y los que todavía tengan motos (mig 217): ya no es una lista escrita a mano.
   const GRUPOS_FILTRO: ("todos" | GrupoMoto)[] = ["todos", ...paraFiltrarGrupos(motos.map(m => m.grupo))];
@@ -293,6 +295,7 @@ export default function ContratosView({ initialFilter = "", initialOpenForm = fa
                   <span style={{ fontSize: 13, fontWeight: 700, color: "var(--muted2)" }}>{motoDetalle.marca} {motoDetalle.modelo}</span>
                 </div>
               )}
+              <RecuadroPrestada contratoId={c.id} prestamos={prestamos} motos={motos} pagos={pagos} marginTop={8} />
             </div>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
               <ContractBadge estado={c.estado} />
@@ -877,6 +880,7 @@ export default function ContratosView({ initialFilter = "", initialOpenForm = fa
                     rielColor={c.base_completada ? "var(--ok2)" : alertaBase ? "var(--warn2)" : (ESTADO_RIEL[c.estado] ?? "var(--muted)")}
                     seleccionado={seleccionado}
                     onClick={() => setSelectedId(c.id)}
+                    marca={etiquetaPrestada(c.id, prestamos, motos)}
                     extra={tieneExtra ? <>
                       {esDiario && !c.base_completada && (
                         <div>

@@ -36,6 +36,8 @@ import { abrirDocumento } from "../lib/storagePrivado";
 import { useCedulasEquipo } from "../hooks/useCedulasEquipo";
 import { alEscogerDelEquipo, tarjetaLlenadaPorLaApp, ROLES_QUE_VEN_CEDULAS_EQUIPO } from "../utils/referidoEquipo";
 import { problemaNacimiento, textoEdad, edadEnAnios } from "../utils/edad";
+import { usePrestadas } from "../hooks/usePrestadas";
+import { etiquetaPrestada } from "../components/marcasPrestamo";
 
 
 const labelStyle: React.CSSProperties = { marginBottom: 6, fontSize: 14, fontWeight: 600, color: "var(--muted2)" };
@@ -654,6 +656,17 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
     }
     return map;
   }, [todosContratosGrupo, todasMotosGrupo]);
+  // El cliente que anda en una moto prestada → su contrato con el préstamo, para la marca de la lista.
+  const prestamosReemplazo = usePrestadas();
+  const contratoPrestadoDelCliente = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of prestamosReemplazo) {
+      if (p.estado !== "activo") continue;
+      const c = todosContratosGrupo.find(ct => ct.id === p.contrato_id);
+      if (c) map.set(c.cliente_id, c.id);
+    }
+    return map;
+  }, [prestamosReemplazo, todosContratosGrupo]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Atrás cierra el detalle del cliente en vez de saltar de módulo.
   useBackGuard(selectedId !== null, () => setSelectedId(null));
@@ -1556,6 +1569,7 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
                       titulo={cliente.nombre}
                       subtitulo={`${cliente.cedula} · ${cliente.telefono}`}
                       tituloCompleto={filtroEstado === "Aprobado"}
+                      marca={etiquetaPrestada(contratoPrestadoDelCliente.get(cliente.id), prestamosReemplazo, todasMotosGrupo)}
                       extra={filtroEstado === "Aprobado" && (
                         // LOS QUE ESPERAN MOTO se leen uno por uno, no de corrido: acá importa el
                         // nombre entero y cuánto entregó de base. Antes el nombre se cortaba en los
@@ -1627,6 +1641,7 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
                         titulo={cliente.nombre}
                         subtitulo={`${cliente.cedula} · ${cliente.telefono}`}
                         tituloCompleto={filtroEstado === "Aprobado"}
+                        marca={etiquetaPrestada(contratoPrestadoDelCliente.get(cliente.id), prestamosReemplazo, todasMotosGrupo)}
                         extra={filtroEstado === "Aprobado" && (
                           // Misma información que en la lista de celular: esta pantalla tiene las
                           // dos listas separadas y arreglar una sola deja la mitad sin arreglar.

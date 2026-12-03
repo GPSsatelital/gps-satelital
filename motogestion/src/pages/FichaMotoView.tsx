@@ -7,6 +7,7 @@ import { useTaller } from "../hooks/useTaller";
 import { usePagos, esPagoDeCaja } from "../hooks/usePagos";
 import { usePrestamos } from "../hooks/usePrestamos";
 import AvisoPrestamosMoto from "../components/AvisoPrestamosMoto";
+import { avisoMotoPrestamo } from "../components/marcasPrestamo";
 import LineaTiempo from "../components/LineaTiempo";
 import { useGestiones } from "../hooks/useGestiones";
 import { useDeudas } from "../hooks/useDeudas";
@@ -281,6 +282,11 @@ export default function FichaMotoView({ motoId, onNavigate, volver }: {
           </div>
         </div>
       </div>
+
+      {/* Si está en un préstamo de reemplazo: a quién se le prestó, o de quién es (y que NO está libre). */}
+      {avisoMotoPrestamo({ motoId, prestamos, contratos, clientes, motos }) && (
+        <div style={{ marginBottom: 12 }}>{avisoMotoPrestamo({ motoId, prestamos, contratos, clientes, motos })}</div>
+      )}
 
       {/* Dónde están los documentos físicos de esta moto (tarjeta / copia de llave) */}
       <div style={{ marginBottom: 20 }}>

@@ -29,6 +29,8 @@ import { marcaDeFirma } from "../utils/convenioFirmas";
 import { useAuth } from "../contexts/AuthContext";
 import { useBackGuard } from "../contexts/BackNav";
 import { ReciboBaseModal, buildTicketBaseInicial, type TicketData } from "../components/TicketTermico";
+import { usePrestadas } from "../hooks/usePrestadas";
+import { RecuadroPrestada } from "../components/MarcaPrestada";
 
 function fmt(n: number) { return Math.round(n).toLocaleString("es-CO"); }
 function fmtFecha(s: string | null | undefined) {
@@ -259,6 +261,7 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
   const { motos } = useMotos();
   const { taller } = useTaller();
   const { prestamos: prestamosDoc } = usePrestamosDoc();
+  const prestamosReemplazo = usePrestadas();
   const { cesiones } = useCesiones();
 
   const cliente = clientes.find(c => c.id === clienteId);
@@ -609,6 +612,8 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
                     <div style={{ fontSize: 14, color: "var(--muted2)", fontWeight: 600 }}>{motoActiva.marca} {motoActiva.modelo}</div>
                     <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>{motoActiva.grupo}</div>
                   </button>
+                  {/* Durante un préstamo, la «moto asignada» de arriba es la PRESTADA: el recuadro lo dice. */}
+                  <RecuadroPrestada contratoId={contratoActivo.id} prestamos={prestamosReemplazo} motos={motos} pagos={pagos} marginTop={8} />
                 </Card>
               )}
             </div>

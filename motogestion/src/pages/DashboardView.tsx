@@ -11,6 +11,8 @@ import { useScope } from "../contexts/SubadminScopeContext";
 import Placa from "../components/Placa";
 import MontoOculto, { GrupoMontoOculto } from "../components/MontoOculto";
 import { Badge } from "../components/atomos";
+import { usePrestadas } from "../hooks/usePrestadas";
+import { etiquetaPrestada } from "../components/marcasPrestamo";
 import { esDiaDePago, calcularEstadoCartera, cuotaConvenioDelPeriodo } from "../utils/cicloPago";
 import { elegirConvenioPorCobrar } from "../utils/convenioPorCobrar";
 import { hoyISO, hoyMasDias, hoyDate } from "../utils/fecha";
@@ -72,6 +74,7 @@ export default function DashboardView({ onNavigate }: {
   const { deudas } = useDeudas();
 
   const motos = filtrarMotos(todasMotos);
+  const prestamosReemplazo = usePrestadas();
   // La flota de verdad: sin las vendidas (mig 186). `motos` queda para buscar la placa de un contrato.
   const motosFlota = motos.filter(enLaEmpresa);
   const clientes = filtrarPorCliente(todosClientes);
@@ -913,6 +916,7 @@ const grupoActualStats = grupoSeleccionado === "todos"
                     <div style={{ fontSize: 12, color: "var(--muted)" }}>
                       {diasSinPago} día{diasSinPago !== 1 ? "s" : ""} sin pago
                     </div>
+                    {etiquetaPrestada(contrato.id, prestamosReemplazo, motos) && <div>{etiquetaPrestada(contrato.id, prestamosReemplazo, motos)}</div>}
                   </div>
                   <span style={{ flexShrink: 0 }}>
                     <Badge tone={badgeTone}>{badgeLabel}</Badge>

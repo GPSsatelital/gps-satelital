@@ -6,6 +6,7 @@ import { useClientes } from "../hooks/useClientes";
 import { useMotos } from "../hooks/useMotos";
 import { useGrupos } from "../hooks/useGrupos";
 import { usePrestamos, grupoDePago } from "../hooks/usePrestamos";
+import { contratoTienePlaca } from "../utils/prestamoReemplazo";
 import { useCesiones, titularEnFecha } from "../hooks/useCesiones";
 import { useScope } from "../contexts/SubadminScopeContext";
 import { hoyISO, hoyDate, fechaISO, fmtFechaLarga } from "../utils/fecha";
@@ -104,8 +105,7 @@ export default function HistorialPagosView({ onNavigate }: {
         const c = contratos.find(ct => ct.id === p.contrato_id);
         // El buscador debe encontrar por el mismo nombre que muestra la fila.
         const cl = clientes.find(cl => cl.id === titularEnFecha(p.contrato_id, p.fecha, contratos, cesiones));
-        const m = c?.moto_id ? motos.find(m => m.id === c.moto_id) : null;
-        const match = (cl?.nombre ?? "").toLowerCase().includes(q) || (cl?.cedula ?? "").includes(q) || (m?.placa ?? "").toLowerCase().includes(q);
+        const match = (cl?.nombre ?? "").toLowerCase().includes(q) || (cl?.cedula ?? "").includes(q) || (!!c && contratoTienePlaca(c, motos, prestamos, q));
         if (!match) return false;
       }
       return true;

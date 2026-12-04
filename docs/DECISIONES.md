@@ -1798,3 +1798,35 @@ borrar a propósito).
 quedarse. La pantalla vuelve con el commit anterior.
 **Lo que no cambia:** el mínimo de 22 para todo el que no tenga autorización; la acompañante; la excepción documental;
 editar la fecha de un cliente de antes (sigue sin mínimo); los documentos, la visita y la aprobación; la plata y ZALA.
+
+### D-100 · 4-dic-2026 · Johan anota en el taller los daños de la moto, cada uno con quién paga, y la marca «lista»
+**De dónde sale:** el plan del taller de Johan (auxiliar administrativo, D-095), aprobado por el dueño el 26 y 27-nov
+pregunta por pregunta y sin construir hasta hoy. El 4-dic el dueño preguntó si Johan «ya puede sacar las motos de
+taller»: todavía no, solo veía la lista. Respondió «Sí, las dos» (los daños ahora; entregar y recibir motos después) y,
+a quién anota, «Johan y los admin».
+**Qué se decidió:**
+1. **Cada daño dice quién paga:** el cliente (lo que él dañó) o la empresa (desgaste normal). Con valor, foto si se
+   quiere, y una nota de «qué encontró». Anotan el auxiliar, ADMIN y ADMIN_PRINCIPAL; los demás que ven el taller
+   la ven sin botones.
+2. **Taller normal → «Lista para salir»:** los daños del cliente se vuelven **una sola** deuda «Daño al vehículo»,
+   directa (sin aprobación), registrada por quien la marcó; lo de la empresa se suma al costo de la orden; la orden
+   pasa a «Listo para salida».
+3. **Orden de una liquidación → «Lista para liquidar»:** los daños del cliente se **agregan** a los daños de la
+   liquidación (no borran lo que ya tuviera), solo si sigue «en taller»; no se crea deuda. Lo de la empresa, al costo.
+4. **Después de «lista» no se cambia nada** desde la hoja; si hay un error, lo corrige la oficina.
+**Los frenos (en la base, migración 230; la pantalla los explica antes con los mismos textos):** sin cliente no hay
+daños del cliente; con la liquidación ya calculada tampoco; si la oficina ya cobró el arreglo con «Cobrarle a …»
+tampoco; la orden se bloquea mientras se marca, así un doble clic da una sola deuda. Johan no lee ni escribe las
+tablas: todo pasa por funciones que revisan el rol, y solo puede subir y abrir fotos en `taller/<orden>/danos/`.
+**En la oficina:** la hoja sale dentro del detalle de la orden. «Cobrarle a …» se esconde si la hoja ya tiene daños
+del cliente (para no cobrar dos veces), y «Finalizar» avisa si hay daños sin marcar «lista».
+**ZALA:** no recibe nada nuevo; la deuda que nace es una `daño_vehiculo` como las de siempre.
+**Riesgo que queda:** si alguien tiene abierta la liquidación en su pantalla mientras Johan marca «Lista para
+liquidar», al guardar podría pisar los daños que llegaron. Los daños siguen en `taller_danos` como rastro.
+**Cómo volver atrás:** está al principio de la migración 230 (quitar el permiso de las funciones que escriben y
+volver a correr las secciones 7 y 9 de la 226). Lo anotado no se pierde.
+**Lo que no cambia:** «Cobrarle a …» para las órdenes sin daños del cliente, «Finalizar» y el cobrar o rodar el
+tiempo parado, la liquidación, el reparto de pagos, la nómina y las demás listas del auxiliar (motos y contratos
+siguen solo para mirar).
+**Queda para después (parte 2, se pregunta de a una):** que Johan entregue y reciba motos cuando un supervisor lo
+pida.

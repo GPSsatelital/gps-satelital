@@ -30,6 +30,8 @@ export type TallerItem = {
   peticiones: PeticionTaller[] | null;
   /** Cómo llegó: la trajo el cliente, o hubo que ir a buscarla y se le cobró (mig 150). */
   llegada: LlegadaTaller | null;
+  /** El auxiliar (o un admin) cerró la hoja de daños: «salir» o «liquidar» (mig 230). */
+  danos_lista?: "salir" | "liquidar" | null;
   fecha_ingreso: string;
   fecha_salida: string | null;
   created_at: string;

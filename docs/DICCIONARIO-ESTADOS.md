@@ -220,6 +220,17 @@ ZALA: no.
 Al finalizar, si hay contrato activo y pasaron días, el admin decide **cobrar o rodar** ese tiempo.
 ZALA: solo "está en taller".
 
+**Hoja de daños de la orden** (mig 230, D-100) — la llenan el auxiliar, ADMIN y ADMIN_PRINCIPAL:
+
+| Campo | Valor en el sistema | En palabras del negocio | ZALA |
+|---|---|---|---|
+| `taller_danos.paga` | `cliente` | Ese daño lo paga el cliente: al marcar la orden «lista», se le cobra | no (le llega como deuda `daño_vehiculo`) |
+| | `empresa` | Ese daño lo paga la empresa: se suma al costo del taller, no se le cobra a nadie | no |
+| `taller_danos.quitado_en` | fecha o vacío | Con fecha = el daño se quitó antes de marcar «lista» (queda de rastro, no cuenta) | no |
+| `taller.danos_lista` | vacío | La hoja todavía se puede cambiar | no |
+| | `salir` | «Lista para salir»: los daños del cliente quedaron como **una** deuda `daño_vehiculo` (`taller.deuda_id`), lo de la empresa sumado a `taller.costo`, y la orden en `Listo para salida`. Ya no se cambia | no |
+| | `liquidar` | «Lista para liquidar»: los daños del cliente pasaron a los daños de su liquidación (`detalle_danos`, `costo_danos`); no se crea deuda. Ya no se cambia | no |
+
 ### 10. Liquidación — `liquidaciones`
 
 | Campo | Valor | Significado |

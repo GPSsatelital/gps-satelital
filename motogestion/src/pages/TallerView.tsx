@@ -26,6 +26,9 @@ import ModalIngresoTaller, {
 import { GridFotosLibres, GaleriaFotos, type FotoLibreLocal } from "../components/FotosLibres";
 import { ANGULOS_FOTO, GridFotosAngulos, type AnguloFoto } from "../components/FotosAngulos";
 import type { ViewKey } from "../App";
+import HojaDanosOrden from "../components/HojaDanosOrden";
+import { useHojaDanos } from "../hooks/useHojaDanos";
+import { danosSinLista, hayDanosDelCliente } from "../utils/tallerDanos";
 
 // Quién puede cobrarle el arreglo al cliente desde el taller: los mismos cuatro roles a los que la
 // base les deja registrar deudas (mig 026). El mecánico anota el trabajo; cobrar es de la oficina.
@@ -382,6 +385,8 @@ function DetallePanel({
   onAgregarFotos,
   onNuevaPeticion,
   onResolverPeticion,
+  hojaDanos,
+  hayDanosCliente,
 }: {
   item: TallerItem;
   motoLabel: string;
@@ -402,6 +407,10 @@ function DetallePanel({
   onAgregarFotos: () => void;
   onNuevaPeticion: () => void;
   onResolverPeticion: (peticionId: string, estado: "autorizada" | "rechazada") => void;
+  /** La hoja de daños del auxiliar (mig 230). */
+  hojaDanos: React.ReactNode;
+  /** Ya hay daños del cliente en la hoja: se cobran desde ahí, no con «Cobrarle a …». */
+  hayDanosCliente: boolean;
 }) {
   const dias = diasEnTaller(item.fecha_ingreso, item.fecha_salida);
   const finalizado = item.estado_tecnico === "Finalizado";
@@ -513,6 +522,7 @@ function DetallePanel({
           <GaleriaFotos fotos={anguloAFotos(item.fotos_salida)} vacio="Esta orden se cerró antes de que se pidieran fotos de salida." />
         </div>
       )}
+      {hojaDanos}
       {cobro.montoCobrado !== null && (
         <div style={{ fontSize: 13, fontWeight: 700, color: "var(--warn-ink)", background: "var(--warn-soft)", border: "1px solid var(--warn-line)", borderRadius: 10, padding: "8px 12px" }}>
           Cobrado al cliente: {formatCOP(cobro.montoCobrado)} (quedó como deuda en su cuenta)
@@ -523,7 +533,7 @@ function DetallePanel({
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
           <button onClick={onCambiarEstado} style={ghostBtn}>Cambiar estado</button>
           <button onClick={onActualizar} style={{ ...ghostBtn, background: "var(--accent-soft3)", color: "var(--accent-ink)" }}>Registrar trabajo / repuestos</button>
-          {cobro.puede && clienteNombre && cobro.montoCobrado === null && (
+          {cobro.puede && clienteNombre && cobro.montoCobrado === null && !hayDanosCliente && (
             <button onClick={onCobrar} style={{ ...ghostBtn, background: "var(--warn-soft)", color: "var(--warn-ink)" }}>
               Cobrarle a {clienteNombre.split(" ")[0].toUpperCase()}
             </button>
@@ -656,6 +666,11 @@ export default function TallerView({ onNavigate }: { onNavigate?: (view: ViewKey
   }, [taller]);
 
   const seleccionado = taller.find((t) => t.id === seleccionId) ?? null;
+  // La hoja se vuelve a pedir cuando la orden cambia por otro lado (el auxiliar la marcó «lista»).
+  const hojaDanos = useHojaDanos(
+    seleccionId,
+    seleccionado ? `${seleccionado.estado_tecnico}|${seleccionado.costo}|${seleccionado.deuda_id}|${seleccionado.danos_lista ?? ""}` : "",
+  );
 
   function getMotoLabel(motoId: string) {
     const m = motos.find((x) => x.id === motoId);
@@ -751,6 +766,7 @@ export default function TallerView({ onNavigate }: { onNavigate?: (view: ViewKey
     if (!seleccionado.trabajo_realizado?.trim() && !confirm("No has anotado qué se le hizo a la moto. ¿Cerrar igual?")) return;
     const pendientes = peticionesPendientes(seleccionado.peticiones);
     if (pendientes > 0 && !confirm(`Hay ${pendientes} petición(es) sin responder. ¿Cerrar igual?`)) return;
+    if (danosSinLista(hojaDanos.hoja) && !confirm("Hay daños anotados que nadie marcó «lista»: no se le han cobrado al cliente ni se sumaron al costo. Si cierras ahora, se quedan sin cobrar. ¿Cerrar igual?")) return;
     setShowCerrar(true);
   }
 
@@ -964,6 +980,8 @@ export default function TallerView({ onNavigate }: { onNavigate?: (view: ViewKey
                 onNuevaPeticion={() => setShowPeticion(true)}
                 onResolverPeticion={handleResolverPeticion}
                 onFinalizar={handleFinalizar}
+                hojaDanos={<HojaDanosOrden control={hojaDanos} />}
+                hayDanosCliente={hayDanosDelCliente(hojaDanos.hoja)}
                 onImprimir={() => imprimirOrden(seleccionado, getMotoLabel(seleccionado.moto_id), { clienteNombre: clienteSel?.nombre ?? null, montoCobrado: deudaSel?.monto ?? null })}
               />
             </div>

@@ -513,7 +513,8 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
       const { data: motivoLiq, error: errLiq } = await supabase.rpc("motivo_moto_sin_liquidar", { p_moto_id: mId });
       if (errLiq) { setError(`No se pudo revisar la cuenta del cliente anterior de esta moto: ${errLiq.message}`); return; }
       if (motivoLiq) {
-        setError(`No se puede entregar ${elegida?.placa ?? "esta moto"}: ${motivoLiq} Ciérrela en Liquidaciones (se puede cerrar sin firma).`);
+        // El aviso de la base ya dice de quién es la moto y qué hacer (mig 235).
+        setError(`No se puede entregar ${elegida?.placa ?? "esta moto"}: ${motivoLiq}`);
         return;
       }
       const motoAntes = contratoData?.moto_id ?? null;
@@ -1054,10 +1055,7 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
                     <div style={{ fontWeight: 700, fontSize: 14, color: "var(--bad-ink)" }}>{m.placa} · No se puede entregar</div>
                     <div style={{ fontSize: 13, color: "var(--muted2)" }}>{m.marca} {m.modelo} · {m.color}</div>
                     {liquidacion && (
-                      <>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--bad-ink)", marginTop: 4 }}>🔒 {liquidacion}</div>
-                        <div style={{ fontSize: 12, color: "var(--bad-ink)", marginTop: 4 }}>Ciérrela en Liquidaciones (se puede cerrar sin firma).</div>
-                      </>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--bad-ink)", marginTop: 4 }}>🔒 {liquidacion}</div>
                     )}
                     {papeles.bloqueos.map(b => (
                       <div key={b} style={{ fontSize: 12, fontWeight: 600, color: "var(--bad-ink)", marginTop: 4 }}>{b}</div>

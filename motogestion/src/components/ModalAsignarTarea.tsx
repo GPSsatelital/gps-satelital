@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useTareas, EVIDENCIA_LABEL, type TipoEvidencia } from "../hooks/useTareas";
-import { useSubadmins } from "../hooks/useSubadmins";
+import { useSubadmins, sinAuxiliares } from "../hooks/useSubadmins";
 import { useMotos, enLaEmpresa } from "../hooks/useMotos";
 import { useContratos } from "../hooks/useContratos";
 import { card, inputStyle, labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
@@ -89,7 +89,7 @@ export default function ModalAsignarTarea({ onClose, onHecho }: { onClose: () =>
             <div style={labelStyle}>¿A quién?</div>
             <select style={inputStyle} value={asignadaA} onChange={e => setAsignadaA(e.target.value)}>
               <option value="">Elegir persona...</option>
-              {subadmins.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+              {sinAuxiliares(subadmins).map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
             </select>
           </div>
 

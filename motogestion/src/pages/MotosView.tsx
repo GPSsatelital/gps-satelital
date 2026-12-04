@@ -15,7 +15,7 @@ import { ListBox, ItemLista } from "../components/ListaEstandar";
 import { useMotos, enLaEmpresa, type GrupoMoto, type Moto, type MotoStatus, type CondicionIngreso, type RetencionData, type DestinoLiberacion } from "../hooks/useMotos";
 import { useGrupos } from "../hooks/useGrupos";
 import SelectGrupo from "../components/SelectGrupo";
-import { useSubadmins } from "../hooks/useSubadmins";
+import { useSubadmins, sinAuxiliares } from "../hooks/useSubadmins";
 import { useUbicaciones, UBICACION_LABEL, type UbicacionFisica, type MotivoRecepcion, type CondicionVehiculo } from "../hooks/useUbicaciones";
 import { useAuth } from "../contexts/AuthContext";
 import { useScope } from "../contexts/SubadminScopeContext";
@@ -150,6 +150,9 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     setTiempoFueraModal({ contrato: contratoActivo, motoPlaca: moto.placa, clienteNombre: cliente?.nombre ?? "", motivo, fechaEntrada, fechaSalida });
   }
   const { subadmins } = useSubadmins();
+  // Para elegir encargado: el auxiliar no tiene motos a cargo (D-095). Los nombres se siguen
+  // buscando en `subadmins` completo.
+  const encargables = useMemo(() => sinAuxiliares(subadmins), [subadmins]);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
   useEffect(() => {
     const fn = () => setIsMobile(window.innerWidth < 900);
@@ -812,7 +815,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
               style={inputStyle}
             >
               <option value="">— Sin asignar —</option>
-              {subadmins.map(s => (
+              {encargables.map(s => (
                 <option key={s.id} value={s.id}>{s.nombre}</option>
               ))}
             </select>
@@ -1367,7 +1370,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                 >
                   🚫 Sin asignar {!motoAsig.subadmin_id && <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--warn-strong)" }}>● actual</span>}
                 </button>
-                {subadmins.map(s => {
+                {encargables.map(s => {
                   const actual = motoAsig.subadmin_id === s.id;
                   return (
                     <button
@@ -1379,7 +1382,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                     </button>
                   );
                 })}
-                {subadmins.length === 0 && <div style={{ fontSize: 13, color: "var(--faint)", padding: 8 }}>No hay sub-admins registrados.</div>}
+                {encargables.length === 0 && <div style={{ fontSize: 13, color: "var(--faint)", padding: 8 }}>No hay sub-admins registrados.</div>}
               </div>
             </div>
           </div>

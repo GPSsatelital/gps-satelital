@@ -35,7 +35,9 @@ import { Chip, Badge, type BadgeTone } from "../components/atomos";
 import { abrirDocumento } from "../lib/storagePrivado";
 import { useCedulasEquipo } from "../hooks/useCedulasEquipo";
 import { alEscogerDelEquipo, tarjetaLlenadaPorLaApp, ROLES_QUE_VEN_CEDULAS_EQUIPO } from "../utils/referidoEquipo";
-import { problemaNacimiento, textoEdad, edadEnAnios } from "../utils/edad";
+import { problemaNacimiento, problemaIngreso, entraPorExcepcion, soloDigitos, textoEdad, edadEnAnios } from "../utils/edad";
+import { useExcepcionesEdad, type ExcepcionEdad } from "../hooks/useExcepcionesEdad";
+import { AvisoExcepcionEdad, BotonAutorizarMenor22, ModalAutorizarMenor22 } from "../components/ExcepcionEdad";
 import { usePrestadas } from "../hooks/usePrestadas";
 import { etiquetaPrestada } from "../components/marcasPrestamo";
 
@@ -673,6 +675,9 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
   const [excepcionMotivo, setExcepcionMotivo] = useState("");
   const [excepcionPlazo, setExcepcionPlazo] = useState("");
   const [guardando, setGuardando] = useState(false);
+  // D-099: autorizaciones del administrador principal para que entre alguien de 18 a 21 años.
+  const { de: excepcionEdadDe, recargar: recargarExcepcionesEdad, autorizar: autorizarMenor22 } = useExcepcionesEdad();
+  const [autorizarEdadOpen, setAutorizarEdadOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const [form, setForm] = useState<NuevoCliente>(emptyForm());
@@ -757,8 +762,17 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
       return;
     }
 
-    // D-098: para ingresar debe tener 22 años o más, sin excepción. La base frena igual (mig 233).
-    const problemaEdad = problemaNacimiento(form.fecha_nacimiento, hoyISO(), "ingreso");
+    // D-098 + D-099: para ingresar debe tener 22 años o más, o de 18 a 21 con la autorización
+    // del administrador principal. La base frena igual (migs 233 y 236).
+    let problemaEdad = problemaIngreso(form.fecha_nacimiento, hoyISO(), !!excepcionEdadDe(form.cedula));
+    if (problemaEdad && !excepcionEdadDe(form.cedula) && entraPorExcepcion(form.fecha_nacimiento, hoyISO(), true)) {
+      // Pudo autorizarlo hace un momento desde otro aparato: se vuelve a leer de la base.
+      if (guardando) return;
+      setGuardando(true);
+      const frescas = await recargarExcepcionesEdad();
+      setGuardando(false);
+      problemaEdad = problemaIngreso(form.fecha_nacimiento, hoyISO(), frescas.has(soloDigitos(form.cedula)));
+    }
     if (problemaEdad) { setFormError(`⛔ ${problemaEdad}`); return; }
 
     const enListaNegra = clientes.find((c) => c.cedula.trim() === form.cedula.trim() && c.lista_negra);
@@ -1289,9 +1303,16 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
               <input type="date" style={inputStyle} max={hoyISO()} value={data.fecha_nacimiento ?? ""}
                 onChange={(e) => update({ fecha_nacimiento: e.target.value || null })} />
               {data.fecha_nacimiento && (() => {
-                const problema = problemaNacimiento(data.fecha_nacimiento, hoyISO(), esNuevo ? "ingreso" : "dato");
+                // D-099: al registrar, la autorización del administrador principal deja entrar de 18 a 21.
+                const excepcion = esNuevo ? excepcionEdadDe(data.cedula) : null;
+                const problema = esNuevo
+                  ? problemaIngreso(data.fecha_nacimiento, hoyISO(), !!excepcion)
+                  : problemaNacimiento(data.fecha_nacimiento, hoyISO(), "dato");
                 if (problema) return <div style={{ marginTop: 4, fontSize: 12, fontWeight: 600, color: "var(--bad-ink)" }}>⛔ {problema}</div>;
                 const edad = edadEnAnios(data.fecha_nacimiento, hoyISO());
+                if (excepcion && entraPorExcepcion(data.fecha_nacimiento, hoyISO(), true)) {
+                  return <AvisoExcepcionEdad texto={`${edad} años. Entra por excepción`} excepcion={excepcion} />;
+                }
                 return <div style={{ marginTop: 4, fontSize: 12, color: "var(--muted2)" }}>{edad} {edad === 1 ? "año" : "años"}</div>;
               })()}
             </div>
@@ -1451,6 +1472,13 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
       {!isMobile && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14 }}>
           <h2 style={{ fontSize: 20, margin: 0, color: "var(--text)" }}>Clientes</h2>
+          {role === "ADMIN_PRINCIPAL" && <BotonAutorizarMenor22 onClick={() => setAutorizarEdadOpen(true)} />}
+        </div>
+      )}
+      {/* D-099: en el celular el botón va encima de los filtros, porque el título no se muestra. */}
+      {isMobile && role === "ADMIN_PRINCIPAL" && !selectedId && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+          <BotonAutorizarMenor22 onClick={() => setAutorizarEdadOpen(true)} />
         </div>
       )}
 
@@ -1545,6 +1573,7 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
                   subadmins={subadmins}
                   onAsignarVisitaCliente={async (clienteId, subadminId) => { await asignarVisitaCliente(clienteId, subadminId); }}
                   onMarcarVisitaAprobada={visitaId => resolverVisita(visitaId, "Aprobado")}
+                  excepcionEdad={excepcionEdadDe(selectedCliente.cedula)}
                 />
               </div>
             </div>
@@ -1725,6 +1754,7 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
                     subadmins={subadmins}
                     onAsignarVisitaCliente={async (clienteId, subadminId) => { await asignarVisitaCliente(clienteId, subadminId); }}
                   onMarcarVisitaAprobada={visitaId => resolverVisita(visitaId, "Aprobado")}
+                  excepcionEdad={excepcionEdadDe(selectedCliente.cedula)}
                   />
                 </>
               ) : (
@@ -1790,6 +1820,14 @@ export default function ClientesView({ initialFilter = "", initialOpenForm = fal
         </div>
       )}
 
+      {autorizarEdadOpen && (
+        <ModalAutorizarMenor22
+          onCerrar={() => setAutorizarEdadOpen(false)}
+          onAutorizar={autorizarMenor22}
+          yaAutorizada={excepcionEdadDe}
+        />
+      )}
+
       {excepcionOpen && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 70 }} onClick={() => setExcepcionOpen(false)}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 480, background: "var(--card)", borderRadius: 16, padding: 24 }}>
@@ -1842,13 +1880,15 @@ type DetalleProps = {
   onAsignarVisitaCliente?: (clienteId: string, subadminId: string | null) => Promise<void>;
   /** Marca como aprobada la visita que quedó sin resultado, al aprobar al cliente en la decisión final. */
   onMarcarVisitaAprobada?: (visitaId: string) => Promise<{ error: string | null }>;
+  /** D-099: la autorización de edad de su cédula, si la tiene. */
+  excepcionEdad?: ExcepcionEdad | null;
 };
 
 function miniBtn2(bg: string, color: string): React.CSSProperties {
   return { background: bg, color, border: "none", borderRadius: 999, padding: "8px 12px", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 }
 
-function DetalleClienteContenido({ selectedCliente, role, visitas, onEdit, onVisita, onExcepcion, onEstado, onAprobarVisita, onRepetirVisita, onEliminar, subadmins, onAsignarVisitaCliente, onMarcarVisitaAprobada }: DetalleProps) {
+function DetalleClienteContenido({ selectedCliente, role, visitas, onEdit, onVisita, onExcepcion, onEstado, onAprobarVisita, onRepetirVisita, onEliminar, subadmins, onAsignarVisitaCliente, onMarcarVisitaAprobada, excepcionEdad }: DetalleProps) {
   const { puede } = useAuth();
   const esPrincipal = role === "ADMIN_PRINCIPAL";
   // Aprobar/repetir visita y la decisión final usan el permiso por persona (igual que
@@ -1886,6 +1926,12 @@ function DetalleClienteContenido({ selectedCliente, role, visitas, onEdit, onVis
         <InfoBox label="Ruta" value={selectedCliente.ruta_contrato === "tiempo_definido" ? "Tiempo definido" : "Diario (acumula base)"} full />
         <InfoBox label="Dirección" value={selectedCliente.direccion} full />
         <InfoBox label="Acompañante" value={`${selectedCliente.acompanante_nombre || "Sin registrar"} · Tel: ${selectedCliente.acompanante_telefono || "Sin teléfono"}`} full />
+        {/* D-099: el rastro de la autorización de edad, a la vista de quien abre al cliente. */}
+        {excepcionEdad && (
+          <div style={{ gridColumn: "1 / -1", minWidth: 0 }}>
+            <AvisoExcepcionEdad texto="Autorizado por excepción (menor de 22)" excepcion={excepcionEdad} />
+          </div>
+        )}
       </div>
 
       {(selectedCliente.referido_por_nombre || selectedCliente.referido_por_cedula) && (

@@ -2,7 +2,7 @@
 // 22 años o más. Solo el cliente: la acompañante no tiene mínimo ni se le pide la fecha.
 //
 // La edad NO se guarda: se calcula cada vez desde `clientes.fecha_nacimiento`, así nunca queda
-// vieja. Espejo exacto en SQL: `public.edad_en_anios()` y `public.problema_edad_ingreso()`
+// vieja. Espejo exacto en SQL: `public.edad_en_anios()` y `public.problema_nacimiento()`
 // (mig 233). Si se toca una cuenta, se toca la otra.
 //
 // Se trabaja con el texto "AAAA-MM-DD" y no con `new Date("AAAA-MM-DD")`: esa forma se lee como
@@ -73,6 +73,51 @@ export function problemaNacimiento(
       + (cumple ? ` Cumple ${EDAD_MINIMA} el ${fechaDMA(cumple)}.` : "");
   }
   return null;
+}
+
+// EXCEPCIÓN DE EDAD (D-099, 4-dic-2026). Regla del dueño: el administrador principal puede
+// autorizar, cédula por cédula y con motivo, a alguien de 18 a 21 años. Con 17 o menos no entra
+// nadie: un menor de edad no puede firmar el contrato ni el pagaré. La autorización vive en la
+// tabla `excepciones_edad` (mig 236); espejo en SQL: `public.problema_ingreso()`.
+export const EDAD_PISO_EXCEPCION = 18;
+
+/** La cédula como se guarda en la autorización: solo números ("1.047.000.000" → "1047000000"). */
+export function soloDigitos(cedula: string | null | undefined): string {
+  return (cedula ?? "").replace(/\D/g, "");
+}
+
+/**
+ * Lo que se exige para ENTRAR (registrar, hacer el contrato, recibir una cesión), sabiendo si el
+ * administrador principal autorizó su cédula. Es `problemaNacimiento(…, "ingreso")` con una sola
+ * diferencia: con autorización entra de 18 a 21 años. Sin fecha, con fecha futura o de más de
+ * 100 años sigue igual, con o sin autorización.
+ */
+export function problemaIngreso(
+  nacimiento: string | null | undefined, hoy: string, autorizado: boolean,
+): string | null {
+  const problema = problemaNacimiento(nacimiento, hoy, "ingreso");
+  if (!problema) return null;
+  const edad = edadEnAnios(nacimiento, hoy);
+  if (edad === null || (nacimiento as string) > hoy || edad >= EDAD_MINIMA) return problema;
+  if (edad >= EDAD_PISO_EXCEPCION) {
+    return autorizado ? null : `${problema} Solo el administrador principal puede autorizarlo por excepción.`;
+  }
+  if (!autorizado) return problema;
+  const cumple = fechaEnQueCumple(nacimiento as string, EDAD_PISO_EXCEPCION);
+  return `Tiene ${edad} ${edad === 1 ? "año" : "años"}: ni con autorización entra antes de los ${EDAD_PISO_EXCEPCION}.`
+    + (cumple ? ` Cumple ${EDAD_PISO_EXCEPCION} el ${fechaDMA(cumple)}.` : "");
+}
+
+/** ¿Entra por la excepción? Tiene autorización y de 18 a 21 años. Es lo que pinta el aviso amarillo. */
+export function entraPorExcepcion(nacimiento: string | null | undefined, hoy: string, autorizado: boolean): boolean {
+  if (!autorizado) return false;
+  const edad = edadEnAnios(nacimiento, hoy);
+  return edad !== null && (nacimiento as string) <= hoy && edad >= EDAD_PISO_EXCEPCION && edad < EDAD_MINIMA;
+}
+
+/** "AAAA-MM-DD…" (fecha o fecha y hora) → "04/12/2026", para decir cuándo se autorizó. */
+export function fechaCortaDMA(isoConHora: string): string {
+  return fechaDMA(isoConHora.slice(0, 10));
 }
 
 /** Lo que se muestra en el panel y en la ficha: "29 años · nació 15/03/1997" o "Sin dato". */

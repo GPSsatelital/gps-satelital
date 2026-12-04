@@ -14,7 +14,9 @@ import LectorHuella from "../components/LectorHuella";
 import ModalConvenio from "../components/ModalConvenio";
 import { calcularProrrateoInicial, proximoDiaPago, totalCajasContrato } from "../utils/cicloPago";
 import { hoyISO } from "../utils/fecha";
-import { problemaNacimiento } from "../utils/edad";
+import { edadEnAnios, entraPorExcepcion, problemaIngreso } from "../utils/edad";
+import { useExcepcionesEdad } from "../hooks/useExcepcionesEdad";
+import { AvisoExcepcionEdad } from "../components/ExcepcionEdad";
 import { papelesMoto, resumenPapeles, textoBloqueo } from "../utils/papelesMoto";
 import { ANGULOS_FOTO, IconoAngulo, type AnguloFoto } from "../components/FotosAngulos";
 import { CONCEPTO_CONVENIO_BASE } from "../utils/cuentaLiquidacion";
@@ -213,14 +215,19 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
   }, [liquidaciones, form.cliente_id]);
   const quedaDebiendo = !!liqPendienteDelCliente && liqPendienteDelCliente.saldo_final < 0;
 
-  // D-098 (3-dic-2026): para ingresar debe tener 22 años o más, sin excepción. Los que se
-  // registraron antes de la regla no tienen la fecha: se les pide aquí, antes de la moto. La
-  // base frena igual al crear el contrato (mig 233).
+  // D-098 (3-dic-2026): para ingresar debe tener 22 años o más. Los que se registraron antes de
+  // la regla no tienen la fecha: se les pide aquí, antes de la moto. D-099 (4-dic): de 18 a 21
+  // entra si el administrador principal autorizó su cédula. La base frena igual al crear el
+  // contrato (migs 233 y 236).
+  const { de: excepcionEdadDe } = useExcepcionesEdad();
+  const excepcionEdadCliente = clienteActual ? excepcionEdadDe(clienteActual.cedula) : null;
   const problemaEdadCliente = clienteActual
     ? (clienteActual.fecha_nacimiento
-        ? problemaNacimiento(clienteActual.fecha_nacimiento, hoyISO(), "ingreso")
+        ? problemaIngreso(clienteActual.fecha_nacimiento, hoyISO(), !!excepcionEdadCliente)
         : "Falta su fecha de nacimiento. Llénela en Clientes, con «Actualizar datos / documentos», antes de hacerle el contrato.")
     : null;
+  const edadPorExcepcion = !!clienteActual && !problemaEdadCliente
+    && entraPorExcepcion(clienteActual.fecha_nacimiento, hoyISO(), !!excepcionEdadCliente);
 
   const clientesAprobados = clientes.filter(c => {
     if (c.estado !== "Aprobado") return false;
@@ -812,6 +819,14 @@ export default function WizardContrato({ clientes, motos, contratos, contratoIni
                     background: "var(--bad-soft)", border: "1px solid var(--bad-line)", color: "var(--bad-ink)",
                   }}>
                     ⛔ {problemaEdadCliente}
+                  </div>
+                )}
+                {edadPorExcepcion && clienteActual && excepcionEdadCliente && (
+                  <div style={{ marginTop: 10 }}>
+                    <AvisoExcepcionEdad
+                      texto={`${clienteActual.nombre.toUpperCase()} tiene ${edadEnAnios(clienteActual.fecha_nacimiento, hoyISO())} años y entra por excepción`}
+                      excepcion={excepcionEdadCliente}
+                    />
                   </div>
                 )}
               </div>

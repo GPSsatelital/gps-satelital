@@ -14,7 +14,8 @@ import { usePrestamos } from "../hooks/usePrestamos";
 import { useAuth } from "../contexts/AuthContext";
 import { valorPeriodoReal, formatDiaPago } from "../utils/cicloPago";
 import { hoyISO } from "../utils/fecha";
-import { problemaNacimiento } from "../utils/edad";
+import { entraPorExcepcion, fechaCortaDMA, problemaIngreso } from "../utils/edad";
+import { useExcepcionesEdad } from "../hooks/useExcepcionesEdad";
 import { papelesMoto, textoBloqueo } from "../utils/papelesMoto";
 import { labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
 import CanvasFirma from "./CanvasFirma";
@@ -59,6 +60,7 @@ export default function ModalCederContrato({ contrato, onClose, onDone }: Props)
   const { motos } = useMotos();
   const { visitas } = useVisitas();
   const { prestamoActivoDeContrato } = usePrestamos();
+  const { de: excepcionEdadDe } = useExcepcionesEdad();
 
   const [cesionarioId, setCesionarioId] = useState("");
   const [motivo, setMotivo] = useState("");
@@ -144,18 +146,27 @@ export default function ModalCederContrato({ contrato, onClose, onDone }: Props)
     if (!cesionario) return [];
     const tieneOtro = contratos.some(c => c.cliente_id === cesionario.id && ["Activo", "En proceso", "Suspendido"].includes(c.estado));
     // D-098: recibir un contrato cedido también es ingresar, así que rige el mínimo de 22 años.
-    // La base frena igual al cambiar el dueño del contrato (mig 233).
-    const problemaEdad = problemaNacimiento(cesionario.fecha_nacimiento, hoyISO(), "ingreso");
+    // D-099: de 18 a 21 entra si el administrador principal autorizó su cédula. La base frena
+    // igual al cambiar el dueño del contrato (migs 233 y 236).
+    const excepcion = excepcionEdadDe(cesionario.cedula);
+    const problemaEdad = problemaIngreso(cesionario.fecha_nacimiento, hoyISO(), !!excepcion);
+    const porExcepcion = !problemaEdad && !!excepcion && entraPorExcepcion(cesionario.fecha_nacimiento, hoyISO(), true);
     return [
       { ok: cesionario.estado === "Aprobado", t: "Está Aprobado", ayuda: "Se aprueba en Clientes, tras la visita." },
-      { ok: !problemaEdad, t: "Tiene 22 años o más", ayuda: !problemaEdad ? "" : cesionario.fecha_nacimiento ? problemaEdad : `${problemaEdad} Se llena en Clientes, con «Actualizar datos / documentos».` },
+      {
+        ok: !problemaEdad,
+        t: porExcepcion && excepcion
+          ? `Menor de 22 autorizado por excepción (autorizó ${(excepcion.autorizada_por_nombre ?? "el administrador principal").toUpperCase()} el ${fechaCortaDMA(excepcion.created_at)})`
+          : "Tiene 22 años o más",
+        ayuda: !problemaEdad ? "" : cesionario.fecha_nacimiento ? problemaEdad : `${problemaEdad} Se llena en Clientes, con «Actualizar datos / documentos».`,
+      },
       { ok: !!documentosListos(cesionario.documentos_cliente), t: "Documentos completos", ayuda: "Súbelos en su ficha → Documentos." },
       { ok: !!cesionario.acompanante_nombre, t: "Tiene acompañante registrada", ayuda: "Se registra en su ficha." },
       { ok: visitas.some(v => v.cliente_id === cesionario.id && (v.resultado ?? "").toLowerCase().includes("aprob")), t: "Visita domiciliaria aprobada", ayuda: "Se aprueba en Clientes." },
       { ok: !cesionario.lista_negra, t: "No está en lista negra", ayuda: "" },
       { ok: !tieneOtro, t: "No tiene otro contrato vivo", ayuda: "Un cliente no puede llevar dos motos." },
     ];
-  }, [cesionario, contratos, visitas]);
+  }, [cesionario, contratos, visitas, excepcionEdadDe]);
 
   const faltan = requisitos.filter(r => !r.ok);
 

@@ -641,12 +641,17 @@ visitas filtradas por asignada_a === yo (NO por moto — el prospecto aún no ti
 ## PROCESO COMPLETO DE UN CLIENTE NUEVO
 
 ### Paso 1 — Registro inicial (`ClientesView`)
-- 🔴 **Edad mínima: 22 años o más, sin excepción** (D-098, 3-dic-2026). La fecha de nacimiento
+- 🔴 **Edad mínima: 22 años o más** (D-098, 3-dic-2026). La fecha de nacimiento
   (`clientes.fecha_nacimiento`, de la cédula) es **obligatoria al registrar**: un menor de 22 no se
   guarda. Solo el cliente: la acompañante no tiene mínimo. Los clientes de antes no la tienen: el
   contrato y la cesión la exigen al que todavía no tiene moto. La edad no se guarda, se calcula
   (`src/utils/edad.ts` ↔ `problema_nacimiento()` en la base, mig 233). Los clientes entran SOLO por
   este registro (la importación de clientes por Excel se quitó).
+- 🔴 **Única excepción a la edad (D-099, 4-dic-2026):** de **18 a 21 años** entra si el
+  **ADMIN_PRINCIPAL** autorizó su cédula, con motivo escrito (botón «Autorizar menor de 22» en
+  Clientes → tabla `excepciones_edad`, mig 236). La base no deja autorizar a nadie más, pone ella
+  quién y cuándo, y nadie la edita ni la borra. **Con 17 o menos no entra nadie.** El registro, el
+  contrato y la cesión la leen (`problemaIngreso()` ↔ `problema_ingreso()`). ZALA no la recibe.
 - Define `ruta_contrato`: `"diario"` o `"tiempo_definido"`
 - Registra `ingreso_inicial` (mínimo $100.000, ideal $280.500 = 55% de $510.000)
 - **Este `ingreso_inicial` se pre-carga en el wizard de contrato como `ahorro_inicial`**

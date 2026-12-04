@@ -24,6 +24,8 @@ import { formatDiaPago } from "../utils/cicloPago";
 import { elegirConvenioPorCobrar } from "../utils/convenioPorCobrar";
 import { fmtFechaLarga, hoyISO } from "../utils/fecha";
 import { textoEdad } from "../utils/edad";
+import { useExcepcionesEdad } from "../hooks/useExcepcionesEdad";
+import { AvisoExcepcionEdad } from "../components/ExcepcionEdad";
 import { generarHTMLAutorizacionDatos, generarHTMLAcuerdoPago } from "../hooks/useDocumentos";
 import { marcaDeFirma } from "../utils/convenioFirmas";
 import { useAuth } from "../contexts/AuthContext";
@@ -198,6 +200,7 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
   }, []);
 
   const { clientes } = useClientes();
+  const { de: excepcionEdadDe } = useExcepcionesEdad();
   const { contratos } = useContratos();
   const { pagos } = usePagos();
   const { deudas } = useDeudas();
@@ -551,6 +554,10 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
               <InfoRow label="Nombre" value={<span style={{ textTransform: "uppercase" }}>{cliente.nombre}</span>} />
               <InfoRow label="Cédula" value={cliente.cedula} mono />
               <InfoRow label="Edad" value={textoEdad(cliente.fecha_nacimiento, hoyISO())} />
+              {/* D-099: el rastro de la autorización de edad (quién, cuándo y por qué). */}
+              {excepcionEdadDe(cliente.cedula) && (
+                <AvisoExcepcionEdad texto="Autorizado por excepción (menor de 22)" excepcion={excepcionEdadDe(cliente.cedula)!} />
+              )}
               <InfoRow label="Teléfono" value={cliente.telefono || "—"} />
               <InfoRow label="WhatsApp" value={cliente.mismo_whatsapp ? cliente.telefono : (cliente.whatsapp || "—")} />
               <InfoRow label="Dirección" value={cliente.direccion || "—"} />

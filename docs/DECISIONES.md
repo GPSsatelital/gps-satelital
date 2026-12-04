@@ -1770,3 +1770,31 @@ contaría ese cobro a él. Una tarea que él no puede ver se perdería en silenc
 entregas con tareas, se quita solo el de tareas.
 **Lo que no cambia:** su rol, sus visitas y su pago, los referidos, el VISITADOR (sigue en todas las listas) y ZALA
 (es dato interno del equipo, D-093).
+
+### D-099 · 4-dic-2026 · El administrador principal puede autorizar, cédula por cédula, que entre alguien de 18 a 21 años
+**De dónde sale:** pedido del dueño desde la sesión principal, al día siguiente de la D-098: «aceptar a alguien por
+excepción, alguien menor de 22». La persona todavía no estaba registrada: la app no la dejaba (medido el 4-dic: ningún
+cliente registrado tiene menos de 22). Cambia el punto 4 de la D-098 («sin excepción para nadie»); el resto de la D-098
+sigue igual.
+**Qué se decidió** (de a una pregunta; en las dos, la opción recomendada):
+1. **Un botón en la app, solo para el administrador principal** (no un arreglo por SQL de una sola vez), para este caso
+   y los que vengan: «Autorizar menor de 22», en Clientes. Pide cédula, nombre y **motivo, que es obligatorio**.
+2. **Piso de 18:** con la autorización entran los de 18 a 21; con 17 o menos no entra nadie, ni autorizado (un menor
+   de edad no puede firmar el contrato ni el pagaré).
+**Cómo funciona:** el administrador principal autoriza la cédula y la secretaria registra normal. Le sale un aviso
+amarillo con quién autorizó, cuándo y el motivo. Después el contrato y la cesión también lo dejan pasar, con el mismo
+aviso. El panel y la ficha del cliente lo muestran debajo de «Edad». Sin autorización, el aviso rojo de siempre dice
+además que solo el administrador principal puede autorizarlo.
+**Dos capas:** la pantalla avisa; la base (migración 236) guarda las autorizaciones en `excepciones_edad` (una por
+cédula, solo números). Solo el ADMIN_PRINCIPAL la crea, y **quién y cuándo los pone la base**, no la pantalla. La leen
+ADMIN_PRINCIPAL, ADMIN y SECRETARIA (los que registran y hacen contratos); el auxiliar queda fuera (226). Nadie de la
+app la edita ni la borra: es el rastro. Los dos frenos de la 233 cambian una sola línea cada uno: preguntan si la
+cédula está autorizada. `src/utils/edad.ts` (`problemaIngreso`) y `problema_ingreso()` de la base son espejo: misma
+cuenta y mismos textos.
+**ZALA no recibe la autorización**, igual que no recibe la fecha (D-098): no la usa para cobrar.
+**Si se autoriza una cédula equivocada:** se quita por SQL, con el visto bueno del dueño (la app no tiene botón de
+borrar a propósito).
+**Cómo volver atrás:** volver a correr las secciones 3 y 4 de la 233 (los dos frenos sin autorización); la tabla puede
+quedarse. La pantalla vuelve con el commit anterior.
+**Lo que no cambia:** el mínimo de 22 para todo el que no tenga autorización; la acompañante; la excepción documental;
+editar la fecha de un cliente de antes (sigue sin mínimo); los documentos, la visita y la aprobación; la plata y ZALA.

@@ -401,6 +401,7 @@ Cada grupo es un **portafolio de inversión independiente** — estadísticas, r
 | `SUBADMIN` | Admin jr (hasta 4) — gestiona su grupo de motos asignadas en el día a día | **Solo ve/actúa sobre SUS motos asignadas** y las visitas que le asignen · gestión de cobro · NO registra efectivo, NO registra clientes, NO elige motos |
 | `SECRETARIA` | Secretaria/aux contable | Registrar pagos efectivo, confirmar transferencias, visitas, registro clientes, gestión cobro |
 | `MECANICO` | Mecánico de taller | Solo módulo taller |
+| `AUXILIAR` | Auxiliar administrativo | Solo mira Motos, Contratos y Taller (sin plata ni botones) · hace las visitas que le asignen (las confirma el supervisor de la moto) · no cobra, no tiene motos a cargo ni recibe tareas · lo demás, solo cuando se lo piden (D-095) |
 | `SOCIO` | Los 3 socios | Solo lectura de dashboard de su grupo |
 
 > ⚠️ **Jerarquía real (corrección):** El `ADMIN` NO es "admin jr". `ADMIN` = encargado de toda la operación (ve todo). El **admin jr es el `SUBADMIN`** (filtrado por sus motos). Orden: ADMIN_PRINCIPAL → ADMIN → SUBADMIN → SECRETARIA → MECANICO.
@@ -583,6 +584,13 @@ Si el scope cambia algún día, se edita **una sola función**, no cada polític
 | `motos` (lectura) | Todo | Todo | Solo las suyas | Solo su grupo | Todo (taller) |
 | `gestiones_cobro`, `visitas` | Todo | Todo | Solo lo suyo | Sin acceso | Sin acceso |
 | `liquidaciones`, `caja_diaria`, `historial_ubicaciones`, `recepciones_vehiculo`, `acuerdos_tiempo_rodado` | Todo | Todo | Sin acceso | Sin acceso | Sin acceso |
+
+### Auxiliar administrativo (D-095, migs 226 y 234)
+- **Toda tabla nueva de `public` lleva la política restrictiva `auxiliar_fuera`** (copiarla de la 226). Sin ella,
+  el auxiliar la puede leer.
+- El auxiliar no tiene ninguna acción (`puede_accion()` da falso) y solo el ADMIN_PRINCIPAL cambia `profiles.acciones`.
+- No se le asignan motos ni tareas: lo frena la base (mig 234). Las listas para elegir encargado o tarea usan
+  `sinAuxiliares()`.
 
 ### Pendiente (deferido intencionalmente)
 `motos` INSERT/UPDATE y toda la tabla `taller` siguen abiertas a cualquier autenticado — se endurecen cuando se rediseñe el módulo de taller e integración con la operación diaria.

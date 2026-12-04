@@ -1751,3 +1751,22 @@ menor de 22, ni hacerle contrato o cederle uno a un cliente «Aprobado» que no 
 pueden quedarse. La pantalla vuelve con el commit anterior.
 **Lo que no cambia:** documentos, visita y aprobación; la acompañante; el guardián de clientes que ya existía; la
 cartera, la plata y ZALA; la importación de motos y de pagos.
+
+### D-095 (ajuste 2) · 3-dic-2026 · El auxiliar no tiene motos a cargo ni recibe tareas, y lo cuida la base
+**De dónde sale:** la sesión del 2 y 3-dic para poner en marcha el usuario de Johan. Medido: Johan ya es AUXILIAR,
+pero la lista del equipo (`nombres_subadmins`, que la 226 dejó con él adentro para asignarle visitas) también
+alimentaba «Sub-admin a cargo» (Motos) y «Montar una tarea».
+**Qué se decidió (pregunta por pregunta con el dueño):**
+1. **La nómina le sigue pagando igual** la visita ($40.000) y el referido ($30.000), cada uno al entregarse la moto
+   (2-dic: «Todo igual», ante el ejemplo de $70.000). Su frase «en la lista de nómina no es necesario que esté y en la
+   de referidos sí» no cambia lo que se le paga.
+2. **Sale de «Sub-admin a cargo» y de «Montar una tarea»** (3-dic, «Quitarlo de las dos»). Sigue en asignar visita,
+   referido del equipo, el filtro «Cobrador» de Reportes y donde se muestre su nombre.
+3. **Con candado en la base** (3-dic, «Sí, con el candado»): ponerle una moto a cargo o montarle una tarea rebota,
+   venga de la pantalla o de donde sea (migración 234). Solo mira cuando ese campo cambia.
+**Por qué:** una moto a cargo de alguien que no ve el contrato ni puede cobrar quedaría sin gestión, y la nómina le
+contaría ese cobro a él. Una tarea que él no puede ver se perdería en silencio.
+**Cómo volver atrás:** quitar los dos disparadores (SQL en la cabecera de la 234). Si en la fase 2 se le piden las
+entregas con tareas, se quita solo el de tareas.
+**Lo que no cambia:** su rol, sus visitas y su pago, los referidos, el VISITADOR (sigue en todas las listas) y ZALA
+(es dato interno del equipo, D-093).

@@ -8,7 +8,42 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **13-nov-2026**.
+- Última revisión: **9-dic-2026** (se ordenó la casa: ver el tablero).
+
+## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
+
+Una sola sesión escribe código a la vez. **Terminado = publicado y comprobado en la app.** Lo que no se publica el
+mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos de un PC. Este tablero se actualiza en
+el mismo commit que cierra cada tarea.
+
+**▶️ AHORA (una sola cosa)**
+- **Fase 0, «ordenar la casa»** (sesión principal, 9-dic). Hecho: los 4 trabajos que estaban sueltos en la copia
+  principal quedaron cada uno en su rama de GitHub; la copia principal quedó al día con GitHub; las migs 227 y 232
+  (corridas en la base, sin archivo en GitHub) quedaron rescatadas; y esta lista quedó corregida. **Falta:** subirlo a
+  `main` después de las 6 p. m. y borrar las copias viejas del proyecto, con permiso del dueño.
+
+**⏭️ SIGUIENTE (en este orden)**
+1. **Convenios: las deudas de adentro del acuerdo se descuentan** (D-101, mig 237 ya corrida el 9-dic). Falta
+   publicar el código (está en la sesión de convenios) y correr la corrección de la flota (25 deudas, $5.416.500)
+   **después de las 6 p. m.**
+2. **Revisión de la DPU45I del 7-nov** (rama `trabajo/revision-dpu45i-7nov`): el próximo pago con lo que toca del
+   acuerdo, el ahorro con el empalme cerrado, quién aplica el saldo a favor y el rótulo del acuerdo de la base. Correr
+   las migs 219, 220 y 221 y la prueba espejo de ZALA, y publicar.
+3. **Evaluación de supervisores por placa** (rama `trabajo/evaluacion-por-placa`, mig 229 sin correr), con su
+   pantalla en Reportes.
+
+Después: el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
+7-nov), junto con la parte 2 del taller · el **candado de los mensajes** (rama `trabajo/candado-mensajes`) · los P0
+que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
+
+**⏳ ESPERANDO A FREDY**
+- Convenios: ¿se corrigen las 25 deudas o solo 12? (lo pregunta la sesión de convenios).
+- Permiso para borrar las copias viejas del proyecto (se pide aparte, mostrando qué tiene cada una).
+- WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).
+- XAVIERJOSE: revisar su edad (entró 13 minutos antes del freno de los 22 años y ya tiene moto).
+- RAMON (RLI25H): falta su cédula.
+- claude-mem: anular los 3 permisos de más (el dueño dijo «esperemos»).
+- 🔴 Rotar la llave de ZALA (P0 desde el 23-sep).
 
 > ✅ **(13-nov) Nómina: la plata del cliente por el día en que la pagó, el acuerdo rodado y los textos (D-087).**
 > **PUBLICADO el 13-nov (6e05f0b)**, hecho en la copia aparte `claude/heuristic-dewdney-ce820a`. Cuatro archivos:
@@ -415,7 +450,9 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 > «por resolver»** (D-055): lista compartida en `useUbicaciones` + mig 205 (8262ce1).
 > 🔲 Chicos anotados: deudas sueltas aparte en Cartera (⚠️ por definir, abajo) · el «$ 0» en kilómetros de
 > ModalEntregaDevolucion · WhatsApp de Johan, Angela y Julio para las tarjetas (y confirmar el de Emiro) ·
-> claude-mem no guarda en este PC (correr `claude auth login`).
+> ~~claude-mem no guarda en este PC~~ ✅ resuelto dos veces: el 24-nov con la llave de un año, y el 3-dic, cuando
+> dejó de guardar desde el 1-dic porque Windows bloqueaba su lanzador nuevo (sin firma); ahora sus avisos corren
+> con bun desde `~/.claude/settings.json`. Memoria `claude-mem-sin-sesion-diagnostico`.
 
 > 🆕 **23-oct — 💻 ⚠️ Por definir: las deudas sueltas en Cartera, aparte (pedido del dueño).** «Dejar en
 > cartera aparte todas las deudas que se cobran y se pagan por diferentes conceptos, más que todo lavada e
@@ -535,6 +572,59 @@ el celular, sirena y apagado reales.
 
 Lo que está afectando cifras reales de clientes en este momento.
 
+- [x] 🧑 **LIQ-0142 — LUIS ANGEL BERMUDEZ (XZI13H): le devolvería $1.430.000 de más** (medido el 28-nov; NO está firmada ni pagada).
+  ✅ **9-dic: deja de ser urgente** (medido otra vez: `cerrada`, saldo $1.076.000). Lo que queda pasó a P1, al ítem
+  «LIQ-0142: la nómina de ALVAREZ y el corte que toma la última recepción».
+  ✅ **2-dic, medido: FIRMADA Y CERRADA** el 28-nov a las 11:12 a. m. por ANGELA, en **$1.076.000** (deudas $234.000, daños
+  $87.000; las 6 deudas del contrato quedaron pagadas; contrato Cancelado; XZI13H Disponible). La plata ya no corre peligro.
+  Quedan abiertos solo la nómina de ALVAREZ y el defecto del código (abajo).
+  La app tomó como fecha de corte el **22-sep** (la última recepción registrada, una retención) y le devuelve **$2.551.000**:
+  $1.241.000 de eso es «Pagó adelantado y no alcanzó a usar». El dueño confirmó el 28-nov que **LUIS tuvo la moto hasta el
+  20-nov**: después del 22-sep se la devolvieron SIN registrar la devolución, y él siguió pagando su semana (18 transferencias,
+  $1.260.000, del 1-oct al 19-nov). Con corte el 20-nov sale **$1.121.000** = base $500.000 − su semana $195.000 + ahorro
+  $1.092.000 + ahorro de los días que se le cobran $46.000 − días usados sin pagar $235.000 (lo que le faltó de la semana del
+  9-nov $85.000 + lun 16 a vie 20 $150.000) − daños $87.000. Verificado con `cuentaLiquidacion` real: 22-sep da $2.551.000 exacto.
+  · ✅ **CORREGIDA el 28-nov (con el sí del dueño), desde la app y sin SQL:** se puso el corte el 20-nov-2026 y «Registrar
+    revisión y calcular». Medido en la base después: **$1.121.000 a favor** (antes $2.551.000), estado «calculada», sin
+    firmar. Favor $1.397.000 · deudas $189.000 (días usados sin pagar $235.000 − su ahorro de esos días $46.000) · daños
+    $87.000. Cada renglón suma su total. El contrato, las deudas, la moto y la orden de taller no se movieron. Los $87.000
+    van UNA vez: la deuda que creó el taller el 26-nov la salda el cierre (`cerrar_liquidacion`).
+    🔴 **TRAMPA mientras no se arregle el código:** la fecha NO se guarda. Al volver a abrir la LIQ-0142, el campo muestra
+    otra vez el **22-09-2026**. Si alguien le da «Registrar revisión y calcular» de nuevo, hay que volver a poner el
+    **20-11-2026**, o regresa a $2.551.000. Lo que sigue es «Generar e imprimir documento», que NO recalcula: revisar que
+    el borrador diga **$1.076.000** antes de firmar. Ojo: la fecha se vuelve a poner sola en el 22-09 también MIENTRAS se
+    edita, cada vez que la app refresca los datos (pasó el 28-nov); ponerla justo antes de darle calcular.
+  · ✅ **Multa y lavada de la recogida del 20-nov (28-nov, el dueño: «Sí, por mora» y «Multa y lavada»):** no estaban porque
+    al iniciar la liquidación la app creyó que la moto ya estaba guardada y se saltó la pregunta «¿Cómo llegó la moto?»,
+    que es la que crea la multa y la lavada. Se registraron desde Cartera (deudas `multa_recoleccion` $30.000 y `lavada`
+    $15.000, pendientes, con la nota «recogida por mora el 20-nov-2026») y se agregaron como renglones en la LIQ-0142;
+    se recalculó con corte el 20-nov. Medido: **$1.076.000**, deudas $234.000, daños $87.000; solo cambiaron
+    `total_deudas`, `saldo_final` y `detalle_deudas`. El papel suma exacto. Al cerrar, `cerrar_liquidacion` salda las tres
+    pendientes ($87.000 + $30.000 + $15.000), que la liquidación ya cuenta una sola vez.
+  · 🔴→✅ **Se volvió a dañar el 28-nov a las 10:54** (4 minutos después de corregirla): alguien le dio «Registrar revisión y
+    calcular» con la fecha del 22-09 y quedó en $2.506.000. No queda rastro de quién: la liquidación no guarda quién
+    calcula. **Corregida otra vez a las 10:58 y pasada a «documento generado»** (el dueño: «déjalo listo donde ya sale listo
+    para firmar»): $1.076.000, responsable ANGELA MARTINEZ · AUX CONTABLE (el que ya tenía). En ese paso ya no aparece el
+    botón de recalcular. Lo que sigue: firma de LUIS (en pantalla o «Imprimir para firmar») o «Cerrar sin firma» →
+    «Confirmar cierre» → recibo de egreso de RASTREADOR. Si alguien usa «volver al cálculo», hay que poner otra vez el
+    20-11-2026.
+  · **Nómina de CARLOS ALVAREZ (sin medir):** la moto figuró «guardada» del 22-sep al 20-nov, así que sus semanas en esta placa
+    salieron como «moto guardada» (la del 26-oct en $0). La respuesta del 13-nov le dijo eso y estaba mal (DERRAPES 28-nov).
+    Medir cuánto se le debe y decidir si se le manda la respuesta corregida.
+  · 💻 **Defecto del código (sin aprobar):** (1) la fecha de corte no se guarda en la liquidación ni sale en el documento (el
+    papel dice «hasta el día en que la moto volvió a la empresa», sin la fecha), así que nadie pudo ver que cortaba el 22-sep;
+    (2) la pantalla no avisa cuando el cliente pagó DESPUÉS de esa fecha. Arreglo propuesto: guardar `fecha_corte`,
+    imprimirla, y avisar «pagó $X en N pagos después de esta fecha: ¿seguro que la moto estaba guardada?». Medido el 28-nov:
+    de 151 liquidaciones no anuladas, solo la LIQ-0142 está así (la LIQ-0034 es el defecto de la devolución, memoria
+    `proyeccion-liquidacion-rlz95h-y-corte-devolucion`; ver también «La recepción real de una entrega queda huérfana»).
+    (3) si el contrato ya figura Suspendido, «Iniciar liquidación» no pregunta «¿Cómo llegó la moto?»: no hay recepción
+    con la fecha, ni multa, ni lavada de esa recogida (fue la LIQ-0142).
+    Es lógica de plata: primero la prueba del comportamiento actual.
+  · 🧑 **Proceso:** una moto retenida que vuelve al cliente se devuelve por Inmovilizaciones → «Motos retenidas» → Devolver.
+    Si no, el contrato queda Suspendido: Cartera no lo cobra como mora, la nómina no cuenta la moto y la liquidación corta
+    mal. De 58 retenidas hoy, solo la XZI13H tenía pagos semanales después de la retención. Falta saber quién se la devolvió
+    y qué día (no quedó rastro).
+
 - [ ] 🧑 🔴 **(Oficina) PAGOS REPETIDOS — confirmar si son copias** (medido el 8-oct, al arreglar el doble toque).
   Un doble toque registraba el mismo cobro dos veces (arreglado: commit 97ba56d + mig 192). Quedan por decidir:
   · ✅ (31-oct, D-060: pagó las dos, se le devuelve la semana con la mig 210) **ARNOL ESPRIELLA (IEW93I), 7-oct:** una transferencia de $248.000 (3:58 p.m.) y un efectivo de $248.000
@@ -554,6 +644,11 @@ Lo que está afectando cifras reales de clientes en este momento.
   · ✅ (14-nov: reales) **LUIS ANGEL BERMUDEZ (XZI13H):** dos transferencias de $30.000 seguidas, el 25-ago y el 9-sep.
     Paga unos $30.000 casi todos los días, y cada transferencia tiene su propio número del banco y su foto (M09248897 y
     M25360442; M22434628 y M08341212): son pagos distintos.
+  · 🔴 (2-dic, medido: **LA COPIA SIGUE AHÍ** y es más peligrosa que antes: BRAZON debe justo **$195.000** —su semana del
+    lunes 30-nov, 1 día en mora— y tiene los mismos $195.000 de saldo a favor falso; si alguien le da «Aplicar saldo a
+    favor», le paga la semana con plata que nunca entró. La copia `5402f292` no llenó ninguna semana (la que llenó fue la
+    `f42d7d26`): borrarla deja 60 de 60 cajas igual y el saldo a favor en $0. **El dueño, el 2-dic: «Todavía no».**
+    No se toca hasta que él diga.)
   · 🔴 (14-nov: **COPIA CONFIRMADA**) **DAVID JOSUE BRAZON (RMU58H), 13-oct:** dos transferencias de $195.000 con la
     MISMA referencia M13671846, 70 s de diferencia, las dos de ANGELA y confirmadas, y la foto es el MISMO archivo subido
     dos veces (mismo tamaño y misma huella). Paga una semana por semana y está al día (58 de 58) con sus pagos de verdad;
@@ -583,8 +678,12 @@ Lo que está afectando cifras reales de clientes en este momento.
     efectivo del día, así que un efectivo anotado dos veces no deja ningún rastro. Mientras no se vuelva a cerrar la caja
     cada día, cada caso como estos depende del recibo de papel o de la memoria de quien cobró.
 
-- [ ] 🧑💻 🔴 **SUPABASE: LA APP DESCARGA MÁS DATOS DE LOS QUE INCLUYE EL PLAN — PLAZO 10-DIC-2026** (medido el
-  10-nov en Facturación → Uso). Ciclo 14-oct → 14-nov: 308 GB de «salida de datos» (egress) contra 250 GB
+- [x] 🧑💻 **SUPABASE: LA APP DESCARGA MÁS DATOS DE LOS QUE INCLUYE EL PLAN — PLAZO 10-DIC-2026** (medido el
+  10-nov en Facturación → Uso).
+  ✅ **9-dic: deja de ser urgente. Desde el 24-nov ya no hay riesgo de bloqueo:** el dueño quitó el límite de gasto
+  (el detalle está al final de este ítem; ese texto se había quedado en otra copia y se pasó acá el 9-dic). Lo que
+  sigue abierto no es de plata ni de plazo: un solo respaldo completo de archivos por ciclo, que ZALA deje de bajar los
+  datos personales de todos los clientes (se arregla en ZALA) y lo de la app (P4). Ciclo 14-oct → 14-nov: 308 GB de «salida de datos» (egress) contra 250 GB
   incluidos en el plan Pro (123 %), unos 10 GB por día. El 62 % es la base de datos (lo que bajan las listas de
   la app) y el resto, Storage (fotos y documentos); solo hay 11 usuarios. Con el límite de gasto activo no se
   cobra más, pero si sigue pasándose después del **10-dic** Supabase puede bloquear la app (error 402: nadie
@@ -614,8 +713,53 @@ Lo que está afectando cifras reales de clientes en este momento.
   bajó a unos 2 a 2,5 GB por día (antes, unos 10). El ciclo nuevo (14-nov → 14-dic) iba en 0,56 GB a las 15 horas:
   a ese ritmo cierra muy por debajo de 250 y no se bloquea el 10-dic. ✅ **La factura CASWTC-00007 del 13-nov
   (US$25, el plan Pro) la pagó el dueño el 14-nov** (estaba sin pagar y Supabase avisaba que podía cortar; la tarjeta
-  terminada en 0698 ya está puesta; las de septiembre y octubre sí se pagaron). Falta: confirmar en Logs que la baja
-  es la cuenta de análisis (ZALA).
+  terminada en 0698 ya está puesta; las de septiembre y octubre sí se pagaron). Lo de Logs quedó medido el 18-nov
+  (abajo).
+  **18-nov (medido en Facturación → Uso y en Logs, solo leyendo, desde el Chrome del dueño):** ✅ **ya no hay riesgo
+  de bloqueo el 10-dic.** El ciclo 14-nov → 14-dic lleva **36,3 GB de 250** (15 %). Un día normal gasta 0,7 a 2 GB
+  (sáb 14-nov 2,0 · dom 15-nov 0,7 · lun 16-nov 1,3 · 18-nov 0,6 hasta la 1 p. m.); antes eran unos 10. El 17-nov
+  salieron 29,2 GB, 26,8 de ellos en archivos: fue el respaldo completo al disco P: (14.897 archivos, 25,48 GB), una
+  sola vez. A este ritmo el ciclo cierra en unos 90 a 130 GB. 🔑 Cada respaldo completo de archivos gasta unos 27 GB
+  (11 % del plan): no hacerlo más de una o dos veces por ciclo, o bajar solo lo nuevo.
+  **La baja sí es ZALA** (registros `edge_logs`, cuenta `784a07f8…`). Del 12 al 16-nov fueron unos 2.000 pedidos y
+  1 millón de filas al día (el 10-nov eran 15.000 y 10,5 millones), con `pagos` completa unas 90 veces al día, de
+  5 a. m. a 7 p. m. **Desde las 7 p. m. del 17-nov ya no baja `pagos`** (el 18-nov, 1 pedido de 284 filas), y el
+  18-nov iba en 209.000 filas a la 1 p. m. De medianoche a 5 a. m. solo quedan 6 pedidos por hora, de 1 fila cada
+  uno. Por REST nadie lee `zala.cliente`; si ZALA la lee, entra directo a la base, y eso no se alcanza a ver en estos
+  registros.
+  **Falta (en el proyecto de ZALA, no acá):** ZALA sigue bajando completas `clientes` (474), `contratos` (464),
+  `motos` (410) y `cuentas_bancarias` **con todas las columnas** (`select=*`), más o menos cada 4 minutos, de 5 a. m.
+  a 9 p. m. (`clientes`: 334 veces hasta la 1 p. m. del 18-nov). Ya casi no pesa en la cuota, pero **los datos
+  personales de todos los clientes siguen saliendo muchas veces al día hacia el servidor de Francia.** Lo que falta
+  es que pida solo las columnas que usa, o que lea `zala.cliente`. Lo de la app (P4) sigue igual.
+  **24-nov (medido otra vez en Uso, Facturación y Logs, solo leyendo, desde el Chrome del dueño), porque el dueño vio
+  el aviso «la organización superó su cuota en el ciclo anterior… restringidos a partir del 10-dic si sigue por
+  encima»:** ✅ **el aviso no es nuevo ni contradice lo del 18-nov.** Habla del ciclo ANTERIOR (14-oct → 14-nov,
+  319,7 GB de egress) y es el mismo período de gracia que arrancó el 10-nov. El ciclo actual (14-nov → 14-dic) va en
+  **44,4 GB de 250 (18 %), 0 GB de más**. Todo lo demás, muy por debajo: archivos guardados 28,1 de 100 GB (28 %),
+  egress cacheado 0,1 GB, usuarios del mes 10, funciones 588 de 2 millones, tiempo real 12.356 mensajes de 5 millones
+  y 10 conexiones de 500. Del 18 al 24-nov subió 8,1 GB, **unos 1,3 GB por día, sin picos** (19-nov 1,5 · 20-nov 2,1 ·
+  21-nov 1,0 · dom 22-nov 0,07 · lun 23-nov 1,4 · 24-nov 0,9 hasta las 7 p. m.; el tiempo real de la app, 5 a 12 MB
+  por día). El único pico del ciclo sigue siendo el respaldo del 17-nov. Al 10-dic se llega con unos 65 a 70 GB y el
+  ciclo cierra en unos 70 a 80: **el 10-dic no se restringe nada.** Facturas al día (la última, CASWTC-00007,
+  pagada), límite de gasto activo, costo proyectado del ciclo US$25. El «problema técnico» de la página de estado de
+  Supabase es otra cosa: demoras de su API del 13 al 16-nov, ya mitigadas.
+  🔴 **Lo nuevo (documentación oficial de Supabase, «What is a grace period»):** pasado el 10-dic el aviso se queda
+  varios ciclos, y **si la organización se vuelve a pasar de cualquier cuota, no le dan otra gracia: la restringen de
+  una** (la app responde 402 y nadie registra pagos) hasta que empiece el ciclo siguiente. Se levanta al instante si
+  el dueño desactiva el límite de gasto (Facturación → Cost Control). Por eso, desde ahora: **un solo respaldo
+  completo de archivos por ciclo** (cada uno gasta unos 27 GB) y mirar Uso antes de hacer otro.
+  **ZALA (registros 18 al 24-nov, cuenta `784a07f8…`):** ✅ ya no baja `pagos` (0 pedidos desde el 19-nov). Sigue
+  bajando **la lista completa de clientes (unas 480 filas) entre 340 y 1.170 veces al día** (lun 23-nov: 1.170
+  veces y 568.000 filas; dom 22-nov: 110 veces). Es cerca de la mitad de lo que saca la base (unos 0,4 GB por día):
+  no pone en riesgo la cuota, pero los datos personales siguen saliendo hacia Francia. El arreglo sigue siendo en
+  ZALA.
+  ✅ **24-nov (noche): EL DUEÑO QUITÓ EL LÍMITE DE GASTO** (lo recomendé; lo hizo él en Facturación → Cost Control).
+  Comprobado en Facturación: «Spend cap is disabled». Desaparecieron el aviso de cuota y el del período de gracia; no
+  salió ninguna factura nueva (siguen 7, la última del 13-nov) y la próxima se proyecta en US$25. **Desde ahora, si un
+  mes se pasa de 250 GB, Supabase cobra US$0,09 por GB de más en vez de apagar la app** (un mes como octubre: unos
+  US$6). **Ya no hay riesgo de bloqueo.** Siguen abiertos: un solo respaldo completo de archivos por ciclo (ahora para
+  no pagar de más), lo de ZALA (datos personales) y lo de la app (P4).
 - [ ] 💻 🔴 **«APLICAR SALDO A FAVOR» SE TRAGA LA PLATA SI LA ÚNICA DEUDA ESTÁ DENTRO DE UN ACUERDO** (medido el
   10-nov, al preparar la liquidación de JAIDER FERRER, YAC80H). `aplicarSaldoFavor()` (`usePagos.ts`) busca deudas
   con `estado <> 'pagada'`, así que cuenta las `en_convenio`; manda el saldo «a la deuda» con reparto explícito,
@@ -672,7 +816,10 @@ Lo que está afectando cifras reales de clientes en este momento.
   venga: Liquidaciones → LIQ-0032 → «Firmar en pantalla». Su moto nueva lleva de base los $150.000 que
   dio el 6-oct (están en su perfil como ingreso inicial). Su transferencia de $35.000 del 6-oct quedó
   SIN registrar a propósito (decisión del dueño): cuando aparezca en el Nequi, darle destino.
-- [ ] 🧑 **JUAN CARLOS LEAL (YAL68H · RASTREADOR · Carlos Alvarez) — su acuerdo también vence el lunes 12-oct.**
+- [x] 🧑 **JUAN CARLOS LEAL (YAL68H · RASTREADOR · Carlos Alvarez) — su acuerdo también vence el lunes 12-oct.**
+  ✅ **9-dic, medido: ya no aplica.** Su acuerdo #1 está `rodado`: el 5-nov se le hizo «Rodar todo» y pasó a las
+  semanas del final. Lo que quedaba de mirar está arriba, en la nómina (ítem del 13-nov: «Los otros dos acuerdos con
+  «Rodar todo»»).
   Medido el 9-oct: acuerdo de $616.500 desde el 14-jul, cuota $58.000; le pidió 10 cuotas ($580.000) y pagó 2
   ($116.000, el 30-sep y el 6-oct). Debe $594.000 ($130.000 de semana + $464.000 del acuerdo), 17 días en mora
   (D-030: semana y cuota juntas, desde el lunes 21-sep). De agosto al 25-sep pagaba solo la semana. Se le explicó
@@ -684,6 +831,10 @@ Lo que está afectando cifras reales de clientes en este momento.
   *(Subida el 23-sep · riesgo T8 en `docs/RIESGOS.md`.)*
 
 - [ ] 🧑 ⏸️ **CESAR ESCUDERO (ZHO34G) y RAMON BARON (RLI25H) — falta rodarles el tiempo.**
+  ✅ **RAMON: RESUELTO el 2-dic** (el dueño lo sacó de la pausa): historia corregida, 4 semanas sin recargo y el
+  rodado ROD-0012 (21 semanas al final). Medido el 9-dic: ROD-0012 está en la base. Ese día salió el defecto de
+  «Rodar todo» sin acuerdo, que arregló la mig 232 (su archivo se perdió y se rescató de la base el 9-dic). A RAMON le
+  falta solo la cédula. **CESAR sigue quieto** (medido el 9-dic: no tiene rodado).
   🚫 **EN PAUSA por decisión del dueño (21-sep): "dejalos quietos".** No retomar sin que él los saque.
   Anotado desde el 29-ago y nunca hecho. Sus contratos muestran **118 y 112 semanas consumidas
   contra las 104** que tienen. Igual que JORGE TOVAR, necesitan que el cliente venga para
@@ -875,6 +1026,105 @@ Lo que está afectando cifras reales de clientes en este momento.
 
 ## P1 — A medio hacer: cerrar antes de abrir otra cosa
 
+- [ ] 🧑💻 **(9-dic) LIQ-0142: la nómina de ALVAREZ y el corte que toma la última recepción.** La liquidación ya está
+  bien (cerrada en $1.076.000, ver P0). Quedan dos cosas, con el detalle en el ítem de P0: (1) 🧑 medir cuánto se le
+  debe a CARLOS ALVAREZ por las semanas de la XZI13H que salieron como «moto guardada» y decidir si se le manda la
+  respuesta corregida; (2) 💻 el defecto del código (la fecha de corte no se guarda ni se imprime, y no avisa cuando el
+  cliente pagó después de esa fecha), sin aprobar. Es lógica de plata: primero la prueba del comportamiento actual.
+
+- [ ] 🧑💻 **(1-dic) LA PESTAÑA «DEUDAS» CON SU HISTORIA — PUBLICADA el 2-dic (8d684f7); la mig 231 CORRIDA.**
+  Pedido del dueño a partir de SAMIR LLAMAS (IGJ83I): que se vean todas las deudas y, al tocar una, su estado y su
+  historia, porque «cuando pasan a algún otro lado ya no se puede ver el historial». Está en la copia
+  `.claude/worktrees/hungry-feistel-f11069` (rama `claude/angry-hermann-77f881`), commit 8d684f7 (D-097). Lo que hace:
+  - Cartera › Deudas y la Ficha del cliente usan la misma pieza (`DeudasConHistoria.tsx`): arriba «Deudas por
+    cobrar hoy» con su total; abajo, por grupos, las que están dentro del acuerdo, las rodadas, las pagadas y las
+    QUITADAS (antes no se veían). Al tocar una sale su historia: quién la anotó, los cambios a mano, si entró al
+    acuerdo y cómo va. «Solo lo seguro» (decisión del dueño): no adivina con qué pago se pagó cada deuda.
+  - La ventana ✏️ de editar muestra «el cliente ya abonó $X» y avisa antes de guardar si el cambio borra abonos (se
+    puede guardar igual). Quitar una deuda con abonos también avisa. Medido el 1-dic: 19 deudas por cobrar tienen abonos.
+  - Mig 231 (`motogestion/supabase/231_noticas_de_deudas.sql`): la notica del cambio se escribe SIEMPRE (los 4
+    supervisores con «editar deudas» y sin «editar contrato» la perdían sin aviso: de 262 noticas, ninguna edición
+    era de ellos), dice de cuál deuda es (`deuda_id`) y la lee quien ve la deuda; `nombres_equipo()` da el nombre.
+  - ✅ 2-dic: la 231 corrida por el dueño (`true · 2 · true · 0`; la primera vez falló por la trampa de los claims,
+    DERRAPES). Mirado en la app con su sesión a 375 px: LIBINTO y SAMIR muestran sus quitadas, los nombres salen y la
+    consola no da errores. ✅ Publicada el 2-dic a mediodía: el dueño eligió «ahora» sabiendo que era miércoles
+    de cobro (se le explicó el riesgo: la app no tiene red de seguridad ante un error de pantalla).
+    ✅ 2-dic: la copia principal quedó en 8d684f7. Sus cambios sin guardar de `CobrosView.tsx` (7-nov) y
+    `DICCIONARIO-ESTADOS.md` (C27) se juntaron sin choques (git merge-file, respaldo antes) y siguen sin guardar,
+    iguales línea por línea; tsc, build y 1.346 pruebas en verde.
+  - 24 pruebas nuevas (`historiaDeudas.test.ts`, cifras reales: LIBINTO, SAMIR, JAIRO); revisado a 375 px.
+  - Destapó (sin plan, sin medir): «Último pago hace N días» de Cartera toma cualquier fila de `pagos` confirmada
+    (`CobrosView.tsx`, `ultimoPagoFecha`), también las que solo mueven saldo a favor. Medir si cambia el número y si
+    el `dias_sin_pago` de ZALA hace lo mismo.
+  Memoria `pestana-deudas-con-historia`.
+
+- [x] 🧑 **(28-nov) YERLIS ELENA QUINTERO (XZN23H) — rodarle al final las 2 semanas de la retención de septiembre.**
+  ✅ **Hecho el 28-nov y comprobado el 2-dic:** `cajas_exoneradas` = 2, decisión «rodar_al_final» con documento firmado
+  (rango 16-sep → 5-oct, 19 días = 2 períodos), pagó los $16.000 (28-nov), contrato Activo, XZN23H Asignada. El 2-dic
+  solo debe su semana de hoy ($202.000) y está al día. La retención del 27-nov quedó como «cobrar» 1 día (con el motor
+  v2 no crea deuda).
+  Guardada del 16-sep al 3-oct (17 días). El 3-oct LUMAR eligió «cobrar»; el 5-oct se le devolvió la moto con la
+  nota «hay que correrle dos semanas», y nunca se corrieron. Arrastra justo ese hueco y el 27-nov la recogieron otra
+  vez. Debe $420.000; rodando 2 semanas queda en $16.000, sin recargo. ✅ Se quitó la decisión «cobrar» por SQL,
+  con copia en el historial. 🔲 El dueño, con ella: plazo → entregar → Contratos «Resolver tiempo guardado»
+  (16/09 a 03/10) → «Rodar 2 períodos» → firma → $16.000. 🔲 Comprobar: `cajas_exoneradas` = 2, la decisión de
+  rodar con su papel, Activo, $0. Defectos que destapó (sin plan): una decisión de tiempo guardado no se cambia desde
+  la app (mig 203; 2 casos: BRADER y este); rodar con la moto retenida obliga a entregarla antes de que firme.
+  Memoria `yerlis-xzn23h-rodar-dos-semanas`.
+
+- [ ] 🧑💻 **(27-nov) WILSON DARIO PETRO (RML46H) — corregido a mano; quedan 2 cosas para el 28-nov.**
+  🔴 **2-dic, medido:** debe **$1.038.000** = cuotas $436.000 (15 días en mora; ninguna plata desde el 18-nov) + taller
+  $386.000 + alquiler de la prestada $216.000. Con más de 3 días en mora vuelve a salir en Recolección, ahora con SU moto.
+  **Los «$80.000 a favor» son plata real que pagó de más:** $6.000 que sobraron del pago del 20-oct ($168.000) y un efectivo
+  de $74.000 del 21-oct, cuando su semana ya estaba llena (los dos los registró ANGELA). Nunca se aplicaron a sus cuotas:
+  aplicarlos (Cartera → «Aplicar saldo a favor», a mano, regla 5 del libro de cajas) le baja las cuotas a $356.000. Sin convenio, así que
+  no le toca la trampa del P0 de «aplicar saldo a favor». La deuda del taller dice «Taller RML46H (18/11/2026): disco de
+  clutch, maza trasera, consumo de aceite y eléctrico — [25/11] guardabarro, carenaje, espejos, tren delantero, cachos»:
+  sigue faltando la palabra de SERGIO sobre si es de WILSON. El 26-nov
+  WILINTON apretó «Recolección por mora» con la RLZ98H, que era una moto PRESTADA (desde el 18-nov, mientras la RML46H
+  estaba en el taller). Lo que tocaba era recibirle la prestada y devolverle la suya. **Corregido el 27-nov con un SQL
+  que corrió el dueño** y comprobado en la app:
+  - préstamo cerrado el 26-nov, con un alquiler de 8 días por $216.000;
+  - multa y lavada quitadas (queda la constancia «Deuda ELIMINADA»);
+  - la recepción quedó como `prestamo_devolucion`, así la nómina no paga la retención;
+  - contrato Activo en la RML46H y RML46H Asignada; RLZ98H Disponible;
+  - nota en Gestiones que explica todo y por qué no hay fotos de la salida del taller ni de la entrega.
+
+  Cartera: **debe $836.000**, 10 días en mora, P4 Recolección física. Memoria `wilson-rml46h-prestada-recolectada`.
+
+  **Falta, para el 28-nov:**
+  (1) 🧑 **La deuda del taller, $386.000** (`daño_vehiculo`, la anotó SERGIO AGUAS el 25-nov desde la orden de la
+      RML46H). El dueño cree que «era para la liquidación pendiente del conductor anterior». Lo medido: la RML46H solo
+      la manejó WILSON en el sistema (desde el 8-oct, 17.279 km, 6 fotos), y la liquidación pendiente del conductor
+      anterior es de la OTRA moto (RLZ98H, MARCOS, LIQ-0039, $0 de daños). Preguntarle a SERGIO y decidir.
+  (2) 🔍 Cartera le muestra **«$80.000 a favor sin usar»**. Sale de sus pagos de octubre (no de la corrección); hay
+      que mirar de dónde sale antes de cobrarle.
+
+  Dato raro: al recibir la RLZ98H el 26-nov se anotaron 14.775 km, y el 13-nov tenía 33.221; mirarlo en la moto.
+
+  **Defectos que destapó (sin plan todavía):**
+  - recoger por mora a quien tiene una prestada no cierra el préstamo: el alquiler sigue corriendo y el contrato
+    queda en la prestada;
+  - con el préstamo, el cliente pasa al supervisor de la prestada, porque el alcance va por `contratos.moto_id`;
+  - «Devolver» deja la moto original «Asignada» aunque siga en el taller o el contrato esté suspendido;
+  - `puedeEntregar` suma el alquiler, y eso choca con la regla del 30-jul;
+  - no hay forma en la app de deshacer una recolección equivocada.
+
+  **Por qué pasó (medido en origin/main el 27-nov):** la app dice que una moto es prestada en UN solo lugar,
+  Inmovilizaciones → «🔄 Préstamos activos» («Anda en RLZ98H (prestada) · su moto RML46H en taller»). La tarjeta de
+  Cartera, «Para hacer hoy», la ventana de Recolección, la ficha y Motos muestran la placa de la prestada como si
+  fuera la suya. Y como la RLZ98H es de WILINTON, WILSON le apareció en SU lista como un cliente más con más de 3 días
+  de mora, y por eso entró a Recolección.
+
+  **Propuesta para que no vuelva a pasar** (SIN aprobar; cada punto se pregunta aparte):
+  (a) una marca «🔁 PRESTADA · su moto RML46H en taller desde 18-nov» al lado de la placa en Cartera, Hoy, ficha y
+      Motos (con dibujo antes);
+  (b) si el contrato tiene un préstamo activo, la ventana de Recolección pregunta primero «¿Le recibís la prestada y
+      le devolvés la suya?» y lleva a «Devolver». Si de verdad es por mora, cierra el préstamo con el alquiler hasta
+      ese día (regla por definir con el dueño);
+  (c) que durante el préstamo el cliente siga con el supervisor de SU moto (decisión del dueño);
+  (d) un botón «Anular recolección», solo para ADMIN_PRINCIPAL, que haga lo mismo que hizo el SQL de WILSON;
+  (e) contárselo a los supervisores en la próxima capacitación.
 - [ ] 💻 📱 **(17-nov) El estado de cuenta por WhatsApp con su propio mensaje (D-090).** El botón «Enviar por
   WhatsApp» de la ficha falló 121 de 121 veces («falta la plantilla»). Publicado el 17-nov (d8d2e67):
   clave `estado_cuenta`, sus 4 variables y el letrero claro; mig 223 **corrida y comprobada el 17-nov** (una fila,
@@ -1162,6 +1412,12 @@ Lo que está afectando cifras reales de clientes en este momento.
   | **RLZ98H** | MARCOS VILLEGAS | Moto ya **Disponible** con LIQ-0039 abierta → **se le puede entregar a otro cliente mientras esa liquidación sigue sin cerrar** |
   Medido: 1 de 74 liquidaciones es contradictoria de verdad; las otras 24 abiertas son trabajo en
   curso. **El arreglo de fondo:** que devolver/reactivar cierre o anule la liquidación abierta.
+  🔍 *(27-nov, medido)* La RLZ98H se **prestó dos veces** con la LIQ-0039 abierta: a JOSE GUTIERREZ el 13-nov y a
+  WILSON el 18-nov. La LIQ-0039 sigue «en taller» aunque su revisión salió el 22-sep con $0 de daños; nunca avanzó.
+  Su cuenta: ahorro $642.000 contra deudas de $986.000, y el contrato de MARCOS sigue Suspendido «temporal» en la
+  RLZ98H. De las **26 liquidaciones «en taller»**, a **4 ya les terminó la revisión**: LIQ-0039 (RLZ98H), LIQ-0080
+  (IGC57I), LIQ-0108 (IGJ79I) y LIQ-0121 (DQL71I). **3 de esas motos ya tienen cliente nuevo.** 12 de las 26 tienen
+  más de 30 días.
 
 - [ ] 💻 🔴 **EL ESTÁNDAR DEL PROYECTO — pasos 4 al 7** → `docs/ESTANDAR.md`.
   ✅ **Paso 1 (23-sep):** decisiones + memoria en git. ✅ **Paso 2 (24-sep):** `CLAUDE.md` de 1.426
@@ -1304,6 +1560,12 @@ Lo que está afectando cifras reales de clientes en este momento.
 
 ## P2 — Necesita gente, no código
 
+- [ ] 🧑 **(1-dic) 14 EDICIONES VIEJAS DE DEUDAS QUE DEJARON MENOS ABONADO — revisarlas con el dueño.** Medido el
+  7-nov: de 110 ediciones a mano, 15 dejaron menos abonado del que había ($1.521.500); la DPU50I fue pacto. Quedan
+  14; la más grande es JAIRO (RLI14H, $380.000, ANGELA el 18-sep), que parece una corrección a propósito. De cada una
+  hay que saber si fue pacto, cifra migrada corregida o cobro doble. Lista en la memoria `editar-deuda-borra-abonos`.
+  Con la pestaña nueva, la ventana de editar ya avisa antes de borrar abonos.
+
 - [ ] 🧑 **(Oficina) BRADER GUZMAN WATSON (YAL65H, LIQ-0078): mostrarle su estado de cuenta y que firme.**
   Su liquidación ya dice **−$237.500** (recalculada el 8-oct con D-046). El PDF de dos hojas que lo explica
   está en `docs/estados-de-cuenta/` (no se sube). Si la policía le quitó la moto ANTES del 26-sep, con esa
@@ -1363,6 +1625,14 @@ Lo que está afectando cifras reales de clientes en este momento.
 
 ## P3 — Módulos por construir
 
+- [ ] 💻 **(1-dic) EL RASTRO DE LAS RECOGIDAS, LAS ENTREGAS Y LOS ACUERDOS** — la otra mitad del pedido de SAMIR
+  («cuando pasan a algún otro lado ya no se puede ver el historial»). El dueño eligió hacer primero las deudas y esto
+  aparte. Sin diseño.
+
+- [ ] 💻 **(1-dic) QUITAR UNA DEUDA YA PAGADA, Y QUE SU PLATA VUELVA A SALDO A FAVOR** — hoy no hay botón: a SAMIR se le
+  hizo con SQL. Va junto con guardar con qué pago se pagó cada deuda (hoy no se sabe, y por eso la historia nueva no
+  lo dice). «Aparte, después» (decisión del dueño, 1-dic).
+
 - [ ] 💻 **«EVALUACIÓN» SEMANAL DE SUPERVISORES DENTRO DE LA APP** (pedido del dueño el 18-nov: «que se pueda sacar
   semana a semana desde la app», «igual a ese y que podamos seguirlo mejorando»). Es el
   PDF del 18-nov (`Club Moteros - Documentos › 2 Supervisores › 2026-11-18 Resumen evaluacion de cartera`) hecho
@@ -1378,6 +1648,108 @@ Lo que está afectando cifras reales de clientes en este momento.
   🔴 *(19-nov, el dueño, marcado «Importante»: tener en cuenta los pagos ingresados sin confirmar en las evaluaciones
   de resultado → ver la lista del 19-nov, abajo. Cambia cómo se cuenta «completó la semana»: decidirlo antes de la
   pantalla.)*
+  🔨 *(25 al 27-nov)* La 224 ya cuadra con el PDF del 18-nov, pero tiene 2 defectos:
+  - las inmovilizadas se cuentan por contrato y no por placa (la XZO72H salía doble);
+  - los días y la deuda por placa tienen que salir solo del contrato que está en la calle (RLZ98H; DQL71I tomaba la
+    deuda del contrato viejo).
+
+  Por eso está la **mig 229 (`229_evaluacion_por_placa.sql`), escrita y SIN correr**. **Sigue:**
+  (1) el dueño la corre;
+  (2) comparar contra la 224;
+  (3) corregir el PDF del 25-nov: en «Inmovilizados de semanas anteriores» de BRANDON para la semana 16-22, 9 pasa a 8.
+
+  Ojo: en la foto de cartera del 26-nov WILSON sale «retenida» con BRANDON, porque se lo recogió por error (P1,
+  arriba), y eso se va a ver en la semana 23-29.
+
+  ✅ **1-dic: informe de la semana 23-29 hecho con el método de siempre.** PDF en `2 Supervisores › 2026-12-01 Resumen
+  evaluacion de cartera` (10 hojas + el formato en blanco); programa `hacer-resumen-evaluacion-1dic.py` y cifras en
+  `evaluacion-1dic-datos.json`, en la carpeta del programa. Las dos correcciones de la 229 van en el programa (no en la
+  base), sin contar lo del error de la RLZ98H. El (3) ya va: la semana 16-22 sale con el 8; «Pagos por confirmar» de
+  ÁLVAREZ en 0, porque la IGN01I ya se confirmó. El PDF del 25-nov no se volvió a sacar. Mejoras que pidió el dueño
+  (la pantalla también tiene que traerlas): **«semanas seguidas»** (cuántas semanas lleva cada placa en la lista de no
+  recogidas) y **las transferencias de la semana que el domingo todavía no estaban en el sistema** (filas debajo de
+  «parcial», de «no pagaron» y del %, y una columna en la lista). Resultado: **64 %** (57 la semana anterior), 73 %
+  contando esas transferencias.
+
+### Lista del dueño del 9-dic — lo nuevo (cada una se explica cuando toque hacerla)
+El dueño la pasó el 9-dic: «anota estos pendientes también para hacerlos y dejarlos como los demás para ir definiendo y
+desarrollando lo más pronto posible». Venía con la foto de la hoja a mano del 19-nov, mandada por tercera vez. No trae
+puntos nuevos: todos ya están en la lista del 19-nov, abajo. Dos puntos de la lista del 9-dic ya estaban anotados y lo
+nuevo se agregó en su sitio: el inventario de llaves y tarjetas (lista del 19-nov) y el taller (lista del 10-nov).
+
+- [ ] 💻 **Recordatorios y mensajes masivos a los clientes: información periódica y recordatorio de las citas que se
+  les hacen.**
+  - Lo que hay hoy: los cobros por WhatsApp salen uno por uno desde Cartera. Los envíos masivos están apagados en ZALA,
+    y el botón «enviar a todos» se quitó el 17-nov a pedido del propio dueño («que lo hagan manualmente», D-092).
+  - Para escribirle a un cliente que no ha escrito en las últimas 24 h, Meta pide una plantilla aprobada.
+  - Hay que revisarlo contra la Ley 2300 (memoria `revision-ley-2300-cobro`).
+  - ⚠️ **Por explicar cuando toque:**
+    - qué información periódica se manda y cada cuánto;
+    - qué son «las citas» (¿la visita, el taller, la entrega, la firma, la oficina?) y con cuánta anticipación se
+      recuerdan;
+    - si sale por ZALA o desde la app;
+    - y cómo encaja con la decisión del 17-nov.
+- [ ] 💻 **Unir la plataforma del GPS con MotoGestión: un informe de qué motos están reportando y cuáles no, y la base
+  para automatizar cosas desde MotoGestión más adelante.**
+  - Hoy no hay conexión con el proveedor del GPS: la sirena solo deja registro. Ver «GPS real: sirena y apagado
+    remoto», más abajo en esta misma P3, que necesita el mismo puente.
+  - Se cruza con las «señales de empeño» de CLAUDE.md (dispositivo sin reportar).
+  - ⚠️ **Por explicar cuando toque:**
+    - qué plataforma de GPS se usa y si deja sacar sus datos (por conexión directa o con un archivo que se pueda bajar);
+    - qué cuenta como «no reporta» (¿cuántas horas sin señal?);
+    - quién mira el informe y qué hace con él;
+    - qué automatizaciones se quieren después.
+- [ ] 💻 **Informe de las motos en bodega: cuántas hay de verdad, en qué estado están, por qué o para qué están ahí y,
+  las que están en taller, hacia dónde van cuando salen.**
+  - `motos.ubicacion_fisica` no sirve para esto mientras siga desactualizada: el 24-nov, 201 motos con cliente decían
+    «bodega». Es el ítem «La ubicación física de las motos está desactualizada», en la lista del 10-nov.
+  - El taller ya guarda a dónde va la moto al finalizar (`DestinoAlFinalizar` en `useTaller.ts`).
+  - Desde el 4-dic, la orden se marca «lista para salir» o «lista para liquidar» (D-100).
+  - Va junto con la ubicación física y con los stickers (punto siguiente).
+  - ⚠️ **Por explicar cuando toque:**
+    - qué cuenta como «en bodega» (¿Disponible, retenida, taller, garantía, fiscalía, tránsito?) y cuáles son los «por
+      qué» posibles;
+    - si va en pantalla o en papel para imprimir;
+    - cada cuánto se compara contra lo que hay de verdad en la bodega.
+- [ ] 💻 🧑 **Diseñar stickers para las motos.** Son dos:
+  - (a) uno que diga que la moto ya tiene el GPS instalado;
+  - (b) uno para cuando entra a bodega o a taller, que diga de dónde viene, qué proceso va a llevar y a dónde va al
+    final.
+
+  Para el (b) ya existe la etiqueta de bodega del 5-nov: un formato en blanco, 9 por hoja carta, que se marca con X.
+  Su generador está en `docs/etiquetas-bodega/` (memoria `etiquetas-bodega-formato`), y el (b) puede salir de ahí.
+  ⚠️ **Por explicar cuando toque:**
+  - el tamaño y el material (¿adhesivo que aguante sol y lluvia, o papel?) y dónde va pegado;
+  - qué datos lleva cada uno, y si lleva la placa o un código para escanear;
+  - si se llena a mano o lo imprime la app con los datos de la moto.
+- [ ] 💻 **Informe de SOAT y tecnomecánica para imprimir los lunes y revisar cada semana: los vencidos y los próximos
+  a vencer, para comprarlos a tiempo.**
+  - Lo que hay hoy:
+    - Reportes ya tiene las listas «vencidos», «por vencer en 30 días» y «sin fecha de SOAT» (`ReportesView.tsx`
+      ~1160);
+    - Alertas tiene la pestaña «SOAT / Tecno»;
+    - sin el SOAT y la tecno al día no sale ninguna moto (28-oct).
+  - Falta la hoja para imprimir y la tarea de los lunes.
+  - Ojo: el 22-sep había 97 motos sin fecha de SOAT (`docs/PLAN-COMPLETAR-DATOS.md`), y sin esa fecha el informe sale
+    corto.
+  - ⚠️ **Por explicar cuando toque:**
+    - con cuántos días de anticipación se avisa;
+    - qué columnas lleva;
+    - quién lo recibe y quién marca que ya se compró;
+    - si la tarea le aparece a alguien en la app los lunes.
+- [ ] 💻 **Informe y tarea: los contratos a los que les faltan 2 meses para terminar, para pedirles los documentos del
+  traspaso.**
+  - Lo que hay hoy:
+    - el aviso «Traspaso» en Alertas y en la campana (`traspaso_proximo`);
+    - el Panel del día, que cuenta los «contratos que terminan en menos de 2 meses» (`PanelDelDia.tsx`).
+  - Falta la lista para trabajar (quién es, cuándo termina, qué documentos le faltan) y la tarea de pedirlos.
+  - Ojo: el contrato termina cuando se pagan todas sus semanas, no en una fecha (libro de cajas), y
+    `fecha_fin_contrato` es solo informativa. Un cliente atrasado termina después de su fecha. Antes de construir,
+    revisar cómo cuenta hoy el aviso `traspaso_proximo`.
+  - ⚠️ **Por explicar cuando toque:**
+    - qué documentos se piden para el traspaso;
+    - quién los pide y quién los recibe, y dónde se suben;
+    - si los 2 meses se cuentan por la fecha o por las semanas que le faltan pagar.
 
 ### Lista del dueño del 19-nov — lo que no estaba anotado (cada una se explica cuando toque hacerla)
 El dueño la pasó el 19-nov: «déjalo como un bloque aparte las que no estén ya repetidas, para irlas explicando cuando
@@ -1394,9 +1766,12 @@ toquen hacerlas». Las de su lista que ya estaban se anotaron en su sitio: la ub
   ⚠️ **Por explicar cuando toque:** qué cuentas, qué hay que ajustar en cada una y quién es «el otro».
 - [ ] 🧑💻 **Inventario de llaves y tarjetas:** saber cuáles se tienen hoy y cuáles no. ⚠️ **Por explicar cuando
   toque:** si son las llaves y las tarjetas de propiedad de cada moto, y si va en la app (un dato por moto) o en una
-  lista aparte.
+  lista aparte. *(9-dic, el dueño lo volvió a pedir: «me imagino que ya esto será de manera presencial con los
+  funcionarios». O sea, el conteo se hace en persona con ellos. La app ya tiene el módulo «Tarjetas y Llaves», para
+  préstamo y control (`TarjetasLlavesView.tsx`). Por explicar: si el resultado del conteo se anota ahí.)*
 
-*De la hoja a mano que mandó el mismo 19-nov.* El primer punto de la hoja, «Módulo de confirmar visitas (si no, no
+*De la hoja a mano que mandó el mismo 19-nov.* *(23-nov: la volvió a mandar en foto, sin puntos nuevos; el primero
+ya lo tiene marcado ✓ en la hoja. 9-dic: la mandó otra vez, igual, con la lista del 9-dic, arriba.)* El primer punto de la hoja, «Módulo de confirmar visitas (si no, no
 se paga)», ya estaba: es la regla que se anotó en «Confirmar dónde duerme la moto» (lista del 10-nov), y tiene que ver
 con «Módulo de visitas por confirmar» (más abajo).
 - [ ] 🧑💻 **Análisis del cliente al hacer la visita (proceso de selección).** ⚠️ **Por explicar cuando toque:** qué se
@@ -1412,13 +1787,22 @@ con «Módulo de visitas por confirmar» (más abajo).
   cuenta lo confirmado: un pago que la oficina todavía no confirmó deja al cliente como si no hubiera pagado. Del
   pasado no se puede medir cuáles estaban sin confirmar, porque `pagos` no guarda la hora de la confirmación.
   ⚠️ **Por explicar cuando toque:** cómo se cuentan (¿como pagados, o aparte?) y dónde los ve el funcionario.
+  🔨 *(1-dic, al hacer el informe de la semana 23-29)* Medido: el domingo en la noche **no quedó ninguna transferencia
+  registrada sin confirmar**. Lo que falta ese día es plata todavía **sin registrar**: 48 transferencias ($3.713.000),
+  casi todas del sábado en la tarde y del domingo. La oficina las registra el lunes (el domingo no trabaja; el sábado
+  confirmó hasta las 2:51 p. m.). La hora de la confirmación se puede sacar de cuándo el pago llenó su semana
+  (`cajas_llenadas.created_at`), pero solo para los pagos que llenan una semana. En el informe el dueño eligió verlas
+  **aparte**, sin cambiar el % oficial; confirmar con él que la pantalla haga lo mismo.
 - [ ] 🏢 ✅ **Fecha de nacimiento y edad de cada cliente — 22 años o más para ingresar (D-098, 3-dic).** PUBLICADO el
   3-dic, con la 233 corrida ese mismo día (columna, 2 frenos, anotada, 0 clientes de prueba): fecha obligatoria al
   registrar, freno a menores de 22 en la pantalla y en la base, edad en el panel y la ficha, el contrato y la cesión
-  la exigen al que entra, y se quitó «Clientes» de Importación Excel. **Falta (oficina):** llenarles la fecha a los 7
+  la exigen al que entra, y se quitó «Clientes» de Importación Excel. **Falta (oficina):** llenarles la fecha a los 6
   en camino antes de su contrato (Clientes → «Actualizar datos / documentos»): FABIO HERNANDEZ
   ORTIZ, HELLEN CASANOVA PITALUA, YORDAN DAVID ROCHA CORREA y YORDAN FELIPE BELTRAN REYES (aprobados), EMILIO ALMANZA
-  ARRIETA (listo para visita), EDINSON PARRA AMADOR y XAVIERJOSE JIMENEZ MORALES (pendientes de evaluación).
+  ARRIETA (listo para visita) y EDINSON PARRA AMADOR (pendiente de evaluación). 🔴 **XAVIERJOSE JIMENEZ MORALES se
+  coló:** su contrato se creó el 3-dic a las 4:22 p. m. y la 233 se corrió a las 4:35 p. m.; ya tiene moto (semanal,
+  entregada el 3-dic) y nadie revisó su edad. Hay que mirar su cédula, anotar la fecha y, si tiene menos de 22, que
+  el dueño decida (la regla no le aplica hacia atrás sola).
 
 *Pedido por el dueño el mismo 19-nov, en el chat:* «desactivar que se puedan aprobar los clientes por excepción cuando
 les falta un documento».
@@ -1434,6 +1818,9 @@ les falta un documento».
   papeles vencidos de la MOTO al devolverla retenida (D-088, que es otro permiso).
 
 ### Lista del dueño del 10-nov (se hacen junto con los demás pendientes, después de la liquidación de la YAC80H)
+*(23-nov: el dueño volvió a mandar en foto el papelito verde con tres de esta lista, que siguen en pie: adjuntar el
+documento de garantía, el valor de la multa por inmovilización editable y el documento de recibido cuando se recibe
+el vehículo.)*
 
 - [ ] 💻 **Confirmar dónde duerme la moto: que le salga a quien HIZO la visita.** Pasa que una persona hace la visita
   y la visita está asignada a otra; la que fue no puede confirmar dónde duerme la moto. Hay que revisar en el código
@@ -1442,8 +1829,8 @@ les falta un documento».
   ubicación»: que la visita no se pague si no se confirmó dónde duerme la moto.)*
   🔨 **19-nov: definido y construido (D-094).** Solo la confirma quien la hizo, en el módulo «📍 Confirmar
   ubicación», y se le paga en la semana en que confirma; rige desde las entregas del 19-nov. Migración 225 corrida
-  el 19-nov (antes y después: 234 en la cola, 29 avisos). **Falta:** publicar la pantalla, probarla con la primera
-  entrega real (y que un supervisor no pueda confirmar la de otro) y decidir qué pasa con el pago si el
+  el 19-nov (antes y después: 234 en la cola, 29 avisos). Pantalla publicada el 19-nov (1bacaeb) y revisada en la
+  app de internet. **Falta:** probarla con la primera entrega real (y que un supervisor no pueda confirmar la de otro) y decidir qué pasa con el pago si el
   administrador descubre que lo confirmado no era verdad.
 - [ ] 🧑💻 **Usuario para Johan con accesos y vistas especiales.** Hay que definirlo en una sesión antes de crearlo:
   qué ve, qué puede hacer y qué rol le corresponde, o si hace falta uno nuevo. *(13-nov: sigue con 0 motos;
@@ -1496,6 +1883,22 @@ les falta un documento».
   Hecho en la 226 (puntos 9 y 10, con su prueba sobre una entrega real) y en la pantalla; tsc, build y 1.318
   pruebas en verde; mirado a 375 px con la vista del jefe. **El paso (1) de arriba es correr ESTA 226** (la copia
   que tenía el dueño en el portapapeles antes de las 4 p. m. del 24-nov es vieja). Ver D-095 (ajuste del 24-nov).)*
+  🔨 *(26-nov, **taller de Johan — fase 1 APROBADA por el dueño, SIN construir**; irá en la mig 230 + pantallas.)*
+  **Qué hace:**
+  - Johan anota renglones de daño. Cada uno dice **quién paga** (cliente o empresa), con foto opcional y una nota
+    de «qué encontró».
+  - **«Lista para liquidar»:** los renglones del cliente pasan a `detalle_danos`/`costo_danos` y a
+    `observaciones_taller` de la liquidación, solo si la liquidación está `en_taller`.
+  - **«Lista para salir»:** UNA deuda `daño_vehiculo` registrada por Johan, y la orden pasa a «Listo para salida».
+  - Los renglones de la empresa se suman a `taller.costo`.
+
+  **Frenos:**
+  - no se aceptan renglones del cliente en una moto sin contrato, con la liquidación ya calculada, o en una orden
+    que ya tiene `deuda_id`;
+  - después de «lista» todo queda bloqueado;
+  - un doble clic crea una sola deuda.
+
+  **Fase 2 (después):** ingresar y entregar motos cuando se lo pida el supervisor.
 - [ ] 💻 **«Actualizar lugar» borra el sitio anterior.** Visto el 24-nov: al volver a documentar dónde duerme una
   moto, `contratos.guardado_lugar` se reemplaza entero y el sitio anterior (con su GPS, quién lo puso y cuándo) se
   pierde. Va contra la regla de «saber siempre de dónde viene». Por decidir con el dueño si se guarda la historia
@@ -1528,7 +1931,9 @@ les falta un documento».
   (CLAUDE.md, RLS «pendiente deferido»). Se cruza con la entrega de motos de Johan, con el documento de garantía y con
   el acta de entrega y recibo (D-066). ⚠️ **Por explicar cuando toque:** qué falla hoy en el día a día del taller y
   qué hay que hacer nuevo. *(24-nov, el dueño: el acta de entrega y recibo (D-066) se publica cuando el taller quede
-  bien hecho, junto con él.)*
+  bien hecho, junto con él.)* *(9-dic, el dueño lo volvió a pedir: «hacer o pulir toda la sección de taller». Desde
+  el 4-dic ya está publicada la parte 1 del taller de Johan: la hoja de daños con quién paga, y la orden «lista para
+  salir» o «lista para liquidar» (D-100, e0512a2). La parte 2, entregar y recibir motos, sigue sin definir.)*
 - [ ] 💻 **El formato de «los más buscados».** Una lista de los más buscados, o sea, a quiénes hay que hacerles
   alguna gestión. ⚠️ **Por definir:** ¿es un papel para imprimir o una pantalla? ¿Quién entra a la lista (mora,
   recolección, moto sin ubicar) y qué datos lleva cada uno?
@@ -1705,6 +2110,11 @@ les falta un documento».
 
 ## P4 — Limpieza y optimización
 
+- [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió tres migraciones
+  (226, 227 y 231): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
+  `aplicada_por` (mig 168) lo lee como json y revienta. Arreglo de una línea: leerlo con `nullif(…, '')` antes de
+  pasarlo a json. No toca datos del negocio. Ver DERRAPES, 2-dic.
+
 - [ ] 💻 **Reportes › Entregas muestra fotos de otro cliente y baja las fotos completas** (visto el 8-oct al arreglar
   el portal del socio). Las fotos de la entrega viven en la MOTO: si se volvió a entregar, la entrega vieja sale con
   las fotos (y la cara) del cliente nuevo. En PRADERA eran 6 de 22. El portal del socio ya lo resuelve con
@@ -1763,6 +2173,12 @@ les falta un documento».
 ---
 
 ## Cerrados recientemente
+
+- [x] **1-dic · SAMIR LLAMAS (IGJ83I): quitada la lavada del 12-nov, que nunca se hizo** — SQL corrido por el dueño:
+  el pago de $177.000 del 12-nov quedó en multa $30.000 + semana $132.000 + $15.000 a favor; la deuda de la lavada,
+  quitada (queda su renglón «Deuda ELIMINADA»); la recogida del 12-nov, en «lavado: no», y la nota del porqué. Después
+  el dueño aplicó el saldo a favor desde la app. Antes: debía $217.000, 7 días en mora, en recolección física, 13 de
+  104 cuotas. Después: $202.000, en gabela, 14 de 104.
 
 - [x] **28-oct · Papeles de la moto e Inmovilizaciones** — sin SOAT/tecno al día no se entrega, presta, cede ni
   devuelve ninguna moto (b8ddd82, f8bfd68); Inmovilizaciones: cobrar a temporales, fecha del tiempo guardado y

@@ -1830,3 +1830,54 @@ tiempo parado, la liquidación, el reparto de pagos, la nómina y las demás lis
 siguen solo para mirar).
 **Queda para después (parte 2, se pregunta de a una):** que Johan entregue y reciba motos cuando un supervisor lo
 pida.
+
+### D-102 · 2-dic-2026 (anotada el 9-dic) · RAMON BARON (RLI25H): la fecha de entrega corregida, 4 semanas sin recargo, y «Rodar todo» también para quien no tiene acuerdo
+**De dónde sale:** RAMON (RLI25H, RASTREADOR) estaba en pausa desde el 21-sep (D-007, «dejalos quietos»). El 2-dic el
+dueño lo sacó de la pausa y se resolvió ese mismo día, en una copia aparte del proyecto. Ese día estas decisiones se
+anotaron como «D-098» y «D-099», pero en un texto que nunca llegó a GitHub y se perdió al borrarse la copia. El 3 y
+el 4-dic esos dos números se les dieron a la edad mínima. Por eso esta se escribe el 9-dic, con número nuevo, a partir
+de la memoria del caso y de lo medido en la base.
+**Qué se decidió:**
+1. **Su fecha de entrega era el 12-jul-2025, no el 12-jul-2024** (dato del dueño; cuadra con su día de pago y con la
+   RLI14H, del mismo lote). La migración de datos del 29-ago lo cargó con un año de más: le daba 112 semanas pagadas de
+   104, la app lo tomó por terminado y desde el 5-sep no le pidió semana. Se corrigió por SQL y sus pagos se volvieron a
+   repartir con el mismo reparto de la app.
+2. **4 semanas de incapacidad sin recargo:** se ruedan al final del contrato.
+3. **«Rodar todo» ROD-0012:** 15 semanas rodadas + 6 de recargo = 21 al final. Quedó al día; debe la llanta ($119.000).
+4. **«Rodar todo» funciona también con el cliente que no tiene acuerdo** (migración 232). Antes frenaba con «El
+   acuerdo cambió mientras se rodaba», porque la cuenta trae `"acuerdo": null` de JSON y la función preguntaba
+   `is not null`, que a un null de JSON le contesta «sí». Arreglo de una línea: `jsonb_typeof(...) = 'object'`.
+**Regla que queda:** en SQL, a un valor sacado de un JSON se le pregunta `jsonb_typeof`, nunca `is not null`.
+**Dónde vive:** `motogestion/supabase/232_rodar_todo_sin_acuerdo.sql`. Se corrió el 2-dic a las 5:52 p. m.; su
+archivo se perdió y se armó de nuevo el 9-dic a partir de la función viva de la base (comprobado idéntico, línea por
+línea y con su huella). Los pasos 1 a 3 se hicieron por SQL y con la app ese mismo día.
+**Lo que no cambia:** la cuenta del rodado, los permisos y los demás clientes. **CESAR ESCUDERO (ZHO34G) sigue en
+pausa.**
+**Queda abierto:** la cédula de RAMON (sigue «POR DEFINIR-RLI25H»); `calcular_rodado_por_deuda` deja rodar con
+pagadas ≥ total (hoy solo pasaría con CESAR, 118 de 104); y al resolver el tiempo de la moto guardada, la ventana suma
+sobre el contrato que tiene cargado la pantalla y no sobre el de la base (por eso hubo que completar a 4 semanas por SQL).
+**Reemplaza a:** —
+
+### D-103 · 24-nov-2026 (anotada el 9-dic) · Cerrar las funciones con llave maestra que no preguntaban quién las llama
+**De dónde sale:** la auditoría de solo lectura que se hizo al preparar el rol AUXILIAR de Johan (D-095). Diez
+funciones `security definer` (se saltan la RLS) no revisaban el rol; seis las podía ejecutar `anon`, o sea cualquiera
+con la llave pública que va dentro de la app, sin usuario ni clave. Entre ellas, una que muestra placa, nombre y cifras
+de casi toda la cartera, otra que gasta folios LIQ- (documento legal) y otra que anota migraciones. El `revoke … from
+public` de migraciones viejas no cerraba `anon`, porque Supabase le da el permiso directo. No hubo rastro de uso. El
+dueño aprobó escribirla («Sí, escríbela») y se corrió el 24-nov a las 3:26 p. m.
+**Qué se decidió:**
+1. Las 3 del editor SQL (`comparar_fotos`, `tomar_foto_plata`, `registrar_migracion`) quedan fuera de la app: solo
+   las corre el editor de Supabase.
+2. El folio y el rodado de una liquidación (`siguiente_numero_liquidacion`, `rodado_pendiente_liquidacion`) revisan
+   adentro la misma puerta que deja crear una liquidación. A los demás la base les dice «no tiene permiso» y el folio no
+   se gasta.
+3. Nadie sin sesión ejecuta ninguna (`amortizar_convenio` y `nombres_subadmins` siguen igual con sesión).
+De las diez, esas siete cambiaron. Las otras tres (`calcular_rodado_por_deuda`, `confirma_el_visitador`,
+`motivo_moto_sin_liquidar`) no se tocaron: la primera ya revisa el permiso, y las otras dos las usan vistas que corren
+con el permiso de quien mira; quitárselo rompería «Confirmar ubicación» y el 🔒 del paso 2 del contrato.
+**Lo que no cambia:** quien hoy liquida no nota nada; las pantallas de «Confirmar ubicación» y del 🔒 del contrato
+siguen igual; ningún dato se movió.
+**Dónde vive:** `motogestion/supabase/227_cerrar_funciones_sin_rol.sql` (escrita en una copia aparte, que nunca la
+subió a GitHub; se pasó el 9-dic). Medido ese día en la base: las siete están cerradas para `anon`, y las 3 del editor
+también para la app.
+**Reemplaza a:** —

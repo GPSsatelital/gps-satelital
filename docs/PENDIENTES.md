@@ -793,7 +793,11 @@ Lo que está afectando cifras reales de clientes en este momento.
   **14-nov:** siguen 16, ahora $3.620.000. De 36 acuerdos cumplidos que tienen deudas, 21 las dejaron pagadas y 15
   no; no depende de la partitura (7 la tienen y 8 no). Falta encontrar qué las cierra en un caso y no en el otro.
 
-- [ ] 💻 🔴 **TIEMPO GUARDADO RODADO DOS VECES (medido el 9-oct, al armar el libro de semanas).** En
+- [ ] 🧑 🔴 **TIEMPO GUARDADO RODADO DOS VECES (medido el 9-oct, al armar el libro de semanas).**
+  ✅ **9-dic, medido: el CANDADO ya existe y está vivo** (mig 203, 23-oct, `trg_a0_tiempo_una_vez`). Después de él
+  hubo 2 «repetidos» (RML54H 13-nov y IGC62I 27-nov): misma entrada con OTRA fecha de salida, por eso pasaron; los dos
+  son «cobrar» en contratos con motor, no crearon deuda (medido) y no hay ningún «rodar» así. **Lo único que queda es
+  corregir a JORGE y JESUS** (decisión del dueño, abajo): hoy tienen 4 y 6 semanas exoneradas. En
   `acuerdos_tiempo_rodado` hay 8 decisiones registradas 2 o 3 veces con segundos/minutos de diferencia
   (doble toque o dos personas a la vez; el mismo mal de los pagos repetidos). Las 6 de «cobrar ahora» no
   hacen daño (solo anotan; no crearon deudas: medido). **Las 2 de «rodar al final» SÍ:**
@@ -819,6 +823,15 @@ Lo que está afectando cifras reales de clientes en este momento.
   DOS deudas de migración — $45.000 «MIGRACIÓN EXCEL VIEJO» (30-jul, pagada) y «EXCEL VIEJO» (31-jul, nació en
   $60.000 y el dueño la subió a $240.000 a los 5 min; le quedan $60.000). Si en el Excel eran $240.000 que ya
   incluían los $45.000, se le cobraron $45.000 dos veces → bajar la segunda a $195.000 (con rastro).
+- [ ] 🧑 **(Oficina) LISTA DEL 9-DIC:** 6 preguntas + las 75 liquidaciones cerradas sin firma ni papel (54 deben
+  $23.164.900 · 18 a devolver $6.733.000 · 3 en cero). PDF en Escritorio › `Club Moteros - Documentos` › `4 Cartera` ›
+  `2026-12-09 Lista para la oficina`. Medido ese día. Dos casos nuevos:
+  · 🔴 **LIQ-0034 (RMZ68H, JOSE LUIS LOPEZ PONCE): liquidación OLVIDADA.** Abierta el 2-sep por incumplimiento y nadie
+    la tocó; la moto se le devolvió el 9-oct, el contrato está Activo y sigue pagando (último pago 6-dic). Si la moto la
+    tiene él → **anularla** («Se inició por error — anular esta liquidación»: no le quita la moto —queda «Asignada» si
+    el contrato está activo— y deja rastro). Decide el dueño.
+  · **LIQ-0170 (IGC59I, JADER PEÑA): pagó $240.000 en efectivo el 9-nov**, dos días después de que se recogiera por
+    mora (7-nov). ¿Se le devolvió la moto? Si sí, falta registrar la devolución y el corte es otro.
 - [ ] **(Oficina) ANDRÉS BALLESTAS: que firme la LIQ-0032** (cerrada SIN firma el 6-oct, en $0). Cuando
   venga: Liquidaciones → LIQ-0032 → «Firmar en pantalla». Su moto nueva lleva de base los $150.000 que
   dio el 6-oct (están en su perfil como ingreso inicial). Su transferencia de $35.000 del 6-oct quedó
@@ -864,8 +877,9 @@ Lo que está afectando cifras reales de clientes en este momento.
   descontarla del ahorro (no recomendado); (3) cambio a semanal con «Sigue con la empresa» (semana
   $202.000, puede seguir con la RLT70H). **El dueño: «ya después miramos ese tema» (22-oct).**
 
-- [ ] 💻 **¿Le pasa a los demás diarios?** No se midió. Consulta lista en la sesión del 19-sep:
-  comparar `valor` contra `aplicado_tarifa + aplicado_ahorro` en todos los contratos diarios.
+- [x] 💻 **¿Le pasa a los demás diarios?** ✅ **9-dic, medido: no hay a quién.** Queda UN solo contrato diario
+  vivo (ADOLFO, RLT70H) y de sus 27 pagos confirmados el único descuadrado es el de $297.000 del 26-sep, el de arriba.
+  *(Era: comparar `valor` contra `aplicado_tarifa + aplicado_ahorro` en todos los contratos diarios.)*
 
 - [ ] 🧑 **JOSE ENRIQUE CHIRINOS (IEW50I) — $224.000 de semanas marcadas sin plata**, sin poder
   atribuir. Su acuerdo ($483.500, 0 de 11 desde el 5-ago) es viejo y **sin lista**.
@@ -875,8 +889,9 @@ Lo que está afectando cifras reales de clientes en este momento.
   = $1.160.800 exacto); esos se pueden escribir sin sacar el papel. **5-nov:** escritas 8, la de JUAN CARLOS
   LEAL y las 7 de arriba, JOHAN entre ellas («listas escritas a 7 acuerdos viejos»); quedan 19 activos sin lista.
 
-- [ ] 🧑 🔴 **JORDAN (DQL76I / LIQ-0073) — reabierta el 24-sep, falta cerrarla EN LA APP con él
-  presente.** La base de datos ya quedó lista y verificada: liquidación `en_taller` · contrato
+- [x] 🧑 🔴 **JORDAN (DQL76I / LIQ-0073) — reabierta el 24-sep, falta cerrarla EN LA APP con él
+  presente.** ✅ **9-dic, medido: HECHA.** LIQ-0073 está `cerrada`, con firma, huella y papel, y +$157.000 a su
+  favor (lo que daba la cuenta). *(Lo de abajo es el registro de cómo se dejó lista.)* La base de datos ya quedó lista y verificada: liquidación `en_taller` · contrato
   `Suspendido` con su ahorro de $40.000 · cliente `Activo` fuera de lista negra · moto
   `Mantenimiento` · **fecha de corte 2026-09-21** (el lunes que la trajo) · deuda del alquiler
   $54.000 pendiente. **Al darle Calcular debe salir +$157.000 a su favor** (verificado llamando a
@@ -891,8 +906,11 @@ Lo que está afectando cifras reales de clientes en este momento.
   ⚠️ El convenio NUEVO que le abra el wizard nace con el mismo defecto: si algún día vuelve a
   liquidar sin terminar, se lo cobrarán otra vez.
 
-- [ ] 💻 **A una liquidación CERRADA solo se le puede subir la FOTO del papel — no se puede firmar
-  en pantalla.** ⚠️ **Corrección de lo que anoté primero:** dije que *"se puede cerrar sin que el
+- [x] 💻 **A una liquidación CERRADA solo se le puede subir la FOTO del papel — no se puede firmar
+  en pantalla.** ✅ **9-dic, medido: HECHO desde el 24-sep** (f9de0f9, publicado): botón «✍️ Firmar en pantalla» en
+  el panel de la cerrada, guarda firma + huella + PDF sin mover estado ni cifras y deja rastro en `contratos_auditoria`.
+  🔴 **Lo que sigue abierto es de GENTE, no de código:** hoy **75 de 134 cerradas no tienen ni firma ni papel**
+  (~$29,9 millones sumando los saldos). Va a P2 como tarea de la oficina. ⚠️ **Corrección de lo que anoté primero:** dije que *"se puede cerrar sin que el
   cliente firme nada"* como si fuera un hueco. **No lo es: es una salida deliberada** — en el paso de
   la firma hay un botón aparte que dice *"¿El cliente no va a venir y la moto se necesita? Puedes
   cerrarla ya y subir la firma después"*. Y la puerta para firmar después **también existe**: el

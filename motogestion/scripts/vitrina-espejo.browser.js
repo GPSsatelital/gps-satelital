@@ -19,7 +19,11 @@
   const sb = await import("/src/lib/supabase.ts");
   const KEY = sb.supabase?.supabaseKey ?? sb.supabase?.["supabaseKey"];
   const H = { apikey: KEY, Authorization: "Bearer " + tok };
-  const q = async (p) => { const r = await fetch(URL_ + p, { headers: H }); if (!r.ok) throw new Error(p + " → " + r.status + " " + (await r.text()).slice(0, 200)); return r.json(); };
+  // La base entrega como máximo 1.000 filas por pedido y corta SIN avisar: el 9-dic dos lotes de pagos llegaban
+  // cortados (1.000 de 1.096 y de 1.079) y la prueba dio 83 diferencias falsas. Por eso cada pedido va por páginas
+  // hasta traerlo todo.
+  const q1 = async (p) => { const r = await fetch(URL_ + p, { headers: H }); if (!r.ok) throw new Error(p + " → " + r.status + " " + (await r.text()).slice(0, 200)); return r.json(); };
+  const q = async (p) => { const out = []; for (let off = 0; ; off += 1000) { const t = await q1(`${p}&order=id&limit=1000&offset=${off}`); out.push(...t); if (t.length < 1000) return out; } };
   const rpc = async (fn, body) => { const r = await fetch(URL_ + "rpc/" + fn, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(fn + " → " + r.status + " " + (await r.text()).slice(0, 300)); return r.json(); };
 
   const hoyISO = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
@@ -40,6 +44,7 @@
   const elegido = (contratoId) => convenios.filter(x => x.contrato_id === contratoId)
     .sort((a, b) => (a.estado === "activo" ? 0 : 1) - (b.estado === "activo" ? 0 : 1) || a.created_at.localeCompare(b.created_at))[0] ?? null;
   const vitrina = await rpc("zala_vitrina", { p_vista: "cliente" });
+  if (vitrina.length >= 1000) throw new Error(`La vitrina devolvió ${vitrina.length} filas: puede venir cortada. Hay que pedirla por páginas.`);
   // Para la cola de recolección (mig 182): plazo extra vigente, estado de la moto y préstamo activo.
   const plazos = await q("gestiones_cobro?tipo=eq.plazo_extra&plazo_extra_fecha_limite=not.is.null&select=contrato_id,plazo_extra_fecha_limite");
   const motos = await q("motos?select=id,estado");

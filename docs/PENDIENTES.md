@@ -8,7 +8,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **9-dic-2026** (se ordenó la casa: ver el tablero).
+- Última revisión: **9-dic-2026, 6 p. m.** (se publicó todo lo de la noche: ver el tablero).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -17,27 +17,26 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
-- **Fase 0, «ordenar la casa»** (sesión principal, 9-dic). Hecho: los 4 trabajos que estaban sueltos en la copia
-  principal quedaron cada uno en su rama de GitHub; la copia principal quedó al día con GitHub; las migs 227 y 232
-  (corridas en la base, sin archivo en GitHub) quedaron rescatadas; esta lista quedó corregida; y se borraron 5 copias
-  viejas del proyecto (con permiso del dueño, después de revisar que todo lo suyo estaba en GitHub o en la principal).
-  ✅ **Publicado el 9-dic a las 2:30 p. m.**, junto con la evaluación (eran solo documentos: no cambia nada de la
-  app). Lo que sigue AHORA es convenios, después de las 6 p. m.
-
-> ✅ **(9-dic) Evaluación de supervisores en la app: PUBLICADA.** La mig 229 la corrió el dueño a las 2 p. m. (75 cifras
-> corregidas en 10 semanas, todo lo demás idéntico) y la pantalla Reportes → Equipo → «Evaluación» quedó en `main`.
-> Comparada con el PDF del 25-nov (semana 16-22): cuadra salvo BRANDON «de antes» 9 → 8 (la 229) y ARIZA parcial
-> 27 → 26 / no pagó 5 → 6 (el pago de $262.000 de la DQL76I del 22-nov se rechazó después del 25-nov).
+- Nada a medias. **El 9-dic se publicó todo de una, antes de las 6 p. m., por decisión del dueño** («publiquemos todo
+  de una antes de las 6»; era miércoles, día de pago: ver DECISIONES D-107). Quedó en `main` (2f780b9 y 05c9fb5) y en
+  la base, comprobado uno por uno:
+  · Convenios (D-101): bloque de la flota (25 deudas, bajaron $4.791.500; RMY17H y ZIB64G ya las había bajado un pago
+    de ese día) y bloque de los 9 acuerdos viejos sin lista ($2.536.500 a $0; XYZ53H $105.000 y XZI17H $28.000 a favor).
+  · Migs 219, 220, 221 (revisión de la DPU45I), 238 (fecha de corte, D-104), 239 (candado de la deuda, D-105) y 240
+    (deudas solo se crean, D-106). Ninguna movió plata.
+  · JORGE (RLT88H) 4 → 2 semanas rodadas y JESUS (RMU62H) 6 → 3; devoluciones a GABRIEL (IEW91I) $40.500 y LUIS
+    (DQF58I) $1.000 como saldo a favor; nota en la ficha de DURIS (RMZ48H); LIQ-0034 anulada desde la app.
 
 **⏭️ SIGUIENTE (en este orden)**
-1. **Convenios: las deudas de adentro del acuerdo se descuentan** (D-101, mig 237 ya corrida el 9-dic). Falta
-   publicar el código (está en la sesión de convenios) y correr la corrección de la flota (25 deudas, $5.416.500)
-   **después de las 6 p. m.**
-2. **Revisión de la DPU45I del 7-nov** (rama `trabajo/revision-dpu45i-7nov`): el próximo pago con lo que toca del
-   acuerdo, el ahorro con el empalme cerrado, quién aplica el saldo a favor y el rótulo del acuerdo de la base. Correr
-   las migs 219, 220 y 221 y la prueba espejo de ZALA, y publicar. **El dueño decidió: hoy 9-dic después de las
-   6 p. m., cuando convenios ya esté publicado.** Revisado en la base (solo lectura): las 3 están listas para correr.
-   Probada sobre la principal: 1.305 pruebas.
+1. 💻 **La prueba espejo de ZALA** (obligatoria: se tocó `cicloPago.ts`). La de las 3:40 p. m. del 9-dic dio 150
+   diferencias, todas en «próximo pago», que es lo que arregla la 219; ahora tiene que dar 0. Cómo: levantar
+   `motogestion-dev` (localhost:5173), que el dueño inicie sesión ahí y pegar `motogestion/scripts/vitrina-espejo.browser.js`
+   en la consola. **Si da más de 0, se arregla antes que cualquier otra cosa.**
+2. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
+   (22 días en mora) y JESUS $2.958.000 (moto retenida).
+3. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
+4. 💻 Borrar las copias de trabajo del 9-dic (carpetas `ensayo`, `corte` y `dpu45i` del scratchpad de la sesión), con
+   permiso del dueño y quitando primero el enlace a `node_modules`. Todo lo suyo ya está en `main`.
 
 Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transferencias que llegaron tarde, mejoras del
 1-dic) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
@@ -45,20 +44,22 @@ Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transfe
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**
-- Convenios: ¿se corrigen las 25 deudas o solo 12? (lo pregunta la sesión de convenios).
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).
 - XAVIERJOSE: revisar su edad (entró 13 minutos antes del freno de los 22 años y ya tiene moto).
 - RAMON (RLI25H): falta su cédula.
 - claude-mem: anular los 3 permisos de más (el dueño dijo «esperemos»).
 - 🔴 Rotar la llave de ZALA (P0 desde el 23-sep).
+- Convenios: los dos huecos del motor (abajo) y XZN22H, que no cuadra.
 
+> ✅ **(9-dic, 5:45 p. m.) PUBLICADO Y CORRIDO:** el código está en `main` y los dos bloques de corrección se corrieron
+> y se midieron (ver el tablero). Lo que sigue abierto de acá: los dos huecos del motor, XZN22H y los acuerdos sin lista.
 > ✅ **(9-dic) Las deudas de adentro del acuerdo se descuentan (D-101, mig 237).** El dueño la corrió el 9-dic a las
 > 11:50 a. m., en la segunda corrida (la primera falló por un error de escritura mío). Era día de pago, antes de las
 > 6 p. m.: ver DERRAPES. A las 12 m. los pagos seguían entrando (NHT24I con $50.000 al acuerdo, bien). La prueba de adentro pasó con XZI10H,
 > YAL56H, RLZ95H y RMZ46H, y no movió plata. La app no cambia. El archivo y estos textos están en la copia
 > `brave-newton-a10538` (rama `claude/sweet-perlman-1247fc`), **sin publicar**.
-> - [ ] 🧑 Publicar a `main` el archivo y estos textos. Es solo SQL y documentos: no cambia la app.
-> - [ ] 💻 **Corregir la flota con su nota.** La 237 no toca lo que ya estaba atrasado. **Medido otra vez el 9-dic a
+> - [x] 🧑 Publicar a `main` el archivo y estos textos. ✅ 9-dic.
+> - [x] 💻 ✅ **(9-dic) Corrida: 25 deudas, bajaron $4.791.500, plata movida 0.** **Corregir la flota con su nota.** La 237 no toca lo que ya estaba atrasado. **Medido otra vez el 9-dic a
 >   las 12 m.: las mismas 25 deudas por la misma plata ($5.416.500), ninguna subiría.** En 9 de ellas la deuda ya había
 >   bajado algo, y lo que tiene es justo un paso de la cuenta de su propio acuerdo: el descuento viejo funcionaba a
 >   ratos. No hay plata pagada dos veces. El bloque está listo (23 acuerdos, `amortizar_convenio`, foto, huella de las
@@ -82,7 +83,7 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 >       XZI17H $28.000 de saldo a favor tragados el 5-nov (es el 961b0e5c de la barrida del 10-nov) → se devuelven.
 >     - XZN22H ($809.000) **no cuadra**: debía $295.000 de semanas + $809.000 de deuda y el acuerdo fue de $901.500.
 >       Quieta hasta revisarla.
->     - [ ] El dueño eligió «las 9 y las 2». Bloque listo (`correccion-sin-lista-9dic.sql` en las notas compartidas):
+>     - [x] ✅ (9-dic) Corrido y medido: 9 deudas en $0, XYZ53H +$105.000 y XZI17H +$28.000 a favor. El dueño eligió «las 9 y las 2». Bloque listo (`correccion-sin-lista-9dic.sql` en las notas compartidas):
 >       parte A con huella y foto de la plata (exactamente 4 cifras), parte B quita el movimiento vacío de XZI17H como
 >       con LUIS y RAFAEL. Se corre después de las 6 p. m. y después del de la flota; falta medir.
 > - [ ] 💻 Preguntarle al dueño, de a uno, por dos huecos del motor:
@@ -477,7 +478,7 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 >   ✅ También al **ceder un contrato activo** y al **devolver la moto retenida** (de mora o de taller/garantía/
 >   incapacidad: el dueño escogió «1» en las dos preguntas). La ventana de ceder no se vio en pantalla. 🧑 46 motos con papeles vencidos o sin fecha: PDF en el
 >   escritorio del dueño para actualizarlas a mano (29 con cliente, 9 disponibles, 6 en taller, 2 retenidas).
-> - 🔲 Sigue esperando al dueño lo de **JORGE BELLO / JESUS QUIÑONEZ** (abajo).
+> - ✅ (9-dic) **JORGE BELLO / JESUS QUIÑONEZ** corregidos: 4 → 2 y 6 → 3 semanas rodadas.
 > - ⚙️ El proyecto ya NO se trabaja en el disco P:. Vive en `C:\Users\USER\Documents\GitHub\gps-satelital`. El
 >   arranque automático de Claude todavía intenta `git pull` en `P:/Proyectos/gps-satelital` y falla (sin daño):
 >   cambiarlo en `~/.claude/settings.json` cuando el dueño lo apruebe.
@@ -561,6 +562,7 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 >    un botón nuevo no lo usa. Ver P1, «CANDADOS CONTRA REPETIR».
 > 2. **JORGE BELLO (RLT88H) y JESUS QUIÑONEZ (RMU62H): corregir el tiempo rodado dos veces** — espera «1»
 >    (corregir + 2 días de plazo extra), «2» (corregir sin plazo) o «3» (no corregir). Números en P0.
+>    ✅ (9-dic) Corregidos sin plazo: JORGE fin 23-ago-2027, debe $759.000; JESUS fin 27-jun-2027, debe $2.958.000.
 > 3. La capacitación del tema 6 sigue para después (el dueño). Tanda 1 terminada; luego sigue la tanda 2.
 
 ---
@@ -830,6 +832,10 @@ Lo que está afectando cifras reales de clientes en este momento.
   igual que `loQueDebe()`; prueba nueva `aplicarSaldoFavor.test.ts` (7 casos, 3 fallaban antes). **Falta:** (1) decidir
   con el dueño qué se les devuelve a los 5 de la barrida del 10-nov (y confirmar RMM66H); (2) el candado en la BASE:
   que el motor devuelva a saldo a favor lo que un reparto explícito mande a deudas y no pueda bajar.
+  ✅ **9-dic, noche:** (2) el candado en la base es la mig 239 (D-105), corrida. (1) Se devolvieron como saldo a favor
+  GABRIEL (IEW91I) $40.500 y LUIS EDUARDO (DQF58I) $1.000, más XZI17H $28.000 (bloque sin lista). JESUS (RMU62H)
+  $30.000 y OMAR $28.000 **no**: pagaron multas de recogidas reales (regla: borrar una deuda ya pagada no cambia lo
+  que debe; solo se devuelve si se le vuelve a cobrar lo mismo). DURIS (RMZ48H) sí debía el alquiler: solo una nota.
 - [ ] 🔍 **16 DEUDAS «DENTRO DEL ACUERDO» CON EL ACUERDO YA PAGADO** (medido el 10-nov): siguen `en_convenio` con
   $3.611.000 pendientes aunque su acuerdo está `cumplido`. No le cobran a nadie (Cartera, Cobro Diario y la
   liquidación solo cuentan las `pendiente`), pero la ficha las muestra como pendientes y son las que dejan la puerta
@@ -856,7 +862,8 @@ Lo que está afectando cifras reales de clientes en este momento.
   · **JESUS RAFAEL QUIÑONEZ (RMU62H)**, 18-sep 16:01 y 16:04 (Brandon): guardada 23-ago → 18-sep = 3
     semanas; quedaron **6 rodadas** (ya estaba en la tanda 4 como «rodado dos veces»).
   Efecto: hoy se les exige 2 y 3 semanas MENOS de lo que deben (Cartera y ZALA les muestran menos deuda y
-  menos días de mora; el contrato terminaría más tarde). Falta: decisión del dueño para corregirlos (con
+  menos días de mora; el contrato terminaría más tarde). ✅ **9-dic: corregidos** (JORGE 4 → 2, JESUS 6 → 3, con rastro
+  y nota). Falta solo el candado anti-doble. Antes: decisión del dueño para corregirlos (con
   antes/después y rastro) + el candado anti-doble en la ventana de resolver tiempo guardado y en la base.
   **Medido el 10-oct (antes → corregido):** JORGE debe $155.000, 4 días en mora → **$745.000** ($390.000 de 2
   semanas + $355.000 del acuerdo), 18 días; fin 6-sep-2027 → 23-ago-2027; acuerdo #1 vence 11-dic → 27-nov
@@ -880,6 +887,8 @@ Lo que está afectando cifras reales de clientes en este momento.
     la tocó; la moto se le devolvió el 9-oct, el contrato está Activo y sigue pagando (último pago 6-dic). Si la moto la
     tiene él → **anularla** («Se inició por error — anular esta liquidación»: no le quita la moto —queda «Asignada» si
     el contrato está activo— y deja rastro). Decide el dueño.
+    ✅ **9-dic: ANULADA desde la app** con su motivo (el dueño eligió «anúlala tú»). La moto sigue Asignada con él y la
+    orden de taller quedó Finalizada.
   · **LIQ-0170 (IGC59I, JADER PEÑA): pagó $240.000 en efectivo el 9-nov**, dos días después de que se recogiera por
     mora (7-nov). ¿Se le devolvió la moto? Si sí, falta registrar la devolución y el corte es otro.
 - [ ] **(Oficina) ANDRÉS BALLESTAS: que firme la LIQ-0032** (cerrada SIN firma el 6-oct, en $0). Cuando
@@ -1420,7 +1429,7 @@ Lo que está afectando cifras reales de clientes en este momento.
   30-sep con $120.000 por encima); (c) ✅ JHEINER PALOMINO LIQ-0076: el ahorro de sus semanas
   financiadas ya se le devuelve solo (D-046), recalculada el 8-oct en −$623.000; (d) MELISSA: el taller confirma daños de RMZ65H y se corrige.
 
-- [ ] 🧑💻 **JESUS RAFAEL QUIÑONEZ (RMU62H): tiempo rodado DOS veces** (6 semanas en vez de 3) + falta un
+- [x] ✅ (9-dic, corregido 6 → 3) 🧑💻 **JESUS RAFAEL QUIÑONEZ (RMU62H): tiempo rodado DOS veces** (6 semanas en vez de 3) + falta un
   candado para que rodar no se registre dos veces. Medir su cuenta con 3 y decidir.
 
 - [ ] 💻 **Saldos a favor más visibles:** propuesta con dibujo (medido: 95 clientes, $5,1M; 10 en
@@ -1640,6 +1649,9 @@ Lo que está afectando cifras reales de clientes en este momento.
   14; la más grande es JAIRO (RLI14H, $380.000, ANGELA el 18-sep), que parece una corrección a propósito. De cada una
   hay que saber si fue pacto, cifra migrada corregida o cobro doble. Lista en la memoria `editar-deuda-borra-abonos`.
   Con la pestaña nueva, la ventana de editar ya avisa antes de borrar abonos.
+  **9-dic (D-106, mig 240):** desde ahora solo el dueño puede editar o borrar deudas, así que no salen casos nuevos.
+  El patrón que más perdía abonos: borrar la multa para poder entregar la moto y volverla a crear a mano minutos
+  después (DQF58I 18-nov, RMM66H 30-oct y 4-dic). Ya no se puede: la multa se cobra o se le pide al dueño.
 
 - [ ] 🧑 **(Oficina) BRADER GUZMAN WATSON (YAL65H, LIQ-0078): mostrarle su estado de cuenta y que firme.**
   Su liquidación ya dice **−$237.500** (recalculada el 8-oct con D-046). El PDF de dos hojas que lo explica
@@ -2185,8 +2197,8 @@ el vehículo.)*
 
 ## P4 — Limpieza y optimización
 
-- [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió tres migraciones
-  (226, 227 y 231): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
+- [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió cuatro migraciones
+  (226, 227, 231 y la 240 el 9-dic): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
   `aplicada_por` (mig 168) lo lee como json y revienta. Arreglo de una línea: leerlo con `nullif(…, '')` antes de
   pasarlo a json. No toca datos del negocio. Ver DERRAPES, 2-dic.
 

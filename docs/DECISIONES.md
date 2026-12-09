@@ -2009,3 +2009,27 @@ que cobrarla, como dice la regla, o pedírselo al dueño.
 la prueba pueden editar; después solo el dueño); `motogestion/src/pages/CobrosView.tsx` (`puedeRegistrarDeuda`,
 `puedeCorregirDeuda`); `motogestion/src/lib/acciones.ts` (etiqueta).
 **Reemplaza a:** la regla de la mig 056/057 que dejaba editar y borrar deudas con el permiso `editar_deuda`.
+
+### D-107 · 9-dic-2026 · La corrida de la noche: todo publicado antes de las 6, y qué se devolvió y qué no
+**De dónde sale:** el dueño pidió el 9-dic «matar todos los pendientes» y, a las 5:40 p. m., «publiquemos todo de una
+antes de las 6 y que ya todo quede listo para seguir en otro momento». Era miércoles, día de pago: la regla de
+despliegue dice que lo que toca cartera no se corre antes de las 6. Lo decidió el dueño, que es quien puede hacer la
+excepción; los bloques traían su propia guarda de hora y se quitó solo en las copias que se corrieron.
+**Qué se decidió:**
+1. Publicar y correr esa misma tarde: convenios (bloque de la flota y de los 9 acuerdos sin lista), migs 219, 220,
+   221, 238, 239 y 240, JORGE y JESUS, devoluciones, y anular la LIQ-0034.
+2. **Devoluciones a saldo a favor: solo GABRIEL (IEW91I) $40.500 y LUIS EDUARDO (DQF58I) $1.000.** Primero eligió «a los
+   tres» (con JESUS y OMAR); al medir las recepciones se vio que JESUS (RMU62H, $30.000) y OMAR ($28.000) pagaron multas
+   de recogidas reales, y cambió a solo GABRIEL y LUIS. Regla que queda: borrar una deuda YA PAGADA no cambia lo que el
+   cliente debe; solo se devuelve si hoy se le vuelve a cobrar lo mismo.
+3. **DURIS (RMZ48H) sí debía los $162.000 del alquiler** de la moto prestada RML47H (31-oct al 6-nov): no se devuelve
+   nada; queda una nota en su ficha.
+4. **LIQ-0034 (RMZ68H, JOSE LUIS LOPEZ PONCE) se anula**: se abrió el 2-sep y quedó olvidada; la moto volvió al mismo
+   cliente en el mismo contrato y siguió pagando. Se anuló desde la app («Se inició por error»), con el motivo escrito.
+5. JORGE (RLT88H) y JESUS (RMU62H): se corrige el tiempo rodado dos veces (4 → 2 y 6 → 3), sin plazo extra.
+**Lo que no cambia:** ninguna migración movió plata (cada una lo midió con su foto). Lo que se le cobra a cada cliente
+cambia solo en JORGE y JESUS (deben más, que es lo correcto) y en los que reciben saldo a favor (se muestra, no se
+resta solo).
+**Dónde vive:** `main` (2f780b9, 05c9fb5); las migraciones en `motogestion/supabase/`; los bloques de corrección, en el
+rastro de cada contrato (`contratos_auditoria` y una nota en Gestiones a nombre de FREDY).
+**Reemplaza a:** —

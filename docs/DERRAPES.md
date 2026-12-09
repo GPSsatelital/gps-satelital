@@ -850,3 +850,20 @@ pagos siguieron entrando y el único con plata al acuerdo (NHT24I) quedó bien.
 miércoles antes de las 6, el bloque no se pega todavía: se dice que está listo y a qué hora se puede correr.
 O el bloque trae su propia guarda de hora al principio: si se corre lunes o miércoles antes de las 6, se detiene
 sin tocar nada. La corrección de la flota del 9-dic ya la trae.
+
+### 9-dic-2026 · La 240 se frenó al anotarse: la prueba de «hacerse pasar» dejó vacío el dato del usuario
+**Lo que dije:** que la 240 estaba ensayada contra la base viva (la prueba de antes corrió bien, con rollback).
+**Lo que era verdad:** ensayé solo la prueba de antes, no la migración entera. Esa prueba se hace pasar por otras
+personas con `set_config('request.jwt.claims', …, true)` dentro de un sub-bloque que se deshace; al deshacerse, el
+dato queda como texto vacío (no como «sin dato»). La columna `migraciones_aplicadas.aplicada_por` tiene por defecto
+`current_setting('request.jwt.claims', true)::json ->> 'email'` sin `nullif`, y un texto vacío no es json: «invalid
+input syntax for type json» en `registrar_migracion`. Todo iba en una sola transacción: no se guardó nada.
+**Por qué me equivoqué:** di por bueno el ensayo de una parte como si fuera el de todo el bloque. Y la trampa ya era
+conocida: está en PENDIENTES desde el 2-dic («quitar la trampa de los claims», rompió la 226, la 227 y la 231). No la
+busqué antes de escribir una migración que se hace pasar por otros usuarios.
+**Quién lo cazó:** el editor de Supabase, en la primera corrida; la causa salió corriendo la misma 240 terminada en
+`rollback` (el error dice la función y la línea).
+**Qué lo evita ahora:** (1) toda migración que se hace pasar por otro usuario deja `set_config('request.jwt.claims',
+'{}', true)` antes de anotarse, como la 240; (2) el ensayo es la migración ENTERA con `commit` cambiado por `rollback`,
+no un pedazo. La columna frágil sigue en PENDIENTES (P4, «quitar la trampa de los claims», sin aprobar); no se
+cambió de paso.

@@ -6,7 +6,7 @@ import { usePagos, saldoAFavorDe } from "../hooks/usePagos";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { useContratos, type Contrato } from "../hooks/useContratos";
 import { cuentaLiquidacion, diasGuardadosRodados } from "../utils/cuentaLiquidacion";
-import { recepcionDelContrato } from "../utils/recepcionDelContrato";
+import { entradaVigente, diaDeLaRecepcion } from "../utils/recepcionDelContrato";
 import { hoyISO } from "../utils/fecha";
 import { inputStyle, labelStyle, secondaryBtn } from "../styles/shared";
 
@@ -37,9 +37,11 @@ export default function ModalProyeccionLiquidacion({ contrato, clienteNombre, pl
 
   // Arranca en el día que se guardó la moto si está registrado; si no, en hoy. Editable: el punto
   // de esta pantalla es poder mover esa fecha y ver cómo cambia la cuenta.
+  // Misma función que la liquidación (9-dic): el día en que la moto ENTRÓ, en hora de Colombia; una
+  // devolución al cliente no cuenta como «se guardó».
   const fechaSugerida = useMemo(() => {
-    const rec = recepcionDelContrato(recepciones, contrato, contratos.filter(x => x.moto_id === contrato.moto_id));
-    return rec ? rec.created_at.slice(0, 10) : null;
+    const rec = entradaVigente(recepciones, contrato, contratos.filter(x => x.moto_id === contrato.moto_id));
+    return rec ? diaDeLaRecepcion(rec) : null;
   }, [recepciones, contrato, contratos]);
   const [fecha, setFecha] = useState(hoyISO());
   const [fechaTocada, setFechaTocada] = useState(false);

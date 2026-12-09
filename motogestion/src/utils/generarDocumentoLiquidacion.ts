@@ -63,6 +63,13 @@ export type OpcionesDocumento = {
   fechaFirma?: string | null;
 };
 
+/** «22 de septiembre de 2026». La fecha de corte va escrita entera: es la que decide cuánto se le cobró
+ *  (antes el papel decía «hasta el día en que la moto volvió» sin decir cuál, y nadie pudo ver que la
+ *  LIQ-0142 cortaba el 22-sep). */
+function fechaLarga(iso: string): string {
+  return new Date(iso.slice(0, 10) + "T00:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
+}
+
 export function htmlLiquidacion(
   liq: Liquidacion,
   cliente: Cliente,
@@ -162,6 +169,7 @@ ${borrador ? `<div class="aviso-borrador">
 <div class="seccion">
   <h2>Motivo de liquidación</h2>
   <div class="fila"><span>Motivo</span><span>${MOTIVO_LABEL[liq.motivo] ?? liq.motivo}</span></div>
+  ${liq.fecha_corte ? `<div class="fila"><span>Se le cobró hasta</span><span>${fechaLarga(liq.fecha_corte)}</span></div>` : ""}
   ${liq.observaciones_taller ? `<div class="fila"><span>Observaciones taller</span><span>${liq.observaciones_taller}</span></div>` : ""}
 </div>
 
@@ -190,7 +198,7 @@ ${borrador ? `<div class="aviso-borrador">
     debía: los días que usó la moto y no pagó, sus deudas registradas, lo que le faltaba de su
     acuerdo de pago, y los daños que se le atribuyen.</p>
     <p><strong>Hasta qué día se contó.</strong> Solo se le cobró hasta el día en que la moto
-    volvió a la empresa. Los días que la moto estuvo guardada en la bodega NO se le cobraron.</p>
+    volvió a la empresa${liq.fecha_corte ? `: el <strong>${fechaLarga(liq.fecha_corte)}</strong>` : ""}. Los días que la moto estuvo guardada en la bodega NO se le cobraron.</p>
     ${liq.saldo_final >= 0
       ? `<p><strong>Resultado.</strong> A favor del cliente: se le entregan ${cop(liq.saldo_final)}.</p>`
       : `<p><strong>Resultado.</strong> El ahorro no alcanzó a cubrir lo que debía. Queda pendiente

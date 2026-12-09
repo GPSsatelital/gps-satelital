@@ -92,3 +92,18 @@ describe("la tabla del documento cuadra sola", () => {
     expect(filas(paraFirmar)).toEqual(filas(htmlLiquidacion(LIQ, CLIENTE, null)));
   });
 });
+
+// ── La fecha de corte impresa (9-dic, mig 238) ─────────────────────────────────
+describe("el documento dice hasta qué día se le cobró", () => {
+  it("con fecha de corte guardada, la escribe entera en el encabezado y en la explicación", () => {
+    const html = htmlLiquidacion({ ...LIQ, fecha_corte: "2026-09-22" } as Liquidacion, CLIENTE, { placa: "IEW65I" } as never);
+    expect(html).toContain("Se le cobró hasta");
+    expect(html.match(/22 de septiembre de 2026/g)?.length).toBe(2);
+  });
+
+  it("una liquidación calculada antes (sin fecha guardada) se imprime igual que siempre", () => {
+    const html = htmlLiquidacion(LIQ, CLIENTE, { placa: "IEW65I" } as never);
+    expect(html).not.toContain("Se le cobró hasta");
+    expect(html).toContain("hasta el día en que la moto\n    volvió a la empresa. Los días");
+  });
+});

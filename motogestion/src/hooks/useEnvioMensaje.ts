@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useGestiones, type TipoGestion } from "./useGestiones";
 import { useMensajesWhatsapp, type ClaveMensaje } from "./useMensajesWhatsapp";
 import { decidirCanal, faltanEnPalabras, normalizarWhatsapp, nombreCorto, ordenarVariables, urlWaMe, type ResultadoEnvio, type MensajeEstado } from "../utils/mensajeria";
+import { claveDelEnvio, conCandado } from "../utils/envioEnCurso";
 
 // LA TUBERÍA ÚNICA DE ENVÍO (Fase 1 de la integración con ZALA, 8-sep-2026).
 //
@@ -67,7 +68,7 @@ export function useEnvioMensaje() {
     return error;
   }
 
-  async function enviar(o: OpcionesEnvio): Promise<ResultadoEnvio> {
+  async function enviarSinCandado(o: OpcionesEnvio): Promise<ResultadoEnvio> {
     const numero = normalizarWhatsapp(o.telefono);
     const m = o.clave ? meta(o.clave) : null;
     // Al cliente se le habla por su nombre corto ("Jose Alberto"), venga como venga desde la pantalla
@@ -117,6 +118,15 @@ export function useEnvioMensaje() {
     const errAnotar = await anotar(o, { plantilla, variables, estado, motivo: respuesta.motivo ?? null, mensajeId: respuesta.id ?? null, aprobadoPor: profile?.id ?? null });
     return { canal: "zala", estado, plantilla, mensajeId: respuesta.id ?? null,
              motivo: estado === "fallo" ? (respuesta.motivo ?? "ZALA rechazó el envío.") : (errAnotar ? `Enviado, pero no se pudo anotar la gestión: ${errAnotar}` : undefined) };
+  }
+
+  // EL CANDADO (D-072): mientras un mensaje va saliendo, la ventana «Enviando mensaje» tapa la
+  // pantalla, y el mismo mensaje pedido otra vez (el doble toque) no sale dos veces. La tanda masiva
+  // no pasa por aquí: tiene su propio candado y su barra de avance.
+  function enviar(o: OpcionesEnvio): Promise<ResultadoEnvio> {
+    if (o.origen === "masivo") return enviarSinCandado(o);
+    const nombre = o.vars?.nombre !== undefined ? nombreCorto(String(o.vars.nombre)) || null : null;
+    return conCandado(claveDelEnvio(o), nombre, () => enviarSinCandado(o));
   }
 
   return { enviar, zalaConectada: zalaConectada() };

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Etiquetas de bodega - 9 por hoja</title>
+<style>
+@page { size: 215.9mm 279.4mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; color: #111;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { width: 215.9mm; height: 279.4mm; padding: 5mm; display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.et { border-right: .3mm dashed #888; border-bottom: .3mm dashed #888; padding: 2.2mm 2.6mm;
+      display: flex; flex-direction: column; gap: .8mm; overflow: hidden; min-width: 0; min-height: 0; }
+.et:nth-child(3n+1) { border-left: .3mm dashed #888; }
+.et:nth-child(-n+3) { border-top: .3mm dashed #888; }
+.cab { display: flex; justify-content: space-between; align-items: baseline;
+       border-bottom: .5mm solid #111; padding-bottom: .8mm; }
+.marca { font: italic 700 7pt Bahnschrift, Arial, sans-serif; letter-spacing: .2pt; }
+.marca b { color: #2f8a12; }
+.tit { font-weight: 700; font-size: 8.5pt; letter-spacing: .3pt; }
+.h { font-size: 5.6pt; font-weight: 700; letter-spacing: .3pt; line-height: 2.4mm; }
+.h span { font-weight: 400; letter-spacing: 0; color: #444; }
+.fila-placa { display: flex; gap: 2.5mm; }
+.placa { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.caja { flex: 1; margin-top: .4mm; min-height: 11mm; background: #FFD100;
+        border: .6mm solid #111; border-radius: 1.6mm; }
+.grupo { display: flex; flex-direction: column; }
+.op { font-size: 6.2pt; white-space: nowrap; line-height: 2.9mm; display: flex; align-items: center; }
+.op i { display: inline-block; width: 2.5mm; height: 2.5mm; border: .3mm solid #111;
+        border-radius: .4mm; margin-right: 1mm; flex: none; }
+.motivo { border: .45mm solid #111; border-radius: 1.2mm; padding: .7mm 1.6mm .9mm; }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.5mm; }
+.rg { display: flex; align-items: flex-end; gap: 1.2mm; height: 5.6mm; flex: none; }
+.rg.otro { height: 3.4mm; }
+.ln { flex: 1; min-width: 0; height: 100%; border-bottom: .25mm solid #555; }
+.ln.hora { flex: 0 0 11mm; }
+.ln.km { flex: 0 0 12mm; }
+.k { font-size: 6pt; color: #333; white-space: nowrap; line-height: 1; padding-bottom: .5mm; }
+.checks { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.8mm; flex: none; margin-top: .3mm; }
+.checks .k { padding-bottom: 0; }
+</style></head>
+<body><div class="hoja">
+<div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div><div class="et">
+  <div class="cab"><div class="marca">CLUB <b>MOTEROS</b></div><div class="tit">MOTO EN BODEGA</div></div>
+  <div class="fila-placa">
+    <div class="placa"><div class="h">PLACA</div><div class="caja"></div></div>
+    <div class="grupo"><div class="h">GRUPO</div><span class="op"><i></i>COSTA</span><span class="op"><i></i>PRADERA</span><span class="op"><i></i>RASTREADOR</span><span class="op"><i></i>USADAS</span></div>
+  </div>
+  <div class="motivo">
+    <div class="h">ENTRA POR <span>(marque con X)</span></div>
+    <div class="dos"><span class="op"><i></i>Mora (recolección)</span><span class="op"><i></i>Taller</span><span class="op"><i></i>Entrega voluntaria</span><span class="op"><i></i>Garantía</span><span class="op"><i></i>Liquidación</span><span class="op"><i></i>Fiscalía o tránsito</span><span class="op"><i></i>Devuelve prestada</span><span class="op"><i></i>Moto nueva</span></div>
+    <div class="rg otro"><span class="op"><i></i>Otro:</span><div class="ln"></div></div>
+  </div>
+  <div class="rg"><span class="k">Cliente</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Supervisor</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Recibió</span><div class="ln "></div></div>
+  <div class="rg"><span class="k">Fecha</span><div class="ln "></div><span class="k">Hora</span><div class="ln hora"></div><span class="k">Km</span><div class="ln km"></div></div>
+  <div class="checks"><span class="k">Llega con</span><span class="op"><i></i>Llave</span><span class="op"><i></i>Placa</span><span class="op"><i></i>Espejos</span><span class="op"><i></i>Documentos</span></div>
+  <div class="checks"><span class="k">Estado</span><span class="op"><i></i>Bueno</span><span class="op"><i></i>Regular</span><span class="op"><i></i>Malo</span></div>
+  <div class="rg"><span class="k">Observaciones</span><div class="ln "></div></div>
+  <div class="rg"><div class="ln "></div></div>
+</div>
+</div></body></html>

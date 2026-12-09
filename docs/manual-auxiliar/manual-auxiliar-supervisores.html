@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las visitas del auxiliar — MotoGestión</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #0f172a; margin: 0; font-size: 12.5pt; line-height: 1.55;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .pag { page-break-after: always; }
+  .pag:last-child { page-break-after: auto; }
+
+  .portada { height: 258mm; display: flex; flex-direction: column; justify-content: center; }
+  .placa {
+    display: inline-block; background: #FFD100; color: #0f172a;
+    border: 3px solid #0f172a; border-radius: 8px;
+    padding: 8px 22px; font-size: 26pt; font-weight: 800; letter-spacing: 3px;
+  }
+  .portada h1 { font-size: 38pt; margin: 26px 0 6px; line-height: 1.05; }
+  .portada .sub { font-size: 16pt; color: #334155; margin: 0 0 4px; }
+  .portada .fecha { font-size: 12pt; color: #64748b; margin-top: 22px; }
+  .aviso {
+    margin-top: 34px; background: #fef3c7; border-left: 6px solid #f59e0b;
+    padding: 14px 18px; font-size: 11.5pt; color: #78350f;
+  }
+
+  h2 {
+    font-size: 20pt; margin: 0 0 2px; color: #0f172a;
+    border-bottom: 3px solid #FFD100; padding-bottom: 6px;
+  }
+  h2 .paso { font-size: 11pt; color: #0284c7; display: block; font-weight: 700;
+             letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 2px; }
+  h3 { font-size: 14pt; margin: 16px 0 6px; color: #0f172a; }
+  .paraque {
+    background: #e0f2fe; border-left: 6px solid #0284c7;
+    padding: 9px 14px; margin: 12px 0 14px; font-size: 12pt; color: #075985;
+  }
+  .fila { display: flex; gap: 14px; align-items: flex-start; }
+  .fila img { width: 46mm; border: 1.5px solid #cbd5e1; border-radius: 10px; flex-shrink: 0; }
+  .fila .texto { flex: 1; min-width: 0; }
+  .trio { display: flex; gap: 7mm; align-items: flex-start; }
+  .trio > div { width: 56mm; }
+  .recorte { width: 56mm; overflow: hidden; border: 1.5px solid #cbd5e1; border-radius: 10px; }
+  .recorte img { width: 100%; display: block; }
+  ol.notas { margin: 0; padding-left: 20px; }
+  ol.notas li { margin-bottom: 8px; }
+  ul.simple { margin: 6px 0; padding-left: 20px; }
+  ul.simple li { margin-bottom: 5px; }
+  .boton { background:#0f172a; color:#fff; border-radius:5px; padding:1px 7px;
+           font-size:11pt; font-weight:600; white-space:nowrap; }
+  .ojo {
+    background: #fee2e2; border-left: 6px solid #dc2626;
+    padding: 10px 14px; margin: 12px 0; font-size: 11.5pt; color: #7f1d1d;
+  }
+  .bien {
+    background: #dcfce7; border-left: 6px solid #16a34a;
+    padding: 10px 14px; margin: 12px 0; font-size: 11.5pt; color: #14532d;
+  }
+  .pregunta {
+    border: 1.5px solid #94a3b8; border-radius: 8px; background: #f8fafc;
+    padding: 8px 12px; margin: 8px 0; font-size: 11pt; color: #334155;
+  }
+  .pregunta b.t { display:block; font-size: 9.5pt; color:#64748b; letter-spacing: 1px;
+                  text-transform: uppercase; margin-bottom: 2px; }
+  table.reglas { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11.5pt; }
+  table.reglas td { border: 1px solid #cbd5e1; padding: 7px 10px; vertical-align: top; }
+  table.reglas td.n {
+    width: 28px; text-align: center; font-weight: 800; background: #0f172a; color: #fff;
+  }
+  table.reglas th { border:1px solid #cbd5e1; padding:7px 10px; background:#f1f5f9;
+                    text-align:left; font-size:11pt; }
+  .pie { margin-top: 14px; font-size: 10.5pt; color: #64748b; }
+  .cap { font-size: 9.5pt; color:#64748b; margin-top:4px; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ PORTADA ═══════════════ -->
+<section class="pag portada">
+  <div><span class="placa">MOTOGESTIÓN</span></div>
+  <h1>Las visitas<br>del auxiliar</h1>
+  <p class="sub">Cómo confirmar en el GPS dónde duerme la moto cuando la visita la hizo JOHAN.</p>
+  <p class="sub">Para los supervisores y el administrador · Club de Moteros — Cartagena</p>
+  <p class="fecha">24 de noviembre de 2026 · Versión 1</p>
+
+  <div class="aviso">
+    <b>Este manual es interno.</b><br>
+    Las fotos son de la aplicación de verdad, en un celular, con el usuario de un supervisor (BRANDON ROJAS) y el del
+    administrador. <b>Las visitas son de ejemplo:</b> las placas ABC12D, CDE56F, DEF78G, EFG90H y FGH12J y los
+    «CLIENTE DE EJEMPLO» son inventados, para poder mostrar cada caso. Para tomar las fotos no se guardó nada en el
+    sistema. No lo comparta con nadie de afuera de la empresa.
+  </div>
+</section>
+
+<!-- ═══════════════ DÓNDE LE SALEN ═══════════════ -->
+<section class="pag">
+  <h2>Dónde le salen</h2>
+
+  <div class="paraque">
+    JOHAN hace visitas, pero <b>no tiene el GPS de las motos</b>. Por eso, cuando el cliente de una visita suya recibe
+    la moto, <b>la confirma usted</b>, que es el supervisor de esa moto. <b>La plata de la visita es de él.</b>
+  </div>
+
+  <div class="fila">
+    <div><img src="img/s01-mas.png" alt="El menú Más del supervisor"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>Entre a <span class="boton">Más</span> › <span class="boton">Confirmar ubicación</span>.</li>
+        <li>El <b>número rojo</b> cuenta todo lo que tiene por confirmar: sus propias visitas <b>y</b> las de JOHAN
+          en sus motos.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="fila" style="margin-top:12px">
+    <div><img src="img/s02-confirmar.png" alt="Confirmar ubicación del supervisor"></div>
+    <div class="texto">
+      <ol class="notas" start="3">
+        <li>Arriba dice cuántas tiene por hacer y cuánta plata <b>suya</b> está esperando. Las de JOHAN cuentan en
+          «por hacer», pero no en su plata.</li>
+        <li>Las de JOHAN salen en su propio recuadro: <b>«De JOHAN DAVID ROJAS · te toca confirmarlas · se le pagan a
+          él»</b>.</li>
+        <li>Cada tarjeta dice <b>«La moto es tuya: mírala en el GPS»</b> y hace cuántos días está esperando.</li>
+      </ol>
+      <div class="bien">Si JOHAN le escribe por WhatsApp pidiéndole una, es una de estas: la reconoce por la placa.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ MARCAR ═══════════════ -->
+<section class="pag">
+  <h2>Mirar el GPS y marcar</h2>
+
+  <div class="fila">
+    <div><img src="img/s03-tus-visitas.png" alt="Las de JOHAN y las propias"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>En la tarjeta dice dónde <b>declaró el cliente</b> que guarda la moto. Con
+          <span class="boton">Ver la casa en el mapa</span> la ve en el mapa.</li>
+        <li>Mire en el GPS dónde durmió la moto, y marque:</li>
+      </ol>
+      <h3><span class="boton">Coincide</span> durmió donde dijo</h3>
+      <div class="pregunta"><b class="t">La app pregunta</b>¿Revisaste en el GPS que la ABC12D durmió donde dijo el
+        cliente? Esto no se puede cambiar después. Los $ 40.000 de la visita son de JOHAN DAVID ROJAS.</div>
+      <h3><span class="boton">No coincide</span> durmió en otro lado</h3>
+      <div class="pregunta"><b class="t">La app pregunta</b>¿La EFG90H NO durmió donde dijo el cliente? Se le devuelve a
+        JOHAN DAVID ROJAS para que vaya al sitio real y lo documente. Esto no se puede cambiar después.</div>
+      <div class="ojo"><b>Esto no se puede cambiar después.</b> Mire bien el GPS antes de tocar.</div>
+    </div>
+  </div>
+
+  <p class="pie">Debajo, en <b>«Tus visitas»</b>, salen las que hizo usted. Esas siguen como siempre: si no coincide,
+    va usted al sitio y lo documenta.</p>
+</section>
+
+<!-- ═══════════════ DESPUÉS ═══════════════ -->
+<section class="pag">
+  <h2>Lo que pasa después</h2>
+
+  <div class="trio">
+    <div>
+      <div class="recorte" style="height:60mm"><img src="img/s04-aviso-coincide.png" alt="Aviso al marcar Coincide"></div>
+      <div class="cap">Después de ✓ Coincide</div>
+    </div>
+    <div>
+      <div class="recorte" style="height:60mm"><img src="img/s05-aviso-no-coincide.png" alt="Aviso al marcar No coincide"></div>
+      <div class="cap">Después de ✗ No coincide</div>
+    </div>
+    <div>
+      <div class="recorte" style="height:55mm"><img src="img/s06-hechas.png" alt="Las ya marcadas" style="margin-top:-54.6mm"></div>
+      <div class="cap">En «Hechas»</div>
+    </div>
+  </div>
+
+  <table class="reglas" style="margin-top:14px">
+    <tr><th>Usted marca</th><th>La app le dice</th><th>Qué pasa</th></tr>
+    <tr><td><b>✓ Coincide</b></td><td>«Listo. Los $ 40.000 de la visita van en la nómina de JOHAN DAVID ROJAS de esta semana.»</td>
+      <td>Queda confirmada. Pasa a <span class="boton">Hechas</span>, con su nombre: «La confirmó BRANDON ROJAS».</td></tr>
+    <tr><td><b>✗ No coincide</b></td><td>«Listo. Se le devolvió a JOHAN DAVID ROJAS para que vaya al sitio real y lo documente.»</td>
+      <td>A JOHAN le sale en rojo. Va él al sitio: <b>usted no tiene que ir</b>.</td></tr>
+  </table>
+
+  <div class="bien">En la nómina de JOHAN queda escrito quién la marcó. La plata de la visita es siempre de él.</div>
+</section>
+
+<!-- ═══════════════ ADMINISTRADOR ═══════════════ -->
+<section class="pag">
+  <h2><span class="paso">Para el administrador</span>Quién se está demorando</h2>
+
+  <div class="fila">
+    <div><img src="img/a01-jefe.png" alt="Confirmar ubicación del administrador"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>En <span class="boton">Confirmar ubicación</span> usted ve las visitas de todo el equipo.</li>
+        <li>La tarjeta <b>«Las del auxiliar que esperan confirmación»</b> dice cuántas de JOHAN tiene esperando cada
+          supervisor, y hace cuántos días está la más vieja.</li>
+        <li><b>«Cómo va cada uno»</b>: cuántas lleva confirmadas y cuántas por confirmar cada persona.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="fila" style="margin-top:12px">
+    <div><img src="img/a02-jefe-sin-supervisor.png" alt="Una moto sin supervisor"></div>
+    <div class="texto">
+      <ol class="notas" start="4">
+        <li>Si la moto <b>no tiene supervisor</b>, sale <b>«Sin supervisor: la confirman ustedes»</b>, y la tarjeta trae
+          <span class="boton">Coincide</span> y <span class="boton">No coincide</span> para usted.</li>
+        <li>Si la moto tiene supervisor, usted la ve, pero <b>la marca él</b>.</li>
+        <li>Abajo sigue igual que antes la tarjeta de las de antes del 19 de noviembre, que valida el supervisor de la
+          moto, 5 por día.</li>
+      </ol>
+      <div class="ojo">Las visitas de JOHAN <b>nunca</b> las marca él mismo: la app no lo deja.</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

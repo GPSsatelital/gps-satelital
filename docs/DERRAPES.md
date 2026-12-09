@@ -718,3 +718,109 @@ resolvía en una línea (regla 4 de CLAUDE.md: antes de culpar, verificar con fe
 **Qué lo evita ahora:** (1) ante un «no está como se esperaba», mirar primero `migraciones_aplicadas` y la hora del
 cambio; (2) la guarda de una migración revisa primero si ya está anotada y lo dice con todas las letras: «ya se corrió
 el …, no hace falta volver a correrla». La 228 ya lo hace.
+
+### 27-nov-2026 · Puse como prueba en una nota permanente un kilometraje que no había cruzado con nada
+**Lo que hice:** en la primera versión del SQL de WILSON, la nota que queda para siempre en su ficha decía que la
+RLZ98H «tiene sus 6 fotos y 14.775 km del 26-nov», como prueba de cómo se recibió.
+**Lo que era verdad:** el 13-nov esa misma moto tenía 33.221 km. Los 14.775 casi seguro están mal escritos, y la nota
+los habría dejado como un hecho comprobado.
+**Por qué me equivoqué:** copié el dato de la recepción sin mirar el historial de la moto. Lo traté como evidencia
+porque estaba en un formulario.
+**Quién lo cazó:** yo, antes de que el dueño lo corriera, al medir las recepciones de la RLZ98H por otra razón (la
+pregunta del dueño sobre la deuda del taller).
+**Qué lo evita ahora:** ninguna cifra entra a una nota de corrección sin compararla con el registro anterior de esa
+misma moto o ese mismo contrato. Si no cuadra, la nota la nombra como dato por revisar, no como prueba.
+
+### 27-nov-2026 · Le ofrecí al dueño cómo cobrar la retención de WILSON antes de preguntarle si la retención era correcta
+**Lo que hice:** al retomar el caso le pregunté cómo resolver la retención (pagar todo, o multa más convenio), y él
+contestó «multa + convenio».
+**Lo que era verdad:** la recolección había sido un error de botón; tocaba recibirle la prestada y devolverle su moto.
+El dueño lo tuvo que aclarar después («esa moto se marcó como retenida y lo que había que hacer era…»), y su primera
+respuesta hubo que descartarla.
+**Por qué me equivoqué:** pregunté el CÓMO antes del QUÉ. La opción «fue un error» estaba en mi lista, pero en el
+último lugar, como si fuera la rara.
+**Quién lo cazó:** el dueño.
+**Qué lo evita ahora:** en un caso que alguien reporta como «confusión», la primera pregunta es si lo registrado
+estuvo bien o fue un error. Recién después se pregunta cómo se cobra (regla «preguntar el POR QUÉ, no solo el qué»).
+
+### 28-nov-2026 · Le respondí a CARLOS ALVAREZ que la XZI13H estaba «guardada desde el 22-sep» sin cruzarlo con los pagos
+**Lo que dije:** el 13-nov, en la respuesta a su reporte de nómina: «La moto está guardada desde el martes 22 de septiembre.
+El cliente sigue abonando por pedazos».
+**Lo que era verdad:** LUIS ANGEL BERMUDEZ tuvo la moto hasta el 20-nov (lo confirmó el dueño el 28-nov). Después de la
+retención del 22-sep se la devolvieron sin registrarlo, y él pagó su semana 7 semanas seguidas. El mismo dato falso hizo que
+la LIQ-0142 le devolviera $1.430.000 de más.
+**Por qué me equivoqué:** tomé el estado del sistema (contrato «Suspendido», moto «Recuperada») como la verdad, y cuando los
+pagos lo contradecían los expliqué como «abonos por pedazos» en vez de preguntar. El supervisor reclamaba justo eso.
+**Quién lo cazó:** el dueño, al pedir revisar la LIQ-0142; apareció al rehacer la cuenta.
+**Qué lo evita ahora:** antes de afirmar que una moto estuvo guardada, se miran los pagos posteriores a la retención: si pagó
+semanas completas, la moto estaba en la calle y se pregunta. Falta el aviso en la pantalla de liquidación (PENDIENTES P0,
+LIQ-0142).
+
+### 28-nov-2026 · Di una cifra de pagos sin sumarla
+**Lo que dije:** que después del 22-sep LUIS pagó «unos $1.239.000 en 20 pagos».
+**Lo que era verdad:** $1.260.000 en 18 transferencias (del 1-oct al 19-nov), más $200.000 el mismo 22-sep.
+**Por qué me equivoqué:** la calculé leyendo la lista a ojo en vez de sumarla con la consulta.
+**Quién lo cazó:** yo, minutos después, al medir la flota con la consulta; lo corregí en el mismo mensaje del diagnóstico.
+**Qué lo evita ahora:** ninguna cifra de plata sale al chat sin haberla sumado con código.
+
+### 28-nov-2026 · Dejé la LIQ-0142 en «calculada», con la trampa a la vista, y dije que quedaba lista
+**Lo que hice:** la corregí a $1.076.000 y la dejé en el paso «calculada». Ahí sigue a la vista el botón «Registrar revisión
+y calcular», y la fecha vuelve sola al 22-09. Le dije al dueño que la tarea estaba terminada y le avisé de la trampa por
+escrito.
+**Lo que pasó:** 4 minutos después alguien le dio ese botón y quedó en $2.506.000. No se sabe quién. A esa hora la LIQ-0142
+también estaba abierta en el navegador de mi sesión, con ese botón a la vista.
+**Por qué me equivoqué:** dejar una trampa anotada no la cierra. El paso siguiente, «documento generado», quita ese botón,
+y no lo propuse. Tampoco cerré la liquidación abierta en mi navegador antes de irme.
+**Quién lo cazó:** el dueño («parece que dañaron la liquidación»).
+**Qué lo evita ahora:** cuando una pantalla tiene una trampa que sigue viva, se deja el registro en el paso donde la trampa
+ya no aparece (o se pregunta si llevarlo allí), y no se dejan pantallas abiertas con botones de plata al terminar.
+
+### 28-nov-2026 · Le di al dueño un paso a paso que la base iba a rechazar
+**Lo que dije:** para rodarle a YERLIS (XZN23H) 2 semanas ya decididas como «cobrar», le pasé 4 pasos en la app y le
+aseguré que la ventana de Contratos «no frena por haber ya una decisión de cobrar en esas fechas».
+**Lo que era verdad:** la pantalla no frena, pero la base sí (candado de la mig 203: una decisión por cada tiempo
+guardado). El paso 3 habría fallado con la cliente sentada esperando firmar.
+**Por qué me equivoqué:** revisé el componente y di por hecho que lo que la pantalla deja, la base lo deja; no busqué
+los triggers de la tabla.
+**Quién lo cazó:** el dueño, al preguntar «¿no importa si sale como cobradas y después como rodadas?».
+**Qué lo evita ahora:** antes de darle al dueño un paso a paso que guarda en una tabla, se buscan en `supabase/` los
+`create trigger … on <tabla>` y sus políticas, y se dice qué puede rechazar la base.
+
+### 2-dic-2026 · La 231 falló al anotarse por la trampa de los claims: tercera vez
+**Lo que dije:** que la 231 (noticas de deudas) estaba lista para correr.
+**Lo que era verdad:** la prueba pasó entera, pero `registrar_migracion` dio `22P02 invalid input syntax for type
+json`. Es la misma trampa de la 226 y la 227: la prueba hace de CARLOS ARIZA con `set_config('request.jwt.claims', …)`,
+al deshacerse la deja en `''`, y `migraciones_aplicadas.aplicada_por` la lee como json. Como todo iba en
+`begin … commit`, no quedó nada (medido desde la app: ni la columna `deuda_id` ni `nombres_equipo` existían). Se
+corrigió anotando la migración ANTES de la prueba, y la segunda corrida dio `true · 2 · true · 0`.
+**Por qué me equivoqué:** escribí una migración con prueba de usuario sin buscar en DERRAPES ni en la memoria
+«claims» o «registrar_migracion». Las dos entradas del 24-nov decían qué hacer, y no las leí.
+**Quién lo cazó:** el editor de Supabase, en la primera corrida del dueño.
+**Qué lo evita ahora:** una regla que hay que recordar ya falló tres veces, así que el arreglo de verdad es quitar la
+trampa: que `aplicada_por` lea los claims con `nullif(…, '')` antes de pasarlos a json (propuesto el 2-dic en
+PENDIENTES › P4, sin aprobar). Mientras no se haga, toda migración con prueba de usuario se anota antes de la prueba,
+o termina con `perform set_config('request.jwt.claims', '{}', true);`.
+
+### 3-dic-2026 · El aviso de la edad mandaba al funcionario a un botón «Editar» que no existe
+**Lo que dije:** el aviso del contrato y de la cesión decía «Llénela en Clientes, con Editar».
+**Lo que era verdad:** en el panel del cliente no hay ningún botón «Editar»: el que abre el formulario se llama
+«Actualizar datos / documentos». La secretaria habría buscado un botón que no está. Se corrigió antes de publicar.
+**Por qué me equivoqué:** escribí el texto de memoria, por cómo suelen llamarse esos botones, sin abrir la pantalla
+real que el funcionario tiene delante.
+**Quién lo cazó:** yo, en la revisión a 375 px, al ir a apretar el botón que mi propio aviso nombraba.
+**Qué lo evita ahora:** todo texto que mande al funcionario a otra pantalla («vaya a…», «con el botón…») se escribe
+copiando el nombre del botón de la pantalla real (o con `grep` del texto del botón en `src/`), nunca de memoria.
+
+### 3-dic-2026 · Después del resumen automático volví a pensar y avisar en inglés
+**Lo que dije:** los avisos cortos entre paso y paso de la publicación de la edad mínima («The wizard closed without
+saving…», «Published on main…», «Production is…»), en inglés; el razonamiento también.
+**Lo que era verdad:** la regla de idioma (arriba del CLAUDE.md) pide español en TODO lo que el dueño ve, también cada
+aviso corto y el razonamiento. Solo los mensajes largos salieron en español.
+**Por qué me equivoqué:** la conversación se resumió sola a mitad de trabajo; el resumen llega en inglés y el
+recordatorio automático de idioma solo viene con cada mensaje del dueño, así que lo primero que leí al retomar fue
+inglés y seguí en inglés. Es la misma causa del 2-nov.
+**Quién lo cazó:** el dueño: «¿por qué no usas la regla de siempre hablar y pensar en español?».
+**Qué lo evita ahora:** al retomar después de un resumen, la primera línea del razonamiento y de cada aviso se revisa
+antes de enviarla. Y desde el 3-dic (el dueño: «Sí, ponlo») hay un aviso automático justo después de cada resumen
+(`SessionStart` con `"matcher": "compact"` en `~/.claude/settings.json`) que recuerda retomar todo en español, para
+que el hueco no dependa de mi memoria.

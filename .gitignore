@@ -52,3 +52,7 @@ docs/informes-nomina/
 # Manual de la nómina nueva (27-oct): capturas con datos de clientes.
 docs/manual-nomina/img/
 docs/manual-nomina/*.pdf
+
+# Manual del auxiliar y sus visitas (24-nov): capturas con datos reales de motos y contratos.
+docs/manual-auxiliar/img/
+docs/manual-auxiliar/*.pdf

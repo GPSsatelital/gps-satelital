@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de quien dirige · Sesión 1 · Atender como profesionales</title>
+<style>
+:root {
+  --ink: #0f172a;
+  --paper: #f1f5f9;
+  --card: #ffffff;
+  --line: #e2e8f0;
+  --line-strong: #64748b;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #475569;
+  --blue: #0369a1;
+  --blue-tint: #e0f2fe;
+  --plate: #FFD100;
+  --plate-ink: #111111;
+  --ok: #166534;
+  --ok-bg: #dcfce7;
+  --bad: #991b1b;
+  --bad-bg: #fee2e2;
+  --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--text);
+  font-family: var(--font); font-size: 16px; line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+a { color: var(--blue); overflow-wrap: anywhere; }
+.hoja { max-width: 50rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; display: flex; flex-direction: column; gap: 1.75rem; }
+header { display: flex; flex-direction: column; gap: .6rem; }
+.plate {
+  display: inline-flex; align-self: flex-start; align-items: center;
+  background: var(--plate); color: var(--plate-ink); border: .12em solid var(--plate-ink); border-radius: .2em;
+  padding: .12em .5em .1em; font-weight: 700; letter-spacing: .05em; line-height: 1; white-space: nowrap;
+  box-shadow: inset 0 -.08em 0 rgba(0, 0, 0, .22); text-transform: uppercase;
+}
+.plate--sm { font-size: 1.05rem; }
+.plate--num { font-size: .95rem; min-width: 1.9em; justify-content: center; padding: .12em .3em .1em; }
+h1 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -.015em; }
+.meta { color: var(--text-2); }
+h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.3rem; line-height: 1.25; break-after: avoid; }
+h2 .cuando { margin-left: auto; font-size: .9rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+h3 { font-size: 1.02rem; margin-top: .3rem; break-after: avoid; }
+section { display: flex; flex-direction: column; gap: .7rem; }
+.caja { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .55rem; break-inside: avoid; }
+.caja--aviso { border-left: .3rem solid var(--plate); }
+ul.puntos, ol.puntos { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .35rem; }
+.checks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.checks li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: .6rem; align-items: start; }
+.checks li::before { content: ""; width: 1rem; height: 1rem; margin-top: .22rem; border: 2px solid var(--line-strong); border-radius: .2rem; background: var(--card); }
+.dice { font-weight: 600; }
+.diap { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--blue); background: var(--blue-tint); border-radius: .3rem; padding: 0 .4rem; margin-right: .3rem; white-space: nowrap; }
+.fuente { font-size: .85rem; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: .75rem; overflow: hidden; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .65rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { background: var(--ink); color: #f8fafc; font-weight: 600; font-size: .85rem; white-space: nowrap; overflow-wrap: normal; }
+tr { break-inside: avoid; }
+td.letra { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.ok { color: var(--ok); }
+.tabla-scroll { overflow-x: auto; border-radius: .75rem; }
+kbd { font: inherit; font-weight: 600; border: 1px solid var(--line-strong); border-radius: .25rem; padding: 0 .3em; background: var(--card); }
+footer { font-size: .85rem; color: var(--muted); }
+
+@media (max-width: 560px) {
+  h2 { flex-wrap: wrap; }
+  h2 .cuando { margin-left: 0; width: 100%; }
+  .resp thead { display: none; }
+  .resp, .resp tbody, .resp tr, .resp td { display: block; width: 100%; }
+  .resp tr { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .resp td { border: 0; padding: .15rem .75rem; }
+  .resp td[data-r]::before { content: attr(data-r) ": "; font-weight: 700; color: var(--muted); }
+}
+
+@page { size: letter; margin: 12mm 13mm 13mm; }
+@media print {
+  body { background: #ffffff; font-size: 10pt; line-height: 1.4; }
+  .hoja { max-width: none; padding: 0; gap: 10pt; }
+  header { gap: 4pt; }
+  section { gap: 5pt; }
+  .caja { border-color: #cbd5e1; padding: 6pt 9pt; gap: 4pt; border-radius: 6pt; }
+  h1 { font-size: 17pt; }
+  h2 { font-size: 12.5pt; }
+  h2 .cuando { font-size: 9.5pt; }
+  h3 { font-size: 10.5pt; }
+  .plate--sm { font-size: 10pt; }
+  .plate--num { font-size: 9.5pt; }
+  .diap { font-size: 9pt; }
+  .fuente { font-size: 9pt; }
+  table { font-size: 9.5pt; }
+  th { font-size: 9pt; }
+  th, td { padding: 3pt 5pt; }
+  td.letra { font-size: 10.5pt; }
+  ul.puntos, ol.puntos { gap: 2pt; }
+  .checks { gap: 3pt; }
+  footer { font-size: 9pt; }
+  a { color: var(--text); text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main class="hoja">
+
+<header>
+  <span class="plate plate--sm">Sesión 1</span>
+  <h1>Atender como profesionales · Guía de quien dirige</h1>
+  <p class="meta">Miércoles 4 de noviembre de 2026 · 7:00 a 8:00&nbsp;a.&nbsp;m. · Los 5 supervisores · Club Moteros Cartagena</p>
+  <p>Esta guía va con dos archivos de la misma carpeta: <strong>presentacion-sesion-1.html</strong> (lo que se proyecta) y <strong>hoja-de-bolsillo.html</strong> (lo que se entrega). Hoy se trabaja la <strong>forma</strong> de atender: cómo presentarse, cómo hablarle al cliente y cómo manejar un momento difícil. El cobro paso a paso, las reglas y la ley a fondo van en las próximas sesiones.</p>
+</header>
+
+<section>
+  <h2>Antes de empezar <span class="cuando">a las 6:50&nbsp;a.&nbsp;m.</span></h2>
+  <ul class="checks">
+    <li><span>Encienda el televisor y conecte el computador.</span></li>
+    <li><span>Abra <strong>presentacion-sesion-1.html</strong> con doble clic (se abre en Chrome o en Edge). Pulse <kbd>F</kbd> para verla en pantalla completa.</span></li>
+    <li><span>Pruebe el internet y el sonido: abra una vez los 3 videos desde la presentación (diapositivas 11, 16 y 28). Si sale un anuncio, espere el botón «Omitir». Cierre la pestaña y vuelva.</span></li>
+    <li><span>Imprima 6 hojas de bolsillo, una por supervisor y una para usted: es una sola hoja carta. Para el celular, pásela a PDF y envíela por WhatsApp (en la hoja: <kbd>Ctrl</kbd> + <kbd>P</kbd>, «Guardar como PDF»).</span></li>
+    <li><span>Tenga a mano un tablero o una hoja grande para anotar en la parte 1.</span></li>
+    <li><span><strong>Si no hay internet:</strong> los videos no abren. Lea en voz alta el cuadro «Fíjese en» de cada video y siga. Todo lo demás funciona sin internet.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cómo se maneja la presentación</h2>
+  <div class="caja">
+    <ul class="puntos">
+      <li><kbd>Flecha derecha</kbd> avanza, <kbd>Flecha izquierda</kbd> vuelve. También sirven los botones de abajo a la derecha.</li>
+      <li><kbd>F</kbd> pone o quita la pantalla completa.</li>
+      <li>En los casos, un clic en cada opción (o las teclas <kbd>A</kbd>, <kbd>B</kbd>, <kbd>C</kbd>) la marca en verde si sirve o en rojo si no, y muestra por qué.</li>
+      <li>En el juego «Cámbiela», un clic en cada tarjeta muestra la respuesta.</li>
+      <li>Abajo a la izquierda dice en qué parte va; abajo a la derecha, el número de la diapositiva. Si la cierra sin querer, ábrala otra vez y avance con las flechas hasta ese número.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Minuto a minuto</h2>
+  <div class="tabla-scroll">
+  <table class="resp">
+    <thead><tr><th>Hora</th><th>Parte</th><th>Diapositivas</th><th>Qué se hace</th></tr></thead>
+    <tbody>
+      <tr><td data-r="Hora">7:00</td><td data-r="Parte">1 · Por qué importa</td><td data-r="Diapositivas">3 a 6</td><td data-r="Qué se hace">Pregunta al grupo, el lema, lo que el cliente recuerda.</td></tr>
+      <tr><td data-r="Hora">7:05</td><td data-r="Parte">2 · Cómo presentarse</td><td data-r="Diapositivas">7 a 12</td><td data-r="Qué se hace">Las cinco cosas, los canales, si contesta otra persona, video 1 (2:48), cada uno se presenta.</td></tr>
+      <tr><td data-r="Hora">7:15</td><td data-r="Parte">3 · Cómo dirigirse al cliente</td><td data-r="Diapositivas">13 a 18</td><td data-r="Qué se hace">De usted y por el nombre, la voz y el cuerpo, video 2 (2:10), la llamada, WhatsApp y oficina.</td></tr>
+      <tr><td data-r="Hora">7:23</td><td data-r="Parte">4 · Qué palabras usar</td><td data-r="Diapositivas">19 a 24</td><td data-r="Qué se hace">Tres tablas, quién habla en cada frase, juego «Cámbiela».</td></tr>
+      <tr><td data-r="Hora">7:33</td><td data-r="Parte">5 · Situaciones difíciles</td><td data-r="Diapositivas">25 a 28</td><td data-r="Qué se hace">Cinco pasos, si el cliente insulta, video 3 (5:47).</td></tr>
+      <tr><td data-r="Hora">7:40</td><td data-r="Parte">6 · ¿Qué le respondería usted?</td><td data-r="Diapositivas">29 a 38</td><td data-r="Qué se hace">Cómo jugamos y los 8 casos.</td></tr>
+      <tr><td data-r="Hora">7:55</td><td data-r="Parte">7 · Cierre y compromiso</td><td data-r="Diapositivas">39 a 42</td><td data-r="Qué se hace">Lo que nos llevamos, el compromiso de cada uno, la hoja de bolsillo.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="caja caja--aviso">
+    <h3>Si se atrasa</h3>
+    <ul class="puntos">
+      <li>No recorte el cierre: ahí cada uno se compromete.</li>
+      <li>La parte 6 (los casos) es la más importante: no le deje menos de 10 minutos.</li>
+      <li>Para ganar tiempo, en este orden: pase rápido las diapositivas 18 y 23, que están completas en la hoja de bolsillo; deje el video 3 de tarea y mande el enlace por WhatsApp; y si aun así no alcanza, haga 6 casos y deje el 7 y el 8 para la próxima sesión.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">1</span>Por qué importa <span class="cuando">7:00 a 7:05 · 5 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 4</span>Pregunta abierta. Deje que dos o tres respondan y anote en el tablero <strong>lo que hizo</strong> esa persona: lo saludó por el nombre, le explicó con calma, le cumplió lo que prometió. Cierre así: <span class="dice">«Eso que ustedes recuerdan es justo lo que vamos a practicar hoy.»</span></p>
+    <p><span class="diap">Diap. 5</span><span class="dice">«En los hoteles Ritz-Carlton, famosos en el mundo por su servicio, cada empleado se aprende este lema. El nuestro es más sencillo: somos funcionarios de una empresa. El cliente no está hablando con un amigo: está hablando con Club Moteros Cartagena.»</span></p>
+    <p><span class="diap">Diap. 6</span>Explique con el dibujo: <span class="dice">«De una llamada, el cliente se acuerda del momento más difícil y de cómo terminó. Si la llamada se puso tensa, todavía la puede salvar con un buen final.»</span></p>
+    <p class="fuente">De dónde sale: el estudio de Daniel Kahneman y su equipo (1993) sobre cómo la gente recuerda una experiencia: pesan el momento más intenso y el final.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">2</span>Cómo presentarse <span class="cuando">7:05 a 7:15 · 10 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 8</span>Lea la frase despacio, señalando cada pieza: <span class="dice">«Cinco cosas: saludo, su nombre, su cargo, la empresa y con quién habla. Y después, silencio: deje que el cliente responda.»</span></p>
+    <p><span class="diap">Diap. 9</span>Una idea por canal. En WhatsApp: aunque el número sea de la empresa, el cliente no sabe quién le escribe. En la oficina: se saluda apenas llega el cliente.</p>
+    <p><span class="diap">Diap. 10</span>Esta es importante: <span class="dice">«Lo que debe un cliente no se le cuenta a la esposa, al hijo ni al vecino. A quien conteste le decimos nombre y empresa. El motivo, solo al cliente.»</span></p>
+    <p><span class="diap">Diap. 11</span>Video 1 (2:48). Antes de abrirlo, lea en voz alta el cuadro «Fíjese en». Al terminar pregunte: <span class="dice">«¿Qué fue lo que más le sirvió?»</span></p>
+    <p><span class="diap">Diap. 12</span>Cada uno se presenta en voz alta, como si llamara al señor Ramiro. El grupo revisa que estén las cinco cosas. Corrija con amabilidad («le faltó el cargo») y repita hasta que salga completa. Unos 30 segundos por persona.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">3</span>Cómo dirigirse al cliente <span class="cuando">7:15 a 7:23 · 8 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 14</span><span class="dice">«Aunque el cliente lo tutee o le diga “mi llave”, usted sigue de usted. No hace falta corregirlo: el tono lo pone usted.»</span></p>
+    <p><span class="diap">Diap. 15</span>Lea las tres tarjetas. La prueba de la sonrisa la van a ver en el video que sigue.</p>
+    <p class="fuente">De dónde sale: un estudio de la Universidad de Portsmouth (Drahota y colegas, 2008) mostró que la gente reconoce una sonrisa solo con oír la voz.</p>
+    <p><span class="diap">Diap. 16</span>Video 2 (2:10). Es de España: el acento cambia, la idea es la misma.</p>
+    <p><span class="diap">Diap. 17</span>Lo de «antes»: tener abierta la cuenta del cliente antes de marcar. Lo de «al final»: resumir, preguntar si hay algo más, despedirse por el nombre y dejar que el cliente cuelgue primero.</p>
+    <p><span class="diap">Diap. 18</span>El horario para hablar de pagos lo fija la ley (Ley 2300 de 2023, artículo 3): lunes a viernes de 7&nbsp;a.&nbsp;m. a 7&nbsp;p.&nbsp;m., sábados de 8&nbsp;a.&nbsp;m. a 3&nbsp;p.&nbsp;m., nunca domingos ni festivos. Si un cliente escribe a las 10 de la noche, se le responde al otro día: <span class="dice">«Buenos días, señor Ramiro. Vimos su mensaje de anoche…»</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">4</span>Qué palabras usar <span class="cuando">7:23 a 7:33 · 10 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 20 a 22</span>Lea la columna de la izquierda y pregunte: <span class="dice">«¿Quién ha dicho esto esta semana?»</span> Sin regañar: todos lo hemos dicho alguna vez. Después lea la columna de la derecha.</p>
+    <p><span class="diap">Diap. 23</span>Las reglas se dicen en nombre de la empresa: «La política de la empresa es…». Lo que usted va a hacer se dice en primera persona: «Yo le confirmo a las 3».</p>
+    <p class="fuente">De dónde sale: un estudio de 2018 con conversaciones reales de servicio al cliente (Packard y colegas) encontró que el cliente queda más satisfecho cuando el empleado dice «yo» al comprometerse. Otro, de 2021 (Packard y Berger), encontró que las palabras concretas, las que dicen exactamente qué se va a hacer, dejan al cliente más satisfecho que las frases vagas.</p>
+    <p><span class="diap">Diap. 24</span>Juego «Cámbiela»: lea la frase, alguien del grupo la dice como debe ser y después toque la tarjeta para comparar. Si la respuesta del grupo es distinta pero igual de buena, celébrela: no hay una sola forma correcta.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">5</span>Situaciones difíciles <span class="cuando">7:33 a 7:40 · 7 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 26</span>Los cinco pasos. Insista en el segundo: <span class="dice">«Reconocer lo que siente no es darle la razón. "Entiendo que esto le molesta" no dice que la empresa se equivocó.»</span></p>
+    <p><span class="diap">Diap. 27</span>Si el cliente insulta: primero se le pide respeto con cortesía; si sigue, se le avisa al jefe para que ayude. Nunca se responde el insulto.</p>
+    <p class="fuente">De dónde sale: el protocolo oficial de atención al ciudadano de Función Pública dice exactamente esto: no pedirle al ciudadano que se calme, exigirle respeto de manera cortés y, si persiste, llamar al jefe inmediato. También pide no tomarlo como algo personal y dejar que el ciudadano cuelgue primero.</p>
+    <p><span class="diap">Diap. 28</span>Video 3 (5:47), el más largo. Si va atrasado, déjelo de tarea.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">6</span>¿Qué le respondería usted? <span class="cuando">7:40 a 7:55 · 15 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 30</span>Explique el juego: se lee el caso, cada uno piensa su respuesta antes de mirar las opciones, se vota A, B o C levantando la mano y después se abre cada opción. Empiece por la que tuvo más votos.</p>
+    <p>Unos dos minutos por caso. Si alguien da una respuesta propia mejor que las tres, dígalo en voz alta: eso es lo que buscamos.</p>
+  </div>
+  <h3>Las respuestas</h3>
+  <div class="tabla-scroll">
+  <table class="resp">
+    <thead><tr><th>Caso</th><th>Correcta</th><th>Por qué</th><th>El error más común</th></tr></thead>
+    <tbody>
+      <tr><td data-r="Caso">1 · Contesta gritando «¡Ustedes son unos ladrones!»</td><td class="letra ok" data-r="Correcta">B</td><td data-r="Por qué">Reconoce lo que siente sin darle la razón y ofrece revisar el cobro con él, ahora.</td><td data-r="Error común">A: pedirle que se calme lo enoja más.</td></tr>
+      <tr><td data-r="Caso">2 · «Yo ya pagué» y el pago no aparece</td><td class="letra ok" data-r="Correcta">C</td><td data-r="Por qué">Agradece, pide el comprobante con cortesía y se compromete con una hora.</td><td data-r="Error común">A: contradecirla sin revisar.</td></tr>
+      <tr><td data-r="Caso">3 · Pide llevar la moto a Barranquilla</td><td class="letra ok" data-r="Correcta">A</td><td data-r="Por qué">Reconoce lo que quiere y dice que no en nombre de la empresa, sin regaños. La moto circula solo en Cartagena y sus corregimientos.</td><td data-r="Error común">C: autorizar «pero que nadie se entere».</td></tr>
+      <tr><td data-r="Caso">4 · «¡Quiubo, mi llave!» en la oficina</td><td class="letra ok" data-r="Correcta">C</td><td data-r="Por qué">Responde con calidez y mantiene el «señor» y el «usted» sin corregirlo.</td><td data-r="Error común">B: seguirle el tono.</td></tr>
+      <tr><td data-r="Caso">5 · Hijo hospitalizado</td><td class="letra ok" data-r="Correcta">A</td><td data-r="Por qué">Primero la persona; deja una cita concreta para hablar del pago.</td><td data-r="Error común">C: «cuando pueda paga», que usted no puede autorizar.</td></tr>
+      <tr><td data-r="Caso">6 · Contesta otra persona</td><td class="letra ok" data-r="Correcta">B</td><td data-r="Por qué">Nombre y empresa, sí; el motivo, solo al cliente.</td><td data-r="Error común">A: contarle la deuda a quien contestó.</td></tr>
+      <tr><td data-r="Caso">7 · Pregunta algo que usted no sabe</td><td class="letra ok" data-r="Correcta">C</td><td data-r="Por qué">No dice «no sé» ni inventa: promete el dato exacto con hora y cumple.</td><td data-r="Error común">B: inventar una cifra.</td></tr>
+      <tr><td data-r="Caso">8 · Amenaza con Facebook y con denunciar</td><td class="letra ok" data-r="Correcta">A</td><td data-r="Por qué">Reconoce su derecho a quejarse y lleva la conversación al problema real, con un compromiso.</td><td data-r="Error común">B: contestar con otra amenaza.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="caja caja--aviso">
+    <h3>Casos de reserva, si sobra tiempo (sin diapositiva, en voz alta)</h3>
+    <ul class="puntos">
+      <li><strong>El que no deja hablar.</strong> Se resume y se redirige: <span class="dice">«Señor Ramiro, para ayudarle bien, déjeme repetir lo que entendí: … ¿Es así?»</span></li>
+      <li><strong>El que llega alterado a la oficina.</strong> Se le saluda, se le invita a sentarse y se siguen los mismos cinco pasos, en un lugar aparte si se puede.</li>
+      <li><strong>El mensaje a las 10 de la noche.</strong> Se responde al otro día, en horario: <span class="dice">«Buenos días, señor Ramiro. Vimos su mensaje de anoche…»</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="plate plate--num">7</span>Cierre y compromiso <span class="cuando">7:55 a 8:00 · 5 min</span></h2>
+  <div class="caja">
+    <p><span class="diap">Diap. 40</span>Repase las cinco ideas en voz alta, una por una.</p>
+    <p><span class="diap">Diap. 41</span>Entregue la hoja de bolsillo. Cada uno dice su compromiso en voz alta, <span class="dice">«A partir de hoy, yo voy a ______.»</span>, y lo escribe en el recuadro «Mi compromiso» de su hoja. Anótelos también usted: en la próxima sesión se le pregunta a cada uno cómo le fue.</p>
+    <p><span class="diap">Diap. 42</span>Pida que lean la hoja antes de su primera llamada del día.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Notas para quien dirige</h2>
+  <div class="caja">
+    <ul class="puntos">
+      <li>Alguno de los videos puede tratar de «tú». Aclare que con nuestros clientes siempre va «usted».</li>
+      <li>El señor Ramiro y la señora Luz son nombres inventados para los ejemplos.</li>
+      <li>Si alguien pregunta por cifras, reglas de cobro o la ley, anótelo para las próximas sesiones. Hoy es solo la forma de atender.</li>
+      <li>Próximas sesiones, punto por punto: el cobro paso a paso · las reglas que se le explican al cliente · clientes difíciles, a fondo · lo que dice la ley de cobranza · WhatsApp.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Los videos</h2>
+  <div class="caja">
+    <ol class="puntos">
+      <li>«5 tips para hablar por teléfono profesionalmente», LearnFree en Español (GCF), 2:48. <a href="https://www.youtube.com/watch?v=Cg-0OjwDKt4" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=Cg-0OjwDKt4</a></li>
+      <li>«Ideas para hablar bien por teléfono», Andrea Vilallonga para La Vanguardia, 2:10. <a href="https://www.youtube.com/watch?v=He7-L-fPGc0" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=He7-L-fPGc0</a></li>
+      <li>«Técnicas para la atención de clientes molestos», FormaciónGCC, 5:47. <a href="https://www.youtube.com/watch?v=rI_JtGc24AU" target="_blank" rel="noopener noreferrer">youtube.com/watch?v=rI_JtGc24AU</a></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>Fuentes</h2>
+  <div class="caja">
+    <ul class="puntos fuente">
+      <li>Función Pública. Protocolos de servicio al ciudadano. <a href="https://www1.funcionpublica.gov.co/documents/34645357/34703129/Protocolos_servicio_servicio_al_ciudadano_v8.pdf/c5827faa-d30f-4995-9e2c-f5f4c3e91cfe?t=1664555909377" target="_blank" rel="noopener noreferrer">documento en funcionpublica.gov.co</a></li>
+      <li>Departamento Nacional de Planeación. Manual para la atención al ciudadano, versión 11, 2025. <a href="https://colaboracion.dnp.gov.co/CDT/Atencin%20al%20Ciudadano/M-PG-09%20MANUAL%20PARA%20LA%20ATENCI%C3%93N%20AL%20CIUDADANO%20V11%202025.pdf" target="_blank" rel="noopener noreferrer">documento en dnp.gov.co</a></li>
+      <li>Ley 2300 de 2023, artículo 3 (horarios). <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990" target="_blank" rel="noopener noreferrer">texto oficial en funcionpublica.gov.co</a></li>
+      <li>Kahneman, Fredrickson, Schreiber y Redelmeier (1993). When more pain is preferred to less: adding a better end. Psychological Science. <a href="https://www.psychologicalscience.org/journals/psychological-science/j.1467-9280.1993.tb00589.x/" target="_blank" rel="noopener noreferrer">resumen en psychologicalscience.org</a></li>
+      <li>Drahota, Costall y Reddy (2008). The vocal communication of different kinds of smile. Universidad de Portsmouth. <a href="https://researchportal.port.ac.uk/en/publications/the-vocal-communication-of-different-kinds-of-smile/" target="_blank" rel="noopener noreferrer">ficha en port.ac.uk</a></li>
+      <li>Packard, Moore y McFerran (2018). (I'm) Happy to Help (You): el uso de los pronombres en la atención al cliente. <a href="https://summit.sfu.ca/item/17767" target="_blank" rel="noopener noreferrer">ficha en summit.sfu.ca</a></li>
+      <li>Packard y Berger (2021). How concrete language shapes customer satisfaction. Journal of Consumer Research. <a href="https://academic.oup.com/jcr/article-pdf/47/5/787/36105690/ucaa038.pdf" target="_blank" rel="noopener noreferrer">artículo en academic.oup.com</a></li>
+      <li>El lema del Ritz-Carlton, contado en <a href="https://coolerinsights.com/2010/06/ritz-carltons-legendary-service/" target="_blank" rel="noopener noreferrer">coolerinsights.com</a>, y el método de Disney para atender quejas, contado en <a href="https://wp.customerservicegroup.com/2025/05/15/service-recovery-the-disney-way/" target="_blank" rel="noopener noreferrer">customerservicegroup.com</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>Club Moteros Cartagena · Capacitación de supervisores · Sesión 1</footer>
+</main>
+</body>
+</html>

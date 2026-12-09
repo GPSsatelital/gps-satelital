@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Su usuario: auxiliar administrativo — MotoGestión</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #0f172a; margin: 0; font-size: 12.5pt; line-height: 1.55;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .pag { page-break-after: always; }
+  .pag:last-child { page-break-after: auto; }
+
+  .portada { height: 258mm; display: flex; flex-direction: column; justify-content: center; }
+  .placa {
+    display: inline-block; background: #FFD100; color: #0f172a;
+    border: 3px solid #0f172a; border-radius: 8px;
+    padding: 8px 22px; font-size: 26pt; font-weight: 800; letter-spacing: 3px;
+  }
+  .portada h1 { font-size: 38pt; margin: 26px 0 6px; line-height: 1.05; }
+  .portada .sub { font-size: 16pt; color: #334155; margin: 0 0 4px; }
+  .portada .fecha { font-size: 12pt; color: #64748b; margin-top: 22px; }
+  .aviso {
+    margin-top: 34px; background: #fef3c7; border-left: 6px solid #f59e0b;
+    padding: 14px 18px; font-size: 11.5pt; color: #78350f;
+  }
+
+  h2 {
+    font-size: 20pt; margin: 0 0 2px; color: #0f172a;
+    border-bottom: 3px solid #FFD100; padding-bottom: 6px;
+  }
+  h2 .paso { font-size: 11pt; color: #0284c7; display: block; font-weight: 700;
+             letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 2px; }
+  h3 { font-size: 14pt; margin: 16px 0 6px; color: #0f172a; }
+  .paraque {
+    background: #e0f2fe; border-left: 6px solid #0284c7;
+    padding: 9px 14px; margin: 12px 0 14px; font-size: 12pt; color: #075985;
+  }
+  .fila { display: flex; gap: 14px; align-items: flex-start; }
+  .fila img { width: 46mm; border: 1.5px solid #cbd5e1; border-radius: 10px; flex-shrink: 0; }
+  .fila .texto { flex: 1; min-width: 0; }
+  .trio { display: flex; gap: 7mm; }
+  .trio > div { width: 56mm; }
+  .trio img { width: 56mm; border: 1.5px solid #cbd5e1; border-radius: 10px; display: block; }
+  ol.notas { margin: 0; padding-left: 20px; }
+  ol.notas li { margin-bottom: 8px; }
+  ul.simple { margin: 6px 0; padding-left: 20px; }
+  ul.simple li { margin-bottom: 5px; }
+  .boton { background:#0f172a; color:#fff; border-radius:5px; padding:1px 7px;
+           font-size:11pt; font-weight:600; white-space:nowrap; }
+  .ojo {
+    background: #fee2e2; border-left: 6px solid #dc2626;
+    padding: 10px 14px; margin: 12px 0; font-size: 11.5pt; color: #7f1d1d;
+  }
+  .bien {
+    background: #dcfce7; border-left: 6px solid #16a34a;
+    padding: 10px 14px; margin: 12px 0; font-size: 11.5pt; color: #14532d;
+  }
+  .pregunta {
+    border: 1.5px solid #94a3b8; border-radius: 8px; background: #f8fafc;
+    padding: 8px 12px; margin: 8px 0; font-size: 11pt; color: #334155;
+  }
+  .pregunta b.t { display:block; font-size: 9.5pt; color:#64748b; letter-spacing: 1px;
+                  text-transform: uppercase; margin-bottom: 2px; }
+  .burbuja {
+    background: #dcf8c6; border-radius: 10px; padding: 8px 12px; margin: 8px 0;
+    font-size: 11pt; color: #14532d;
+  }
+  table.reglas { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11.5pt; }
+  table.reglas td { border: 1px solid #cbd5e1; padding: 7px 10px; vertical-align: top; }
+  table.reglas td.n {
+    width: 28px; text-align: center; font-weight: 800; background: #0f172a; color: #fff;
+  }
+  table.reglas th { border:1px solid #cbd5e1; padding:7px 10px; background:#f1f5f9;
+                    text-align:left; font-size:11pt; }
+  .pie { margin-top: 14px; font-size: 10.5pt; color: #64748b; }
+  .cap { font-size: 9.5pt; color:#64748b; margin-top:4px; text-align:center; }
+  .fila .cap { width: 46mm; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ PORTADA ═══════════════ -->
+<section class="pag portada">
+  <div><span class="placa">MOTOGESTIÓN</span></div>
+  <h1>Su usuario:<br>auxiliar administrativo</h1>
+  <p class="sub">Lo que usted ve en la app y cómo se confirman sus visitas.</p>
+  <p class="sub">Para JOHAN DAVID ROJAS · Club de Moteros — Cartagena</p>
+  <p class="fecha">24 de noviembre de 2026 · Versión 1</p>
+
+  <div class="aviso">
+    <b>Este manual es interno.</b><br>
+    Las fotos son de la aplicación de verdad, en un celular. Las listas de Motos, Contratos y Taller son las reales.
+    <b>Las visitas son de ejemplo:</b> las placas ABC12D, BCD34E, CDE56F y DEF78G y los «CLIENTE DE EJEMPLO» son
+    inventados, para poder mostrar cada caso. Para tomar las fotos no se guardó nada en el sistema.
+    No lo comparta con nadie de afuera de la empresa.
+  </div>
+</section>
+
+<!-- ═══════════════ SU APP ═══════════════ -->
+<section class="pag">
+  <h2>Su app</h2>
+
+  <div class="paraque">
+    Usted tiene <b>su propio usuario</b>, para que todo lo que haga quede registrado a su nombre.
+    Su app es más pequeña que la de un supervisor: <b>casi todo es para ver</b>.
+  </div>
+
+  <div class="fila">
+    <div><img src="img/j01-motos.png" alt="La pantalla de Motos"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>Abajo tiene cuatro botones: <span class="boton">Visitas</span> <span class="boton">Motos</span>
+          <span class="boton">Contratos</span> <span class="boton">Más</span>.</li>
+        <li>La app abre en <b>Motos</b>: todas las motos de la empresa, con su placa, su grupo, la marca, el color y
+          cómo está (Asignada, Disponible…).</li>
+        <li>Abajo de la lista dice <b>«Solo para ver»</b>: no hay botones para cambiar nada, y tocar una moto no abre
+          nada.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="fila" style="margin-top:12px">
+    <div><img src="img/j03-mas.png" alt="El menú Más"></div>
+    <div class="texto">
+      <ol class="notas" start="4">
+        <li>En <span class="boton">Más</span> están <span class="boton">Taller</span>,
+          <span class="boton">Confirmar ubicación</span> y <span class="boton">Configuración</span>.</li>
+        <li>El <b>número rojo</b> le avisa cuántas cosas tiene que hacer <b>usted</b> (más adelante se explica).</li>
+      </ol>
+      <div class="ojo">
+        <b>Usted no:</b> cobra ni registra pagos · hace convenios ni rueda tiempo · recoge motos por mora ni liquida ·
+        aprueba visitas · ve los documentos de los clientes · presta tarjetas ni llaves.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ MOTOS, CONTRATOS Y TALLER ═══════════════ -->
+<section class="pag">
+  <h2>Motos, Contratos y Taller</h2>
+
+  <div class="paraque">
+    Las tres son <b>listas para consultar</b>, cada una con su buscador arriba.
+  </div>
+
+  <div class="trio">
+    <div><img src="img/j02-motos-buscar.png" alt="Buscar en Motos"><div class="cap">Motos: se escribió «AKT»</div></div>
+    <div><img src="img/j04-contratos.png" alt="La lista de Contratos"><div class="cap">Contratos</div></div>
+    <div><img src="img/j05-taller.png" alt="La lista de Taller"><div class="cap">Taller (está en Más)</div></div>
+  </div>
+
+  <table class="reglas" style="margin-top:14px">
+    <tr><th>Lista</th><th>Qué muestra</th><th>Se busca por</th></tr>
+    <tr><td><b>Motos</b></td><td>Placa, grupo, marca y modelo, color y cómo está.</td><td>Placa, marca o modelo</td></tr>
+    <tr><td><b>Contratos</b></td><td>Placa, cliente, fecha de inicio y fecha de fin. <b>Sin plata.</b></td><td>Placa o cliente</td></tr>
+    <tr><td><b>Taller</b></td><td>Las motos que están en el taller, cuántos días llevan, y la marca <b>«Por liquidación»</b> cuando esa moto está en una liquidación.</td><td>Placa</td></tr>
+  </table>
+
+  <p class="pie">Si un nombre es muy largo, la lista lo corta con «…». Para verlo completo, búsquelo por la placa.</p>
+</section>
+
+<!-- ═══════════════ MIS VISITAS ═══════════════ -->
+<section class="pag">
+  <h2>Sus visitas</h2>
+
+  <div class="paraque">
+    En <span class="boton">Visitas</span> le salen las visitas domiciliarias que le asignen.
+  </div>
+
+  <div class="fila">
+    <div><img src="img/j06-mis-visitas.png" alt="Mis Visitas"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>Arriba dice cuántas tiene <b>por hacer</b> y cuántas ya registró.</li>
+        <li>En <b>«Por hacer»</b>, cada visita trae la dirección, el teléfono del cliente y
+          <span class="boton">Cómo llegar</span>, que abre el mapa.</li>
+        <li>Si el cliente no contesta, abajo está el teléfono de su acompañante.</li>
+        <li>Cuando esté en la casa, toque <span class="boton">Registrar visita</span>.</li>
+        <li>Las que ya hizo bajan a <b>«Ya registradas»</b>, con <b>«Visita registrada»</b>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="fila" style="margin-top:12px">
+    <div><img src="img/j07-registrar-visita.png" alt="El formulario de la visita"></div>
+    <div class="texto">
+      <ol class="notas" start="6">
+        <li>Se abre la ventana <b>«Registrar visita domiciliaria»</b> con el nombre del cliente.</li>
+        <li>Llénela en la casa del cliente y guárdela.</li>
+      </ol>
+      <p class="pie">Este manual no explica el formulario por dentro.</p>
+      <div class="bien">
+        Cuando ese cliente reciba su moto, la visita pasa a <span class="boton">Confirmar ubicación</span>.
+        Es lo de la página siguiente.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CONFIRMAR UBICACIÓN ═══════════════ -->
+<section class="pag">
+  <h2><span class="paso">Confirmar ubicación</span>Usted no marca nada</h2>
+
+  <div class="paraque">
+    Cuando el cliente de su visita recibe la moto, hay que confirmar <b>en el GPS</b> que la moto duerme donde él
+    dijo. <b>Eso lo hace el supervisor de esa moto</b>, que es quien tiene el GPS. Si la moto no tiene supervisor, lo
+    hace la administración.
+  </div>
+
+  <div class="fila">
+    <div><img src="img/j08-confirmar.png" alt="Confirmar ubicación de Johan"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>Arriba, <b>«Tienes 1 por hacer»</b> cuenta solo lo que tiene que hacer <b>usted</b> (ir a documentar, más
+          adelante se explica), y al lado, cuánta plata suya está esperando: $ 40.000 por visita.</li>
+        <li>En <span class="boton">Por hacer</span> salen <b>todas</b> las que faltan, también las que esperan al
+          supervisor.</li>
+        <li>Cada tarjeta dice quién la tiene que confirmar y hace cuántos días:
+          <b>«La confirma: BRANDON ROJAS (supervisor de la moto) · esperando hace 3 días»</b>.</li>
+        <li><b>«⏳ Esperando»</b> quiere decir que el supervisor todavía no la ha mirado.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="fila" style="margin-top:12px">
+    <div><img src="img/j09-pedirsela.png" alt="El botón para pedírsela al supervisor"></div>
+    <div class="texto">
+      <ol class="notas" start="5">
+        <li>Si se demora, toque <span class="boton">Pedírsela a</span> (sale con el nombre del supervisor).</li>
+        <li>La app le pregunta:
+          <div class="pregunta"><b class="t">La app pregunta</b>¿Le escribes a BRANDON ROJAS por WhatsApp para pedirle que confirme la ABC12D?</div></li>
+        <li>Si dice que sí, se abre <b>su</b> WhatsApp con el mensaje ya escrito, y usted lo manda. Es entre compañeros, nunca al cliente, y no cambia nada en la app:
+          <div class="burbuja">Hola Brandon Rojas, ¿me confirmas en el GPS dónde duerme la ABC12D de CLIENTE DE EJEMPLO UNO?
+            Yo le hice la visita el 20 de noviembre y la moto se entregó el 21 de noviembre. Está en tu «📍 Confirmar
+            ubicación». Gracias.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SI NO COINCIDE ═══════════════ -->
+<section class="pag">
+  <h2><span class="paso">Confirmar ubicación</span>Si el supervisor marca que no coincide</h2>
+
+  <div class="paraque">
+    Si el GPS dice que la moto <b>no</b> duerme donde dijo el cliente, la visita <b>se le devuelve a usted</b>: tiene
+    que ir al sitio real y documentarlo. <b>Esto es lo único que cuenta el número rojo de Más.</b>
+  </div>
+
+  <div class="fila">
+    <div><img src="img/j10-falta-sitio.png" alt="Una visita devuelta"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>La tarjeta sale en rojo: <b>«✗ Falta ir al sitio»</b>.</li>
+        <li>Dice quién la marcó: <b>«BRANDON ROJAS marcó que NO duerme donde dijo el cliente: ve al sitio real y
+          documéntalo.»</b></li>
+        <li>Vaya al sitio donde de verdad duerme la moto y, <b>estando allá</b>, toque
+          <span class="boton">Documentar el sitio real</span>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="fila" style="margin-top:12px">
+    <div><img src="img/j11-documentar.png" alt="La ventana para documentar el sitio"></div>
+    <div class="texto">
+      <ol class="notas" start="4">
+        <li>La ventana toma la ubicación del GPS del celular. Si no la tomó bien, toque
+          <span class="boton">Volver a capturar</span>.</li>
+        <li>Escriba la dirección, quién responde por el lugar y su teléfono, y cómo es el lugar.</li>
+        <li>La foto es opcional: <span class="boton">Cámara</span> o <span class="boton">Galería</span>.</li>
+        <li>Toque <span class="boton">Guardar lugar</span>. La app le pregunta:
+          <div class="pregunta"><b class="t">La app pregunta</b>¿Estás en el sitio real donde duerme la BCD34E? Al guardar queda confirmada la visita.</div></li>
+      </ol>
+      <div class="ojo">Guárdelo <b>solo estando en el sitio</b>: el GPS es la prueba de que usted fue.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CUÁNDO SE PAGA ═══════════════ -->
+<section class="pag">
+  <h2>Cuándo se le pagan los $ 40.000</h2>
+
+  <div class="fila">
+    <div><img src="img/j13-hechas.png" alt="Las visitas ya confirmadas"></div>
+    <div class="texto">
+      <ol class="notas">
+        <li>En <span class="boton">Hechas</span> quedan las visitas ya confirmadas.</li>
+        <li>Cada una dice quién la confirmó y <b>en qué nómina va</b>: <b>«$ 40.000 en la nómina de la semana del 23 al
+          29 nov»</b>.</li>
+      </ol>
+      <table class="reglas">
+        <tr><th>Lo que pasó</th><th>Se le paga en la nómina de…</th></tr>
+        <tr><td>El supervisor marcó <b>✓ Coincide</b></td><td>la semana en que él la marcó.</td></tr>
+        <tr><td>Marcó <b>✗ No coincide</b> y usted documentó el sitio real</td><td>la semana en que usted lo documentó.</td></tr>
+        <tr><td>Sigue <b>⏳ Esperando</b></td><td>todavía no: pídasela al supervisor.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>Lo que hay que tener en cuenta</h3>
+  <table class="reglas">
+    <tr><td class="n">1</td><td>Su visita la confirma <b>el supervisor de la moto</b>, con su GPS. Usted no marca ✓ ni ✗.</td></tr>
+    <tr><td class="n">2</td><td>Si se demora, pídasela por WhatsApp con el botón. El mensaje sale ya escrito.</td></tr>
+    <tr><td class="n">3</td><td>Si marca que no coincide, vaya al sitio y documéntelo <b>estando allá</b>.</td></tr>
+    <tr><td class="n">4</td><td>El número rojo de <b>Más</b> cuenta solo las que tiene que ir a documentar.</td></tr>
+    <tr><td class="n">5</td><td>Lo que marca el supervisor (✓ o ✗) no se puede cambiar después.</td></tr>
+  </table>
+
+  <p class="pie">Entregar o recibir motos cuando se lo pidan llega en una parte siguiente de la app: este manual no
+    lo cubre. Sus referidos se le siguen contando como siempre.</p>
+</section>
+
+</body>
+</html>

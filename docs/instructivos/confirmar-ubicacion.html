@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo usar Confirmar ubicación</title>
+<!-- Instructivo en imagen del módulo «📍 Confirmar ubicación» (D-094, 19-nov-2026).
+     Los datos son de EJEMPLO (placa ABC12D, «CLIENTE DE EJEMPLO»): no hay clientes reales.
+     Se pasa a PNG con Chrome sin ventana a 540 px × 2 = 1080 px de ancho (para WhatsApp). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f172a; --navy2: #1e293b; --cyan: #38bdf8; --azul: #0284c7; --azul-ink: #0369a1; --azul-soft: #e0f2fe;
+    --fondo: #f1f5f9; --card: #ffffff; --texto: #0f172a; --texto2: #334155; --muted: #64748b; --linea: #e2e8f0;
+    --ok: #166534; --ok-soft: #dcfce7; --ok-line: #bbf7d0;
+    --bad: #991b1b; --bad-soft: #fee2e2; --bad-line: #fecaca;
+    --warn: #92400e; --warn-soft: #fef3c7; --warn-line: #fde68a;
+    --placa: #FFD100;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--fondo); }
+  body { width: 540px; font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--texto);
+         font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+
+  header { background: var(--navy); color: #f8fafc; padding: 28px 24px 24px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: var(--cyan); text-transform: uppercase; }
+  h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.6px; margin-top: 8px; }
+  .lema { font-size: 16px; font-weight: 500; color: #cbd5e1; margin-top: 4px; }
+  .lema b { color: #fff; font-weight: 700; }
+  .pildora { display: inline-block; margin-top: 16px; padding: 6px 12px; border-radius: 999px; font-size: 12px;
+             font-weight: 600; background: rgba(56,189,248,0.15); color: var(--cyan); border: 1px solid rgba(56,189,248,0.35); }
+
+  main { padding: 16px 16px 8px; display: grid; gap: 12px; }
+  .paso { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+  .cab { display: flex; align-items: center; gap: 12px; }
+  .num { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: var(--azul); color: #fff;
+         font-size: 16px; font-weight: 700; display: grid; place-items: center; }
+  .cab h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+  .frase { font-size: 13px; color: var(--texto2); line-height: 1.5; margin-top: 12px; }
+  .frase b { color: var(--texto); }
+  .dibujo { margin-top: 12px; background: var(--fondo); border-radius: 12px; padding: 12px; }
+
+  /* Paso 1: la hoja «Más» del celular */
+  .hoja { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); }
+  .hoja .sec { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--muted); padding: 8px 12px 4px; }
+  .fila { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+  .fila .ico { font-size: 18px; width: 24px; text-align: center; }
+  .fila .t { font-size: 13px; font-weight: 600; }
+  .fila .d { font-size: 11px; color: var(--muted); }
+  .fila.on { background: var(--azul-soft); outline: 2px solid var(--azul); outline-offset: -2px; border-radius: 8px; margin: 0 4px; }
+  .fila.apagada { opacity: 0.45; }
+  .cuenta { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #dc2626; color: #fff;
+            font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .barra { display: flex; justify-content: space-around; background: var(--navy); border-radius: 12px; margin-top: 8px; padding: 8px 4px; }
+  .barra span { font-size: 10px; color: #94a3b8; font-weight: 500; text-align: center; line-height: 1.3; }
+  .barra span.on { color: var(--cyan); font-weight: 700; }
+  .barra i { display: block; font-style: normal; font-size: 15px; }
+
+  /* Paso 2: la tarjeta, igual a ItemLista */
+  .item { display: flex; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); }
+  .riel { flex: 0 0 4px; }
+  .item .cuerpo { flex: 1 1 auto; min-width: 0; padding: 12px; display: grid; gap: 8px; }
+  .item .arriba { display: flex; align-items: flex-start; gap: 12px; }
+  .placa-col { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .placa { background: var(--placa); color: #111; border: 2px solid #111; font-weight: 900; font-size: 14px; letter-spacing: 0.8px;
+           padding: 3px 7px 2px; border-radius: 6px; min-width: 66px; text-align: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22); }
+  .grupo { font-size: 9px; font-weight: 700; letter-spacing: 0.4px; color: var(--muted); }
+  .item .quien { flex: 1 1 auto; min-width: 0; }
+  .item .nombre { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+  .item .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .chip { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .declaro { font-size: 12px; color: var(--texto); }
+  .declaro a { color: var(--azul); font-weight: 600; text-decoration: none; }
+  .marca { background: #fef9c3; border-radius: 4px; padding: 0 2px; box-shadow: 0 0 0 2px #facc15; }
+  .botones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #fff; }
+  .btn.ok { background: var(--ok); } .btn.bad { background: var(--bad); } .btn.azul { background: var(--azul-ink); }
+  .nota-dibujo { display: flex; gap: 8px; align-items: flex-start; font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .nota-dibujo .flecha { color: #ca8a04; font-weight: 700; }
+
+  /* Paso 3: el mapa del GPS */
+  .mapa { position: relative; height: 150px; border-radius: 12px; overflow: hidden; background: #0b2239; }
+  .mapa svg { position: absolute; inset: 0; }
+  .pregunta { position: absolute; right: 12px; top: 12px; background: rgba(15,23,42,0.85); color: #f8fafc; font-size: 12px;
+              font-weight: 600; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.4); }
+
+  /* Paso 4: los dos caminos */
+  .caminos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .camino { border-radius: 12px; padding: 12px; min-width: 0; display: flex; flex-direction: column; }
+  .camino .premio { margin-top: auto; }
+  .camino .chip { background: #fff; border: 1px solid currentColor; }
+  .camino ol { margin-bottom: 12px; }
+  .camino.si { background: var(--ok-soft); border: 1px solid var(--ok-line); }
+  .camino.no { background: var(--bad-soft); border: 1px solid var(--bad-line); }
+  .camino h3 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .camino.si h3 { color: var(--ok); } .camino.no h3 { color: var(--bad); }
+  .camino ol { list-style: none; counter-reset: p; display: grid; gap: 8px; margin-top: 12px; }
+  .camino li { counter-increment: p; display: flex; gap: 8px; font-size: 12px; line-height: 1.45; color: var(--texto); }
+  .camino li::before { content: counter(p); flex: 0 0 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+                       font-size: 10px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .camino.si li::before { background: var(--ok); } .camino.no li::before { background: var(--bad); }
+  .camino .btn { display: inline-block; padding: 4px 8px; font-size: 11px; margin: 2px 0; }
+  .llenar { display: grid; gap: 4px; margin-top: 4px; }
+  .llenar span { font-size: 11px; background: rgba(255,255,255,0.75); border-radius: 6px; padding: 4px 6px; }
+  .llenar em { font-style: normal; font-weight: 700; color: var(--bad); }
+  .premio { margin-top: 12px; border-radius: 10px; background: var(--card); padding: 8px 10px; font-size: 12px; font-weight: 700;
+            color: var(--ok); text-align: center; }
+
+  /* Ten en cuenta */
+  .cuenta-box { background: var(--navy); color: #e2e8f0; border-radius: 16px; padding: 16px; }
+  .cuenta-box h2 { font-size: 18px; font-weight: 700; color: #fff; }
+  .reglas { display: grid; gap: 12px; margin-top: 12px; }
+  .regla { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 1.45; }
+  .regla .i { flex: 0 0 28px; height: 28px; border-radius: 8px; background: rgba(56,189,248,0.15); display: grid; place-items: center; font-size: 15px; }
+  .regla b { color: #fff; }
+
+  footer { padding: 12px 16px 20px; font-size: 11px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Para quien hizo la visita</div>
+  <h1>📍 Confirmar ubicación</h1>
+  <div class="lema">Así te ganas los <b>$40.000</b> de cada visita</div>
+  <div class="pildora">Motos entregadas desde el jueves 19 de noviembre</div>
+</header>
+
+<main>
+
+  <!-- 1 -->
+  <section class="paso">
+    <div class="cab"><div class="num">1</div><h2>Abre el módulo</h2></div>
+    <div class="dibujo">
+      <div class="hoja">
+        <div class="sec">SEGUIMIENTO</div>
+        <div class="fila on">
+          <div class="ico">📍</div>
+          <div><div class="t">Confirmar ubicación</div><div class="d">Dónde duerme la moto de tus visitas</div></div>
+          <div class="cuenta">2</div>
+        </div>
+        <div class="fila apagada">
+          <div class="ico">🔔</div>
+          <div><div class="t">Alertas</div><div class="d">Mora, SOAT, tecno y situaciones activas</div></div>
+        </div>
+      </div>
+      <div class="barra">
+        <span><i>🏠</i>Panel</span><span><i>👥</i>Clientes</span><span><i>💳</i>Cartera</span><span><i>🏍️</i>Motos</span><span><i>📄</i>Contratos</span><span class="on"><i>☰</i>Más</span>
+      </div>
+    </div>
+    <p class="frase">En el celular toca <b>☰ Más</b>, busca <b>SEGUIMIENTO</b> y entra a <b>📍 Confirmar ubicación</b>.
+      El número rojo dice <b>cuántas te faltan</b>. En el computador está en el menú de la izquierda.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="paso">
+    <div class="cab"><div class="num">2</div><h2>Mira la tarjeta de la moto</h2></div>
+    <div class="dibujo">
+      <div class="item">
+        <div class="riel" style="background:#92400e"></div>
+        <div class="cuerpo">
+          <div class="arriba">
+            <div class="placa-col"><div class="placa">ABC12D</div><div class="grupo">COSTA</div></div>
+            <div class="quien">
+              <div class="nombre">Cliente de ejemplo</div>
+              <div class="sub">Visita del lun 16 nov · entregada el jue 19 nov</div>
+            </div>
+            <span class="chip warn">$40.000 esperando</span>
+          </div>
+          <div class="declaro"><span class="marca">Declaró que la guarda <b>en su casa</b></span> · <a>Ver la casa en el mapa →</a></div>
+          <div class="botones"><span class="btn ok">✓ Coincide</span><span class="btn bad">✗ No coincide</span></div>
+        </div>
+      </div>
+      <div class="nota-dibujo"><span class="flecha">▲</span><span>Lo amarillo es <b>dónde dijo el cliente</b> que guarda la moto.
+        Si dijo «en su casa», el enlace te muestra la casa en el mapa.</span></div>
+    </div>
+    <p class="frase">Cada tarjeta es <b>una moto que tú visitaste</b>. Solo ves las tuyas.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="paso">
+    <div class="cab"><div class="num">3</div><h2>Mira en el GPS dónde durmió</h2></div>
+    <div class="dibujo" style="padding:0;background:none">
+      <div class="mapa">
+        <svg viewBox="0 0 508 150" width="508" height="150" aria-hidden="true">
+          <g stroke="#17375a" stroke-width="10" fill="none" stroke-linecap="round">
+            <path d="M-10 40 H520"/><path d="M-10 112 H520"/><path d="M120 -10 V160"/><path d="M330 -10 V160"/>
+          </g>
+          <g stroke="#1d4570" stroke-width="3" fill="none"><path d="M-10 76 H520"/><path d="M230 -10 V160"/><path d="M440 -10 V160"/></g>
+          <!-- la casa que dijo el cliente -->
+          <g transform="translate(170 58)">
+            <path d="M0 18 L18 2 L36 18 V40 H0 Z" fill="#e2e8f0"/><rect x="13" y="25" width="10" height="15" fill="#0b2239"/>
+          </g>
+          <text x="188" y="116" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle" font-family="Inter, Arial">La casa</text>
+          <!-- la moto anoche -->
+          <circle cx="206" cy="70" r="26" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/>
+          <g transform="translate(206 38)">
+            <path d="M0 26 C-10 14 -12 8 -12 2 A12 12 0 0 1 12 2 C12 8 10 14 0 26 Z" fill="#38bdf8"/>
+            <circle cx="0" cy="2" r="4.5" fill="#0b2239"/>
+          </g>
+          <!-- la luna: es de noche -->
+          <g transform="translate(40 34)"><circle r="14" fill="#fde68a"/><circle cx="6" cy="-4" r="12" fill="#0b2239"/></g>
+          <text x="40" y="66" fill="#94a3b8" font-size="10" font-weight="600" text-anchor="middle" font-family="Inter, Arial">anoche</text>
+        </svg>
+        <div class="pregunta">¿La moto durmió ahí?</div>
+      </div>
+    </div>
+    <p class="frase">Entra a la plataforma del GPS y mira <b>dónde pasó la noche</b> la moto.
+      Compáralo con lo que dijo el cliente en la visita.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="paso">
+    <div class="cab"><div class="num">4</div><h2>Marca lo que viste</h2></div>
+    <div class="caminos">
+      <div class="camino si">
+        <h3>👍 SÍ durmió ahí</h3>
+        <ol>
+          <li><span>Toca <span class="btn ok">✓ Coincide</span></span></li>
+          <li><span>Sale una pregunta: toca <b>Aceptar</b>.</span></li>
+          <li><span>¡Listo! Pasa a <b>Hechas</b> y queda así: <span class="chip ok">✓ Coincide · jue 19 nov</span></span></li>
+        </ol>
+        <div class="premio">✅ $40.000 en tu nómina de esta semana</div>
+      </div>
+      <div class="camino no">
+        <h3>👎 NO durmió ahí</h3>
+        <ol>
+          <li><span>Toca <span class="btn bad">✗ No coincide</span> y luego <b>Aceptar</b>. Si se abre una ventana y aún no estás en el sitio, ciérrala. La tarjeta queda <span class="chip bad">✗ Falta ir al sitio</span></span></li>
+          <li><span><b>Ve al sitio</b> donde de verdad duerme la moto.</span></li>
+          <li><span>Parado ahí, toca <span class="btn azul">📍 Documentar el sitio real</span></span></li>
+          <li><span>Llena la ventana:
+            <span class="llenar">
+              <span>📍 Ubicación GPS <em>· obligatoria</em></span>
+              <span>🏠 Dirección del lugar <em>· obligatoria</em></span>
+              <span>🙋 Quién responde por el lugar</span>
+              <span>📝 Cómo es el lugar · 📷 foto</span>
+            </span></span></li>
+          <li><span>Toca <b>Guardar lugar</b>. Pasa a <b>Hechas</b>: <span class="chip ok">✓ Sitio documentado</span></span></li>
+        </ol>
+        <div class="premio">✅ $40.000 en tu nómina de esta semana</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ten en cuenta -->
+  <section class="cuenta-box">
+    <h2>Ten en cuenta</h2>
+    <div class="reglas">
+      <div class="regla"><div class="i">🔒</div><div><b>Lo que marcas no se cambia después.</b> Mira bien el GPS antes de tocar.</div></div>
+      <div class="regla"><div class="i">📅</div><div>Te pagan en <b>la semana en que confirmas</b>, no en la semana de la visita.</div></div>
+      <div class="regla"><div class="i">✗</div><div>Si marcas «No coincide» y <b>no vas al sitio</b>, esa visita <b>no se paga</b>.</div></div>
+      <div class="regla"><div class="i">📡</div><div>Documenta el sitio <b>estando allá</b>: el celular toma la ubicación de donde tú estás.</div></div>
+      <div class="regla"><div class="i">👀</div><div>El jefe ve todas las confirmaciones y <b>revisa que sean verdad</b>.</div></div>
+      <div class="regla"><div class="i">🕐</div><div>Las motos entregadas <b>antes del 19 de noviembre</b> siguen como siempre: las valida el supervisor de la moto, 5 por día.</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Club de moteros · GPS Satelital Cartagena · 19 de noviembre de 2026 · Los datos de la tarjeta son de ejemplo</footer>
+
+</body>
+</html>

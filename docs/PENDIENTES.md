@@ -10,6 +10,30 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
 - Última revisión: **13-nov-2026**.
 
+> ✅ **(9-dic) Las deudas de adentro del acuerdo se descuentan (D-101, mig 237).** El dueño la corrió el 9-dic en la
+> segunda corrida; la primera falló por un error de escritura mío (ver DERRAPES). La prueba de adentro pasó con XZI10H,
+> YAL56H, RLZ95H y RMZ46H, y no movió plata. La app no cambia. El archivo y estos textos están en la copia
+> `brave-newton-a10538` (rama `claude/sweet-perlman-1247fc`), **sin publicar**.
+> - [ ] 🧑 Publicar a `main` el archivo y estos textos. Es solo SQL y documentos: no cambia la app.
+> - [ ] 💻 **Corregir la flota con su nota (falta el sí del dueño).** La 237 no toca lo que ya estaba atrasado. Medido
+>   el 7-dic, hay que volver a medir antes de corregir:
+>   · 12 deudas de acuerdos **cumplidos con lista**, $2.393.500: DPU48I, DQG87I, EYQ88H, IEW56I (2), IEW63I, RML52H,
+>     RMY50H (KEINER), RMZ46H, YAL56H, YAL63H, YAL64H. Estas no se arreglan solas.
+>   · 13 deudas de acuerdos **abiertos atrasados**:
+>     - 11 activas, $2.127.000 de atraso: IEW58I, RLZ91H, RML55H (2), RML57H, RMW28H, RMY17H, XZI10H, YAV71H, ZHO35G,
+>       ZIB64G;
+>     - 2 vencidas: IEW62I y RMY93H.
+>     Se ponen al día solas con su próximo pago al acuerdo.
+>   · 10 deudas de acuerdos **cumplidos sin lista**, $3.345.500, **una por una** con la cuenta de las semanas: DPU30I,
+>     DQL84I, RLT87H, RLZ87H, XYZ53H, XZI04H, XZI12H, XZI17H, XZN22H, XZZ70H.
+> - [ ] 💻 Preguntarle al dueño, de a uno, por dos huecos del motor:
+>   (a) con dos acuerdos en el mismo contrato, el recuento de cuotas toma uno sin orden (8 contratos tienen uno cumplido
+>   y otro activo; hasta hoy salió bien);
+>   (b) al rechazar o borrar un pago, la reversa puede subirle plata a una deuda de adentro o revivir una pagada.
+> - [ ] 💻 Los acuerdos **sin lista** no descuentan nunca: 5 activos (DPU50I, RLT66H, RMY48H, RMY52H, XYZ47H) y 7
+>   vencidos (RLT72H, RMZ67H, RNG54H, XZO26H ×2, XZT89H, YAL58H). Cuando se cumplan, su deuda queda colgada, pero ya no
+>   frena el acuerdo siguiente.
+
 > ✅ **(13-nov) Nómina: la plata del cliente por el día en que la pagó, el acuerdo rodado y los textos (D-087).**
 > **PUBLICADO el 13-nov (6e05f0b)**, hecho en la copia aparte `claude/heuristic-dewdney-ce820a`. Cuatro archivos:
 > `nominaCobradores.ts` y su prueba, `useRodadas.ts` y `ReportesView.tsx`. Sin migración. Nadie pierde: Brandon
@@ -641,6 +665,11 @@ Lo que está afectando cifras reales de clientes en este momento.
   acuerdo ya cubría: revisar si les pasó a más.
   **14-nov:** siguen 16, ahora $3.620.000. De 36 acuerdos cumplidos que tienen deudas, 21 las dejaron pagadas y 15
   no; no depende de la partitura (7 la tienen y 8 no). Falta encontrar qué las cierra en un caso y no en el otro.
+  **9-dic: causa encontrada y arreglada para los pagos nuevos (D-101, mig 237; ver el bloque del 9-dic arriba).** Las
+  que se cerraron se cerraron por la liquidación. Las demás nunca se descontaron porque el descuento miraba el pago
+  antes de que el motor lo repartiera. Los abonos directos a una deuda de adentro (JAIDER el 13-sep, XYZ53H el 19-sep,
+  WILLINGTON el 21-sep) cayeron entre la mig 130 y la 183, cuando un acuerdo vencido devolvía sus deudas a
+  `pendiente`. El motor de hoy solo baja las `pendiente`. Lo que ya está colgado se corrige aparte.
 
 - [ ] 💻 🔴 **TIEMPO GUARDADO RODADO DOS VECES (medido el 9-oct, al armar el libro de semanas).** En
   `acuerdos_tiempo_rodado` hay 8 decisiones registradas 2 o 3 veces con segundos/minutos de diferencia

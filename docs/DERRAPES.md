@@ -718,3 +718,15 @@ resolvía en una línea (regla 4 de CLAUDE.md: antes de culpar, verificar con fe
 **Qué lo evita ahora:** (1) ante un «no está como se esperaba», mirar primero `migraciones_aplicadas` y la hora del
 cambio; (2) la guarda de una migración revisa primero si ya está anotada y lo dice con todas las letras: «ya se corrió
 el …, no hace falta volver a correrla». La 228 ya lo hace.
+
+### 9-dic-2026 · Le di la 237 «revisada y lista» y falló por un CASE dentro de un IF
+**Lo que dije:** que la 237 estaba revisada contra la base viva y lista para correr.
+**Lo que era verdad:** en la línea 445 había un `CASE … THEN … END` sin paréntesis dentro de la condición de un
+`IF … THEN`. PL/pgSQL lee la condición hasta el primer `THEN` que encuentra, así que la cortó a la mitad («syntax error
+at end of input»). La transacción se deshizo sola y no se guardó nada. Con el paréntesis corrió bien a la segunda.
+**Por qué me equivoqué:** revisé nombres de columnas, frenos y la cuenta de la plata, pero no la gramática de PL/pgSQL.
+Y acá no hay dónde compilar una función antes de pasársela al dueño.
+**Quién lo cazó:** el editor de Supabase, en la primera corrida del dueño.
+**Qué lo evita ahora:** un `CASE` dentro de la condición de un `IF`, `ELSIF`, `WHILE` o `EXIT WHEN` va **siempre entre
+paréntesis**. Antes de entregar una migración se buscan esas condiciones con un script; el que encontró esta tarda un
+segundo.

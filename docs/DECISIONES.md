@@ -1830,3 +1830,48 @@ tiempo parado, la liquidación, el reparto de pagos, la nómina y las demás lis
 siguen solo para mirar).
 **Queda para después (parte 2, se pregunta de a una):** que Johan entregue y reciba motos cuando un supervisor lo
 pida.
+
+### D-101 · 7-dic-2026 · Las deudas de adentro del acuerdo se descuentan con cada pago, y al firmar solo cuentan las de ese acuerdo
+**De dónde sale:** el defecto que frenó cuatro acuerdos nuevos, los cuatro corregidos a mano: RAFAEL (RMM72H) 23-nov,
+DAIRO (RMY46H) 26-nov, WILLINGTON (DQW26I) 4-dic y JORGE BELLO (RLT88H) 7-dic. También el pendiente «16 deudas dentro
+del acuerdo con el acuerdo ya pagado» (10-nov). La sesión principal del 7-dic pidió el arreglo de fondo. Ese mismo día
+se midió toda la flota y el dueño respondió «Sí, escríbela». Ejemplo: KEINER (RMY50H) pagó completo su acuerdo de
+$472.000 (semana #49 $160.000 + deuda de migración $312.000) y la deuda seguía en $312.000.
+**La causa (medida en la base viva el 7-dic):**
+1. El descuento miraba el pago **antes** de que el motor lo repartiera. Los pagos pendientes llegan con el reparto en
+   $0 y el motor lo escribe después. De 14 deudas de adentro que ya habían recibido plata del acuerdo, 13 estaban sin
+   descontar.
+2. Solo descontaba en el acuerdo **activo**: ni en el vencido, que se sigue cobrando (mig 157), ni en el que se acaba
+   de cumplir.
+3. Al firmar, el acuerdo nuevo sumaba **todas** las deudas «dentro de un acuerdo» del contrato, también las colgadas
+   de un acuerdo viejo. Por eso la base no dejaba firmar («Este acuerdo envuelve X… pero se está firmando por Y»).
+**Qué se decidió:**
+1. **Cada pago descuenta las deudas de adentro al final**, cuando el motor ya lo repartió. Así se ve igual el efectivo,
+   la transferencia confirmada, el saldo a favor, el rechazo y el borrado.
+2. **También en el acuerdo vencido.** En el **cumplido**, la deuda **solo puede bajar**. La liquidación deja todos los
+   acuerdos en «cumplido» y sus deudas en $0 aunque la plata del acuerdo no haya alcanzado; subirlas las revivía.
+3. **Solo cuenta la plata de ese acuerdo:** la que entró desde que se firmó hasta que se firmó el siguiente.
+4. **Al firmar, la lista y el freno cuentan solo las deudas de ese acuerdo.** Una deuda colgada de un acuerdo viejo se
+   queda en el suyo: no se suma al nuevo ni lo frena.
+**Dónde vive:** migración 237, que el dueño corrió el 9-dic. Disparadores diferidos (`trg_convenio_amortiza_fin_iu` y
+`_ud`), `amortizar_convenio` y una sola línea de `convenio_marca_contemplado`, parchada sobre la función viva.
+**La prueba de adentro**, con clientes reales, se deshizo sola y no movió plata:
+- **XZI10H:** transferencia de $3.000.000 con $622.000 para el acuerdo. Con lo de antes, su deuda de migración de
+  $767.000 quedaba quieta; con lo nuevo quedó en $0.
+- **YAL56H:** acuerdo de prueba. Con lo de antes rebotaba por su deuda colgada de $161.500; con lo nuevo firma y la
+  deja en su acuerdo.
+- **RLZ95H**, liquidado: queda igual.
+- **RMZ46H**, cumplido con deuda colgada: baja a $0.
+**ZALA:** no hay estado, valor ni cifra nueva. `deudas_dentro_del_convenio` sigue siendo la misma cifra y ahora trae el
+valor correcto.
+**Lo que no cambia:** cuánto se le cobra a nadie. Cartera, Cobro Diario, la liquidación, la entrega de la moto y el
+«debe hoy» de ZALA solo cuentan las deudas `pendiente`. Tampoco cambian el motor del reparto ni la app (sin cambios de
+código).
+**Lo que se ve distinto:** las deudas «dentro del acuerdo» bajan a medida que el cliente paga.
+**Cómo volver atrás:** está en el encabezado de la migración 237.
+**Queda para después:**
+- Corregir la flota con su nota. La 237 no toca lo que ya estaba atrasado: los acuerdos abiertos se ponen al día solos
+  con su próximo pago al acuerdo; los cumplidos no, porque ya no reciben plata.
+- Dos huecos del motor, para preguntarle al dueño de a uno:
+  (a) cuando un contrato tiene dos acuerdos, el recuento de cuotas toma uno sin orden;
+  (b) al rechazar o borrar un pago, la reversa puede subirle plata a una deuda de adentro o revivir una pagada.

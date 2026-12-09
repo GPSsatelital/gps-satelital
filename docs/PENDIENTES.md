@@ -26,7 +26,7 @@ el mismo commit que cierra cada tarea.
     (deudas solo se crean, D-106). Ninguna movió plata.
   · JORGE (RLT88H) 4 → 2 semanas rodadas y JESUS (RMU62H) 6 → 3; devoluciones a GABRIEL (IEW91I) $40.500 y LUIS
     (DQF58I) $1.000 como saldo a favor; nota en la ficha de DURIS (RMZ48H); LIQ-0034 anulada desde la app.
-  · ✅ **Prueba espejo de ZALA (6:10 p. m.): 0 diferencias en 357 contratos** (1 fuera del motor, 0 sin fila). A las
+  · ✅ **Prueba espejo de ZALA (5:58 p. m.): 0 diferencias en 357 contratos** (1 fuera del motor, 0 sin fila). A las
     3:40 p. m. había dado 150, todas en «próximo pago»: las arregló la 219.
   · ✅ Con el usuario del dueño, la pestaña Deudas muestra el lápiz y «+ Registrar deuda» (IEW91I, 2 deudas, 2 lápices).
 

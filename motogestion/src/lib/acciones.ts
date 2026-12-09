@@ -27,7 +27,9 @@ export const ACCIONES: AccionDef[] = [
   { key: "confirmar_transferencia", label: "Confirmar / rechazar transferencia", modulo: "cobros", dbEnforced: true },
   { key: "eliminar_pago",          label: "Eliminar / anular un pago",          modulo: "cobros", dbEnforced: true },
   { key: "aplicar_saldo_favor",    label: "Aplicar saldo a favor",              modulo: "cobros" },
-  { key: "editar_deuda",           label: "Editar / eliminar deudas",           modulo: "cobros" },
+  // La llave se quedó con su nombre viejo para no tocar a quienes ya la tienen: desde el 9-dic (D-106)
+  // solo deja REGISTRAR deudas. Editarlas o borrarlas es solo del ADMIN_PRINCIPAL (mig 240).
+  { key: "editar_deuda",           label: "Registrar deudas",                   modulo: "cobros" },
   { key: "crear_convenio",         label: "Crear convenio",                     modulo: "cobros" },
   // Mensajes por el canal oficial (ZALA → Meta). Decisión del dueño (8-sep-2026): al principio
   // solo ADMIN_PRINCIPAL (le da el bypass) — ningún rol los trae por defecto; se reparten por

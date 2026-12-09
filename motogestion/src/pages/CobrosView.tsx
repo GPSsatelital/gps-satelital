@@ -1385,7 +1385,11 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   const puedePagoNormal = puede("registrar_efectivo");
   const puedeConfirmarPago = puede("confirmar_transferencia");
   const puedeEliminarPago = puede("eliminar_pago");
-  const puedeEditarDeuda = puede("editar_deuda");
+  // Registrar deudas: permiso por persona (la llave se sigue llamando «editar_deuda»). Editarlas o
+  // borrarlas: solo el ADMIN_PRINCIPAL (D-106, mig 240; la base lo frena igual). Borrar la multa para
+  // entregar la moto y editar el valor hacían perder lo que el cliente ya había abonado.
+  const puedeRegistrarDeuda = puede("editar_deuda");
+  const puedeCorregirDeuda = profile?.role === "ADMIN_PRINCIPAL";
   const puedeAplicarSaldo = puede("aplicar_saldo_favor");
   // Mover el excedente de la base es su propio permiso (mig 156): la base es sagrada y quien
   // aplica saldo a favor no necesariamente puede sacar plata de ahí.
@@ -2838,7 +2842,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                 convenios={conveniosContrato}
                 contratoIds={contratoSeleccionadoId ? [contratoSeleccionadoId] : []}
                 isMobile={isMobile}
-                puedeEditar={puedeEditarDeuda}
+                puedeEditar={puedeCorregirDeuda}
                 onEditar={abrirEdicionDeuda}
                 editandoId={deudaEditandoId}
                 textoVacio="Este contrato no tiene deudas registradas."
@@ -2905,7 +2909,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                   );
                 }}
               />
-              {puedeEditarDeuda && (
+              {puedeRegistrarDeuda && (
                 <div>
                   <button onClick={() => setMostrarFormDeuda(v => !v)} style={miniBtn("var(--soft)", "var(--muted2)")}>
                     {mostrarFormDeuda ? "Cancelar" : "+ Registrar deuda"}

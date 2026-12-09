@@ -1983,3 +1983,29 @@ con decisión del dueño.
 **Dónde vive:** `motogestion/supabase/239_lo_que_no_cabe_en_la_deuda_queda_a_favor.sql` (función
 `deuda_explicita_cabe()`, disparador `trg_b_deuda_explicita_cabe`, que corre después de `trg_a_pagos_en_fila`).
 **Reemplaza a:** —
+
+### D-106 · 9-dic-2026 · Las deudas solo se crean: editarlas o borrarlas, solo el ADMIN_PRINCIPAL
+**De dónde sale:** lo pidió el dueño el 9-dic («quitemos que puedan borrar o modificar deudas, que solo las puedan
+crear»), mientras se medían las devoluciones de la barrida. Medido ese día: desde el 1-oct se borraron 42 deudas, 25 de
+un mismo supervisor y 16 de ellas multas. Se borraba la multa para poder entregar la moto (la regla dice que la multa es
+intocable) y se volvía a crear a mano minutos después, y lo que el cliente ya había abonado se perdía (DQF58I el 18-nov,
+RMM66H el 30-oct y el 4-dic). Editar también borraba abonos: GABRIEL (IEW91I) perdió $40.500 al corregirle el valor del
+daño. Tenían el permiso 7 personas, más los 2 ADMIN por su rol.
+**Qué se decidió:** las deudas solo se crean. Editarlas o borrarlas, solo el ADMIN_PRINCIPAL: el dueño eligió «todos
+menos yo» (se le preguntó si también se lo quitaba a él; desde octubre había editado 6). En la pantalla, el lápiz de la
+pestaña «Deudas» (con su «Eliminar») solo le sale a él. En la base, las 4 reglas que dejaban editar o borrar (ADMIN,
+SECRETARIA y quien tuviera el permiso) se cambian por 2 que solo dejan al ADMIN_PRINCIPAL, así que tampoco se puede
+por fuera de la app. El permiso «Editar / eliminar deudas» pasa a llamarse «Registrar deudas» (misma llave,
+`editar_deuda`), porque ese mismo permiso es el que muestra el botón «+ Registrar deuda»: lo conservan las mismas
+personas.
+**Lo que no cambia:** crear deudas, en todas las pantallas que lo hacen. Las funciones automáticas que bajan deudas
+(motor de pagos, acuerdos, rodar por deuda, cerrar liquidación: 8 en total) corren con llave propia y pasan por encima
+de estas reglas (medido el 9-dic), así que siguen bajando las deudas igual. Las correcciones con rastro desde el editor
+SQL del dueño, también.
+**Lo que se ve distinto:** a los supervisores, a la secretaria y a los ADMIN ya no les sale el lápiz en las deudas.
+Quien quiera entregar una moto sin que el cliente haya pagado la multa ya no puede «borrarla y volverla a crear»: tiene
+que cobrarla, como dice la regla, o pedírselo al dueño.
+**Dónde vive:** `motogestion/supabase/240_deudas_solo_se_crean.sql` (trae su prueba: antes del cambio las 4 personas de
+la prueba pueden editar; después solo el dueño); `motogestion/src/pages/CobrosView.tsx` (`puedeRegistrarDeuda`,
+`puedeCorregirDeuda`); `motogestion/src/lib/acciones.ts` (etiqueta).
+**Reemplaza a:** la regla de la mig 056/057 que dejaba editar y borrar deudas con el permiso `editar_deuda`.

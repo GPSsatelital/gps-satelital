@@ -252,6 +252,29 @@ ZALA: solo "está en proceso de liquidación".
 | `lavado` | sí / no / vacío (no se preguntó) | Si se mandó a lavar → deuda `lavada` |
 | `llave_entregada` | sí / no / vacío | **`no` = el cliente se quedó con una llave**: pedírsela al devolver, cobrársela si liquida |
 
+### 11 b. Acta de entrega y recibo — `actas_vehiculo` (D-066, mig 216)
+
+Una por cada vez que la moto cambia de manos fuera del asistente del contrato. Cuelga de su recepción
+(`recepcion_id`). No se cambia ni se borra: solo se le pone el PDF una vez y se anula con motivo.
+
+| Campo | Valor | Significado |
+|---|---|---|
+| `sentido` | `recibe` / `entrega` | `recibe` = la moto vuelve a la empresa · `entrega` = sale hacia el cliente |
+| `motivo` | vuelve: `retencion_mora` / `entrega_voluntaria` / `liquidacion` / `prestamo_devolucion` · sale: `devolucion_cliente` / `prestamo_entrega` · `otro` | Por qué cambió de manos. `devolucion_cliente` = se le devolvió su moto después de una recolección (su recepción dice `otro`) |
+| `persona` | `cliente` / `otra` / `nadie` | Quién estuvo en el cambio de manos. Si no fue el cliente, firma solo la empresa, con las fotos |
+| `firmo` | sí / no | `no` con `persona = cliente` = **se negó a firmar** |
+| `tenencia_desde` → `tenencia_hasta` | fecha y hora | El tiempo en que el cliente respondía por la moto. La hora del cambio de manos la pone la base, no el celular |
+| `anulada_at` | vacío / fecha | Anulada = tenía un error: sigue a la vista y se hizo otra. Solo ADMIN o ADMIN_PRINCIPAL, con motivo |
+| `codigo` | `XXXX-XXXX` | Código de verificación: sale de los datos del acta y va impreso en el papel y en el tiquete |
+| `detalle.estado.llave` | sí / no / vacío | Cuando la moto **vuelve**: sí = el cliente entregó su llave · no = se usó la copia de la empresa · vacío = no se preguntó. Cuando **sale** (D-070): vacío = se entrega con la llave · sí / no = devolvió o no la copia que se había quedado la vez anterior |
+
+Las seis ventanas que hacen el acta: la recolección por mora (`retencion_mora`), devolverle su moto
+(`devolucion_cliente`), prestar una moto (`prestamo_entrega`), recibir la prestada (`prestamo_devolucion`), iniciar
+una liquidación con la moto todavía en la calle (`liquidacion`) y Motos → «Registrar recepción» cuando la moto tiene
+un contrato Activo (`entrega_voluntaria`, `liquidacion` u `otro`; con «Nuevo registro» nunca, D-071).
+
+ZALA: no lo sabe (ninguna vista de `zala` muestra actas).
+
 ### 12. Préstamos
 
 | Tabla | Estado | Significado |

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VALOR_LAVADA } from "../utils/inmovilizacion";
 import PreguntasRecepcion from "./PreguntasRecepcion";
 import { supabase } from "../lib/supabase";
@@ -15,6 +15,9 @@ import { useAuth } from "../contexts/AuthContext";
 import { inputStyle, labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
 import MoneyInput from "./MoneyInput";
 import { ANGULOS_FOTO, GridFotosAngulos, type AnguloFoto } from "./FotosAngulos";
+import { useActaVehiculo, type FotoActa, type PedidoActa } from "../hooks/useActaVehiculo";
+import SeccionActa from "./SeccionActa";
+import CopiaActa from "./CopiaActa";
 
 // Punto de entrada REAL al flujo de Liquidación (antes iniciarLiquidacion existía
 // pero ningún botón la llamaba — código muerto). Se abre desde Contratos, Motos
@@ -33,6 +36,9 @@ import { ANGULOS_FOTO, GridFotosAngulos, type AnguloFoto } from "./FotosAngulos"
 // PRIMERO. Ahora la recepción se pide aquí mismo y no se puede saltar.
 // Si el contrato ya está Suspendido (recolección por mora o entrega previa), este
 // bloque no aparece y la ventana funciona igual que siempre.
+//
+// Desde el 7-nov (D-066), cuando esta ventana recibe la moto también lleva el ACTA DE ENTREGA Y
+// RECIBO. Se guarda al final, aunque la liquidación no haya abierto: la moto ya cambió de manos.
 
 interface Props {
   contratoId: string;
@@ -119,10 +125,22 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
   // Contrato Activo = la moto todavía figura entregada al cliente. Hay que recibirla.
   const necesitaRecepcion = !!motoId && contrato?.estado === "Activo";
 
-  async function subirFotos(): Promise<{ urls: string[]; fallidas: number }> {
+  // Al guardar, el contrato pasa a Suspendido y `necesitaRecepcion` se apaga: esto deja la recepción
+  // y su acta en pantalla hasta que se cierre la ventana.
+  const [recepcionHecha, setRecepcionHecha] = useState(false);
+  const conRecepcion = necesitaRecepcion || recepcionHecha;
+  // Lo que el acta va a decir, tomado en el momento en que la recepción quedó guardada. Si un paso de
+  // después falla y se vuelve a tocar el botón, el acta sale igual con esa recepción.
+  const recibida = useRef<PedidoActa | null>(null);
+  const [errorLiq, setErrorLiq] = useState<string | null>(null);
+  const acta = useActaVehiculo(conRecepcion && motoId ? { sentido: "recibe", motivo: "liquidacion", motoId, contratoId, clienteId } : null);
+  const kmNumero = kilometros ? Number(kilometros) : null;
+
+  async function subirFotos(): Promise<{ urls: string[]; fallidas: number; fotosActa: FotoActa[] }> {
     const urls: string[] = [];
+    const fotosActa: FotoActa[] = [];
     let fallidas = 0;
-    for (const { key } of ANGULOS_FOTO) {
+    for (const { key, label } of ANGULOS_FOTO) {
       const dataUrl = fotos[key];
       if (!dataUrl) continue;
       const blob = await (await fetch(dataUrl)).blob();
@@ -131,16 +149,24 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
       if (!up) {
         const { data } = supabase.storage.from("documentos").getPublicUrl(path);
         urls.push(data.publicUrl);
+        fotosActa.push({ label, url: data.publicUrl, dataUrl });
       } else {
         fallidas++;
       }
     }
-    return { urls, fallidas };
+    return { urls, fallidas, fotosActa };
+  }
+
+  // Cerrar después de guardar avisa a la pantalla de atrás, solo si la liquidación sí abrió.
+  function cerrar() {
+    if (exito) onDone?.();
+    onClose();
   }
 
   async function handleIniciar() {
     if (guardando) return;
     if (!profile) { setError("Sesión no válida."); return; }
+    if (necesitaRecepcion && acta.falta) { setError(acta.falta); return; }
     if (necesitaRecepcion) {
       const faltantes = ANGULOS_FOTO.filter(a => !fotos[a.key]);
       if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
@@ -153,12 +179,12 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
         //    los daños que el taller reporte más adelante.
         // La llave se pregunta siempre que se recibe la moto de un cliente (2-sep).
         if (llaveEntregada == null) { setError("Indica cómo llegó la llave: ¿la entregó el cliente o hubo que ir con la copia?"); return; }
-        const { urls, fallidas } = await subirFotos();
+        const { urls, fallidas, fotosActa } = await subirFotos();
         if (fallidas > 0) { setError(`No se pudieron subir ${fallidas} foto(s). Revisa la conexión e intenta de nuevo — la recepción necesita las 6 fotos como respaldo.`); return; }
 
         // 2. Recepción del vehículo. Destino "taller" porque la liquidación manda la moto
         //    a revisión obligatoria; poner otra cosa diría lo contrario de lo que va a pasar.
-        const { error: errRec } = await registrarRecepcion({
+        const { error: errRec, id: idRec } = await registrarRecepcion({
           moto_id: motoId,
           contrato_id: contratoId,
           cliente_id: clienteId,
@@ -175,6 +201,14 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
           llave_entregada: llaveEntregada,
         });
         if (errRec) { setError("Error al registrar la recepción: " + errRec); return; }
+        // Sin número de recepción el acta no tiene de dónde colgar: se avisa al final.
+        recibida.current = {
+          recepcionId: idRec ?? "",
+          km: kmNumero,
+          estado: { condicion, danos: danos.trim() || null, llave: llaveEntregada, observaciones: null },
+          fotos: fotosActa,
+        };
+        setRecepcionHecha(true);
 
         // 3. El contrato deja de exigir cobro diario mientras corre la liquidación.
         const { error: errSusp } = await suspenderContrato(contratoId, motoId, "temporal");
@@ -199,25 +233,54 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
       }
 
       const { error: err } = await iniciarLiquidacion(contratoId, clienteId, motoId, motivo, profile.id, ahorroAcumulado);
-      if (err) {
-        setError(necesitaRecepcion
-          ? `La moto YA quedó recibida y el contrato suspendido — no lo repitas. Lo que falló fue abrir la liquidación: ${err}. Ábrela de nuevo desde este mismo botón.`
-          : err);
+      const pedido = recibida.current;
+      // Sin recepción en esta ventana no hay acta: funciona igual que siempre.
+      if (!pedido) {
+        if (err) { setError(err); return; }
+        setExito(true);
+        setTimeout(() => { onDone?.(); onClose(); }, 1400);
         return;
       }
-      setExito(true);
-      setTimeout(() => { onDone?.(); onClose(); }, 1400);
+
+      // La moto ya cambió de manos: el acta se guarda aunque la liquidación no haya abierto, y la
+      // liquidación se reintenta sola, sin repetir la recepción.
+      if (err) setErrorLiq(err);
+      else setExito(true);
+      if (!pedido.recepcionId) { setError("La moto quedó recibida, pero la recepción no devolvió su número y el acta no se pudo hacer."); return; }
+      await acta.guardar(pedido);
     } finally {
       setGuardando(false);
     }
   }
 
+  async function reintentarLiquidacion() {
+    if (guardando || !profile) return;
+    setGuardando(true);
+    try {
+      const { error: err } = await iniciarLiquidacion(contratoId, clienteId, motoId, motivo, profile.id, ahorroAcumulado);
+      if (err) { setErrorLiq(err); return; }
+      setErrorLiq(null);
+      setExito(true);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function reintentarActa() {
+    if (acta.guardando) return;
+    await acta.reintentar();
+  }
+
+  // Ya recibida la moto y con la liquidación intentada, la ventana muestra solo el resultado y la copia del acta.
+  const resultado = recepcionHecha && (exito || !!errorLiq);
+
   return (
     <>
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 400 }} />
+      {/* Ya con el resultado, tocar afuera no la cierra: se perdería la pantalla de la copia del cliente. */}
+      <div onClick={resultado ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 400 }} />
       <div style={{
         position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
-        width: `min(${necesitaRecepcion ? 520 : 480}px, 96vw)`, background: "var(--card)", borderRadius: 20, padding: 24,
+        width: `min(${conRecepcion ? 520 : 480}px, 96vw)`, background: "var(--card)", borderRadius: 20, padding: 24,
         zIndex: 401, boxShadow: "0 20px 60px rgba(15,23,42,0.22)", display: "grid", gap: 14, boxSizing: "border-box",
         maxHeight: "calc(100dvh - 32px)", overflowY: "auto",
       }}>
@@ -228,10 +291,11 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
               {placa} · {clienteNombre}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: "var(--soft)", border: "none", borderRadius: 999, width: 34, height: 34, cursor: "pointer", fontSize: 16, color: "var(--muted)" }}>✕</button>
+          <button onClick={resultado ? cerrar : onClose} style={{ background: "var(--soft)", border: "none", borderRadius: 999, width: 34, height: 34, cursor: "pointer", fontSize: 16, color: "var(--muted)" }}>✕</button>
         </div>
 
-        {necesitaRecepcion && (
+        {!resultado && (<>
+        {conRecepcion && (
           <>
             <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--warn-soft)", border: "1px solid var(--warn-line)", fontSize: 12.5, color: "var(--warn-ink)", fontWeight: 600, lineHeight: 1.5 }}>
               ⚠️ Esta moto todavía figura entregada al cliente. <strong>Primero recibámosla</strong> — con esto queda
@@ -289,6 +353,8 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
               <div style={labelStyle}>Fotos del estado de la moto (6 obligatorias — la última con la persona que entrega)</div>
               <GridFotosAngulos fotos={fotos} onChange={setFotos} />
             </div>
+
+            {motoId && <SeccionActa acta={acta} km={kmNumero} preguntaQuien="¿Quién estuvo cuando se recibió la moto?" />}
           </>
         )}
 
@@ -329,25 +395,76 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
         </div>
 
         <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--accent-soft4)", border: "1px solid var(--accent-line)", fontSize: 12, color: "var(--accent-ink)" }}>
-          Al {necesitaRecepcion ? "guardar: se registra la recepción de hoy, el contrato queda suspendido, " : "iniciar: "}
+          Al {conRecepcion ? "guardar: se registra la recepción de hoy con su acta, el contrato queda suspendido, " : "iniciar: "}
           las deudas pendientes y el convenio se traen automáticamente del sistema,
           {motoId ? " la moto entra a revisión de taller obligatoria (el mecánico la ve en su lista)," : ""} y el proceso
           sigue las 6 etapas hasta el documento firmado. El cálculo final del saldo y el cierre los hace ADMIN.
         </div>
+        </>)}
 
         {error && <div style={{ color: "var(--bad-ink)", fontWeight: 600, fontSize: 13, lineHeight: 1.5 }}>{error}</div>}
         {exito && (
           <div style={{ color: "var(--ok-ink)", background: "var(--ok-soft)", padding: "10px 14px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
-            ✅ {necesitaRecepcion ? "Moto recibida y liquidación iniciada" : "Liquidación iniciada"} — continúa en el módulo Liquidaciones.
+            {conRecepcion ? "Moto recibida y liquidación iniciada" : "Liquidación iniciada"} — continúa en el módulo Liquidaciones.
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 10 }}>
-          <button onClick={onClose} style={{ ...secondaryBtn, flex: 1 }}>Cancelar</button>
-          <button onClick={handleIniciar} disabled={guardando || exito} style={{ ...primaryBtn, flex: 2, opacity: guardando || exito ? 0.6 : 1 }}>
-            {guardando ? "Guardando..." : necesitaRecepcion ? "Recibir y liquidar" : "Iniciar liquidación"}
-          </button>
-        </div>
+        {resultado && errorLiq && (
+          <div style={{ display: "grid", gap: 8 }}>
+            <div role="alert" style={{ color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "10px 14px", borderRadius: 12, fontSize: 13, fontWeight: 600, lineHeight: 1.5 }}>
+              La moto ya quedó recibida y el contrato suspendido: eso no se repite. Lo que falló fue abrir la liquidación: {errorLiq}
+            </div>
+            <button onClick={reintentarLiquidacion} disabled={guardando} style={{ ...primaryBtn, opacity: guardando ? 0.6 : 1 }}>
+              {guardando ? "Abriendo la liquidación..." : "Abrir la liquidación otra vez"}
+            </button>
+          </div>
+        )}
+
+        {resultado && acta.guardada && <CopiaActa acta={acta} onCerrar={cerrar} />}
+        {resultado && !acta.guardada && acta.guardando && (
+          <div role="status" style={{ fontSize: 13, color: "var(--muted2)" }}>Guardando el acta...</div>
+        )}
+        {resultado && !acta.guardada && !acta.guardando && (
+          <div style={{ display: "grid", gap: 10 }}>
+            {acta.errorGuardar && (
+              <>
+                <div role="alert" style={{ color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "10px 14px", borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
+                  La moto quedó recibida, pero el acta no se pudo guardar: {acta.errorGuardar}
+                </div>
+                <div style={{ fontSize: 12, color: "var(--muted2)" }}>Si cierra esta ventana, la moto queda recibida pero sin acta.</div>
+              </>
+            )}
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={cerrar} style={{ ...secondaryBtn, flex: 1 }}>Cerrar</button>
+              {acta.errorGuardar && (
+                <button onClick={reintentarActa} disabled={acta.guardando} style={{ ...primaryBtn, flex: 2, opacity: acta.guardando ? 0.6 : 1 }}>
+                  {acta.guardando ? "Guardando el acta..." : "Guardar el acta otra vez"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Lo que le falta al acta, justo encima del botón que no deja tocar. */}
+        {!resultado && necesitaRecepcion && acta.falta && (
+          <div role="status" style={{
+            padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600,
+            background: acta.listo || acta.errorCarga ? "var(--warn-soft)" : "var(--soft2)",
+            color: acta.listo || acta.errorCarga ? "var(--warn-ink)" : "var(--muted2)",
+          }}>
+            {acta.falta}
+          </div>
+        )}
+
+        {!resultado && (
+          <div style={{ display: "flex", gap: 10 }}>
+            <button onClick={onClose} style={{ ...secondaryBtn, flex: 1 }}>Cancelar</button>
+            <button onClick={handleIniciar} disabled={guardando || exito || (necesitaRecepcion && !!acta.falta)}
+              style={{ ...primaryBtn, flex: 2, opacity: guardando || exito || (necesitaRecepcion && !!acta.falta) ? 0.6 : 1 }}>
+              {guardando ? "Guardando..." : conRecepcion ? "Recibir, liquidar y guardar el acta" : "Iniciar liquidación"}
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

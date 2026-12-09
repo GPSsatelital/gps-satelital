@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import type { ViewKey } from "../App";
 import { useContratos, ahorroTotal } from "../hooks/useContratos";
 import { useEnvioMensaje } from "../hooks/useEnvioMensaje";
@@ -575,16 +575,21 @@ export default function InmovilizacionesView({ onNavigate }: { onNavigate?: (vie
     contratoId: string; clienteId: string | null; clienteNombre: string; kmSalida: number | null;
   } | null>(null);
 
+  // La ventana de resolver el tiempo se abre cuando se cierra la de la devolución: esa se queda
+  // mostrando la copia del acta (D-066), y abiertas las dos, una taparía a la otra.
+  const resolverDespues = useRef<NonNullable<typeof resolverRec> | null>(null);
+
   // La evidencia ya la guardó el modal; acá solo se cierra el préstamo y se cobra lo que falte.
-  async function handleDevolverPrestamo(prestamoId: string) {
-    if (prestamoProc) return;
+  // Devuelve si el préstamo quedó cerrado, para que la ventana lo diga y ofrezca reintentar.
+  async function handleDevolverPrestamo(prestamoId: string): Promise<boolean> {
+    if (prestamoProc) return false;
     setPrestamoProc(prestamoId);
     try {
       const p = prestamos.find(x => x.id === prestamoId);
       // Se calcula ANTES de cerrar el préstamo, con los datos que todavía están en memoria.
       const cuenta = p ? cuentaAlquiler(p) : null;
       const { error } = await devolverReemplazo(prestamoId);
-      if (error) { alert("Error al devolver el préstamo: " + error); return; }
+      if (error) { alert("Error al devolver el préstamo: " + error); return false; }
 
       // El alquiler que quede sin pagar NO se pierde: queda como deuda para que el funcionario le
       // haga el convenio (regla del dueño). La moto propia se le entrega igual — esa es la de su
@@ -607,8 +612,9 @@ export default function InmovilizacionesView({ onNavigate }: { onNavigate?: (vie
         const cont = contratos.find(c => c.id === p.contrato_id);
         const cli = cont ? clientes.find(cl => cl.id === cont.cliente_id) : null;
         const motoO = p.moto_original_id ? motos.find(m => m.id === p.moto_original_id) : null;
-        if (cont) setResolverRec({ contratoId: p.contrato_id, placa: motoO?.placa ?? "", clienteNombre: cli?.nombre ?? "", fechaEntrada: p.fecha_inicio, motivo: "Moto propia en taller (tuvo reemplazo)" });
+        if (cont) resolverDespues.current = { contratoId: p.contrato_id, placa: motoO?.placa ?? "", clienteNombre: cli?.nombre ?? "", fechaEntrada: p.fecha_inicio, motivo: "Moto propia en taller (tuvo reemplazo)" };
       }
+      return true;
     } finally { setPrestamoProc(null); }
   }
 
@@ -1600,7 +1606,11 @@ Tiene plazo hasta el ${fmtFechaLarga(m.plazoHasta)}. Ese día la campana avisa s
           clienteId={devolverPrestamo.clienteId}
           clienteNombre={devolverPrestamo.clienteNombre}
           kmSalida={devolverPrestamo.kmSalida}
-          onClose={() => setDevolverPrestamo(null)}
+          onClose={() => {
+            setDevolverPrestamo(null);
+            // Lo que quedó esperando a que se cerrara esta ventana (ver `resolverDespues`).
+            if (resolverDespues.current) { setResolverRec(resolverDespues.current); resolverDespues.current = null; }
+          }}
           onConfirmar={() => handleDevolverPrestamo(devolverPrestamo.prestamoId)}
         />
       )}

@@ -98,6 +98,9 @@ async function auditarCambioDeMoto(
   });
 }
 
+/** Lo que vale el día de la moto prestada (regla del dueño, 30-jul). El acta del préstamo dice este mismo valor. */
+export const TARIFA_PRESTAMO_DIA = 27000;
+
 export function usePrestamos() {
   const [prestamos, setPrestamos] = useState<PrestamoReemplazo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,7 +135,7 @@ export function usePrestamos() {
   // quedan correctos porque el contrato Activo apunta a la placa que realmente usa.
   async function prestarReemplazo(
     contratoId: string, motoPrestadaId: string, motoOriginalId: string | null,
-    creadoPor: string, tarifaDia = 27000,
+    creadoPor: string, tarifaDia = TARIFA_PRESTAMO_DIA,
   ) {
     // Estado previo de la prestada (Disponible o Recuperada) — se guarda para restaurarlo EXACTO
     // al devolverla; si no, una moto que salió del pool Disponible volvería mal como Recuperada.

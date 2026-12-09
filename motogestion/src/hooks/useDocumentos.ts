@@ -5,6 +5,10 @@ import { formatDiaPago, valorPeriodoReal } from "../utils/cicloPago";
 import { hoyISO } from "../utils/fecha";
 import { pesosALetras } from "../utils/numeroLetras";
 import { MULTA_RECOLECCION, VALOR_LAVADA } from "../utils/inmovilizacion";
+import {
+  papelDelActa, fechaLargaActa, fechaCortaActa, numeroActaTexto, miles, textoDias, textoRespuesta, resumenLista,
+  textoLlave, punto, FUENTE_VEZ_ANTERIOR, CONDICION_LABEL, type FilaActa,
+} from "../utils/actaVehiculo";
 
 export type TipoDocumento = "contrato" | "certificado" | "pagare";
 
@@ -1259,6 +1263,190 @@ export function generarHTMLActaEntrega(
       </div>
 
       ${firmas.selloFecha ? `<div style="margin-top:12px;font-size:9px;color:#64748b;text-align:center;border-top:1px dashed #cbd5e1;padding-top:5px">${firmas.selloFecha}</div>` : ""}
+    </div>
+  `;
+}
+
+function escHtml(s: unknown): string {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+}
+
+/**
+ * ACTA DE ENTREGA Y RECIBO (D-066, mig 216): cada vez que la moto vuelve a la empresa o sale hacia el
+ * cliente, fuera de la entrega del contrato (esa conserva su propia acta). Mismo molde que el acta de
+ * entrega. Sale SOLO de la fila guardada (`papelDelActa`), así que se puede volver a armar igual.
+ * Las fotos, la firma y la huella tienen que llegar como dataURL: html2canvas pierde las que van por
+ * enlace. Todo lo escrito a mano se escapa, porque este HTML se monta dentro de la app para sacarle
+ * la foto. `revision` lo marca como copia de revisión (para revisar el texto con datos de prueba).
+ */
+export function generarHTMLActaVehiculo(f: FilaActa, opciones: { revision?: boolean } = {}): string {
+  const d = f.detalle;
+  const p = papelDelActa(f);
+  const t = p.texto;
+  const e = escHtml;
+  const recibe = f.sentido === "recibe";
+  const nombre = d.cliente.nombre.toUpperCase();
+  const guardada = f.created_at ? fechaLargaActa({ fecha: f.created_at, soloFecha: false }) : null;
+
+  const dato = (l: string, v: string, extra = "") =>
+    `<div style="border:1px solid #e2e8f0;border-radius:6px;padding:5px 8px">
+       <div style="font-size:8.5px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.3px">${l}</div>
+       <div style="font-size:11.5px;font-weight:700;color:#0f172a;margin-top:1px">${v}</div>
+       ${extra ? `<div style="font-size:9.5px;color:#64748b;margin-top:1px">${extra}</div>` : ""}
+     </div>`;
+  const titulo = (txt: string) =>
+    `<div data-con-siguiente style="font-size:10.5px;font-weight:800;color:#334155;text-transform:uppercase;margin:12px 0 5px">${txt}</div>`;
+  const parrafo = (txt: string) => `<p style="margin:0 0 5px">${e(txt)}</p>`;
+  const nota = (txt: string) =>
+    `<div style="font-size:10px;color:#92400e;background:#fef3c7;border-radius:6px;padding:4px 8px;margin-top:4px">${e(txt)}</div>`;
+  const celdaFoto = (ft: { label: string; url: string }) =>
+    `<div style="page-break-inside:avoid;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden">
+       <div style="background:#f1f5f9;height:92px;display:flex;align-items:center;justify-content:center">
+         <img src="${e(ft.url)}" style="max-width:100%;max-height:92px;object-fit:contain;display:block" />
+       </div>
+       <div style="font-size:9px;color:#334155;text-align:center;padding:2px;font-weight:700;border-top:1px solid #e2e8f0">${e(ft.label)}</div>
+     </div>`;
+
+  const kmAntes = f.km_anterior != null ? `${miles(f.km_anterior)} km` : null;
+  const tenencia = recibe
+    ? [
+        dato("Desde", p.desde ? fechaLargaActa(p.desde) : "Sin registro", d.antes && p.desde ? `Según ${FUENTE_VEZ_ANTERIOR[d.antes.fuente]}` : ""),
+        dato("Hasta", guardada ?? "Al guardar esta acta"),
+        dato("Tiempo con la moto", p.dias != null ? textoDias(p.dias) : p.desde ? "Se cuenta al guardar" : "Sin registro"),
+        dato("Kilómetros", f.km != null ? `${miles(f.km)} km` : "Sin dato",
+          p.rodados.km != null ? `Rodó ${miles(p.rodados.km)} km desde ${kmAntes}` : kmAntes ? `La vez anterior: ${kmAntes}` : ""),
+      ]
+    : [
+        dato("Sale", guardada ?? "Al guardar esta acta"),
+        dato("Hasta", "Que la devuelva a la empresa"),
+        dato("Kilómetros al salir", f.km != null ? `${miles(f.km)} km` : "Sin dato"),
+        dato("Entró a la empresa", d.antes ? fechaCortaActa(d.antes) : "Sin registro", kmAntes ? `Con ${kmAntes}` : ""),
+      ];
+
+  const antes = d.antes;
+  const lineaAntes = antes
+    ? punto(`La vez anterior (${FUENTE_VEZ_ANTERIOR[antes.fuente]}, ${fechaCortaActa(antes)}): `
+      + [
+          antes.condicion ? `estado general «${CONDICION_LABEL[antes.condicion]}»` : "sin estado anotado",
+          antes.km != null ? `${miles(antes.km)} km` : null,
+          antes.danos?.trim() ? `daños: ${antes.danos.trim()}` : null,
+        ].filter(Boolean).join(", "))
+    : null;
+  const conAntes = !!antes?.lista;
+  const res = resumenLista(d.lista);
+  const celda = "padding:3px 6px;border:1px solid #e2e8f0;text-align:left";
+  const lista = `
+    <table style="width:100%;border-collapse:collapse;font-size:10.5px">
+      <thead><tr style="background:#f1f5f9">
+        <th style="${celda}">Punto revisado</th>
+        ${conAntes ? `<th style="${celda}">La vez anterior</th>` : ""}
+        <th style="${celda}">Hoy</th>
+      </tr></thead>
+      <tbody>
+        ${p.comparacion.map(c => `<tr>
+          <td style="${celda}">${e(c.label)}</td>
+          ${conAntes ? `<td style="${celda}">${textoRespuesta(c.antes)}</td>` : ""}
+          <td style="${celda};font-weight:700">${textoRespuesta(c.ahora)}${c.cambio ? ` <span style="color:#991b1b">· cambió</span>` : ""}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`;
+
+  const sinFirma = f.persona === "cliente"
+    ? "Se negó a firmar"
+    : f.persona === "otra"
+      ? `La ${recibe ? "entregó" : "recibió"} ${(f.persona_nombre ?? "").trim().toUpperCase() || "otra persona"}`
+      : "No había nadie";
+  const bloqueCliente = f.firmo
+    ? bloqueFirmaHuella(e(nombre), e(d.cliente.cedula ?? ""), f.firma_url ? e(f.firma_url) : null, f.huella_url ? e(f.huella_url) : null)
+    : `<div style="flex:1;text-align:center">
+         <div style="height:90px;border:1px dashed #cbd5e1;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:10.5px;font-weight:700;color:#334155">${e(sinFirma)}</div>
+         <div style="border-top:1px solid #0f172a;padding-top:4px;font-size:10px;margin-top:2px">${e(nombre)}<br/>C.C. ${e(d.cliente.cedula ?? "") || BLANK}<br/>No firmó</div>
+       </div>`;
+
+  const ubicacion = f.ubicacion
+    ? ` Ubicación del teléfono: ${f.ubicacion.lat.toFixed(5)}, ${f.ubicacion.lng.toFixed(5)}${f.ubicacion.precision_m ? ` (± ${Math.round(f.ubicacion.precision_m)} m)` : ""}.`
+    : " El teléfono no dio la ubicación.";
+
+  return `
+    <div style="font-family:Arial,sans-serif;color:#0f172a;max-width:760px;margin:0 auto;padding:18px;font-size:11.5px;line-height:1.45;position:relative">
+      ${p.borrador || opciones.revision ? `
+      <div style="position:absolute;top:38%;left:0;right:0;text-align:center;transform:rotate(-24deg);font-size:64px;font-weight:900;color:rgba(153,27,27,0.08);pointer-events:none">COPIA DE REVISIÓN</div>
+      <div style="background:#fee2e2;color:#991b1b;border-radius:6px;padding:5px 10px;font-weight:700;font-size:11px;margin-bottom:8px;text-align:center">COPIA DE REVISIÓN: no es un acta guardada y no vale como acta.</div>` : ""}
+      ${f.anulada_at ? `
+      <div style="border:2px solid #991b1b;color:#991b1b;border-radius:6px;padding:6px 10px;margin-bottom:8px">
+        <div style="font-weight:800;font-size:13px">ANULADA el ${fechaLargaActa({ fecha: f.anulada_at, soloFecha: false })}</div>
+        <div style="font-size:11px">${e(punto(`Motivo: ${(f.motivo_anulacion ?? "").trim()}`))} Esta acta ya no vale.</div>
+      </div>` : ""}
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px">
+        <div>
+          <div style="font-size:17px;font-weight:900;letter-spacing:.5px">CLUB MOTEROS CARTAGENA</div>
+          <div style="font-size:13px;font-weight:800;color:#334155;margin-top:2px">${t.titulo}</div>
+          <div style="font-size:11px;color:#334155">${t.subtitulo}</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#334155">
+          ${d.moto.grupo ? `<div style="font-weight:800;color:#0369a1">${e(d.moto.grupo)}</div>` : ""}
+          <div style="font-weight:800;color:#0f172a">Acta N.º ${f.numero != null ? numeroActaTexto(f.numero) : "sin número"}</div>
+          <div>${f.created_at ? fechaCortaActa({ fecha: f.created_at, soloFecha: false }) : "Sin guardar"}</div>
+          ${d.contrato ? `<div style="color:#64748b">Contrato ${e(d.contrato.folio)}</div>` : ""}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div style="background:#f8fafc;border-radius:8px;padding:8px 10px">
+          <div style="font-size:8.5px;color:#64748b;font-weight:700;text-transform:uppercase">Arrendatario</div>
+          <div style="font-size:14px;font-weight:800">${e(nombre)}</div>
+          <div style="font-size:11px;color:#334155">C.C. ${e(d.cliente.cedula ?? "") || "—"}${d.cliente.telefono ? ` · Tel. ${e(d.cliente.telefono)}` : ""}</div>
+        </div>
+        <div style="background:#f8fafc;border-radius:8px;padding:8px 10px">
+          <div style="font-size:8.5px;color:#64748b;font-weight:700;text-transform:uppercase">Motocicleta</div>
+          <div style="font-size:14px;font-weight:800">${e(d.moto.placa)}</div>
+          <div style="font-size:11px;color:#334155">${e([d.moto.marca, d.moto.modelo, d.moto.color].filter(Boolean).join(" · ")) || "—"}</div>
+        </div>
+      </div>
+      ${parrafo(t.queSeHace)}
+      ${parrafo(t.quienEstuvo)}
+
+      ${titulo(recibe ? "Tiempo que el cliente tuvo la moto" : "Desde cuándo la tiene el cliente")}
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px">${tenencia.join("")}</div>
+      ${parrafo(t.tenencia)}
+      ${d.avisoDesde && recibe ? nota(d.avisoDesde) : ""}
+
+      ${titulo("Estado de la moto")}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+        ${dato("Estado general", d.estado.condicion ? CONDICION_LABEL[d.estado.condicion] : "Sin dato")}
+        ${dato("Llave", textoLlave(d.estado.llave, f.sentido))}
+        ${dato("Daños", e(d.estado.danos?.trim() || "Ninguno anotado"))}
+        ${recibe ? dato("Lo del cliente que quedó en la moto", e(d.pertenencias?.trim() || "Nada")) : ""}
+      </div>
+      ${d.estado.observaciones?.trim() ? parrafo(`Observaciones: ${d.estado.observaciones.trim()}`) : ""}
+      ${lineaAntes ? `<div style="font-size:10.5px;color:#334155;margin-bottom:6px">${e(lineaAntes)}</div>` : ""}
+      <div style="font-size:10.5px;color:#334155;margin-bottom:4px">Lista de chequeo: ${res.si} sí, ${res.no} no, ${res.sinRevisar} sin revisar.</div>
+      ${lista}
+
+      ${d.fotos.length ? `
+      ${titulo("Fotos")}
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px">${d.fotos.map(celdaFoto).join("")}</div>` : ""}
+
+      ${titulo("Responsabilidad")}
+      ${t.responsabilidad.map(parrafo).join("")}
+      ${t.custodia ? parrafo(t.custodia) : ""}
+      ${parrafo(t.noEsPazYSalvo)}
+
+      <div style="margin-top:14px;page-break-inside:avoid" data-no-cortar>
+        <div style="display:flex;gap:14px;align-items:flex-end">
+          <div style="flex:0.8;text-align:center">
+            <div style="height:90px;display:flex;align-items:flex-end;justify-content:center;padding:0 6px 4px;font-size:10px;color:#334155">${e(t.firmaEmpresa)}</div>
+            <div style="border-top:1px solid #0f172a;padding-top:4px;font-size:10px">CLUB MOTEROS CARTAGENA<br/>${recibe ? "Recibe" : "Entrega"}</div>
+          </div>
+          ${bloqueCliente}
+        </div>
+        <div style="font-size:10px;color:#334155;margin-top:6px">${e(t.firmaCliente)}</div>
+      </div>
+
+      <div style="margin-top:12px;font-size:9px;color:#64748b;text-align:center;border-top:1px dashed #cbd5e1;padding-top:5px">
+        ${guardada ? punto(`Guardada en el sistema el ${guardada}`) : "Todavía no está guardada: el número, la hora y el código los pone el sistema al guardar."}${f.codigo ? ` Código de verificación: <b>${e(f.codigo)}</b>.` : ""}${guardada ? ubicacion : ""} Texto del acta, versión ${d.version}.
+      </div>
     </div>
   `;
 }

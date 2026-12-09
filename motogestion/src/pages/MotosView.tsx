@@ -41,6 +41,10 @@ import ModalIniciarLiquidacion from "../components/ModalIniciarLiquidacion";
 import ModalIngresoTaller from "../components/ModalIngresoTaller";
 import { useTaller } from "../hooks/useTaller";
 import { ANGULOS_FOTO, IconoAngulo, type AnguloFoto } from "../components/FotosAngulos";
+import { useActaVehiculo, type FotoActa, type VentanaActa } from "../hooks/useActaVehiculo";
+import type { MotivoActa } from "../utils/actaVehiculo";
+import SeccionActa from "../components/SeccionActa";
+import CopiaActa from "../components/CopiaActa";
 import { hoyISO, hoyDate as hoyDateFn, fmtFechaCorta } from "../utils/fecha";
 import { Chip, Badge, type BadgeTone } from "../components/atomos";
 
@@ -419,6 +423,26 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     () => contratoMoto ? clientes.find(cl => cl.id === contratoMoto.cliente_id) ?? null : null,
     [contratoMoto, clientes],
   );
+
+  // ACTA DE ENTREGA Y RECIBO en «Registrar recepción» (D-066): sale cuando la moto viene de un
+  // cliente, o sea, cuando tiene contrato activo, con cualquiera de los tres motivos de abajo. Con
+  // «Nuevo registro» nunca: no la entrega nadie (decisión del dueño, 7-nov).
+  const ventanaRecViva = useMemo<VentanaActa | null>(() => {
+    const motivoActa = MOTIVO_ACTA_DE_RECEPCION[formRec.motivo];
+    if (!openRecepcion || !selectedMoto || !motivoActa) return null;
+    const c = contratos.find(x => x.moto_id === selectedMoto.id && x.estado === "Activo");
+    return c ? { sentido: "recibe", motivo: motivoActa, motoId: selectedMoto.id, contratoId: c.id, clienteId: c.cliente_id } : null;
+  }, [openRecepcion, selectedMoto, formRec.motivo, contratos]);
+  // Al guardar, la entrega voluntaria suspende el contrato y la de arriba se apaga: esta deja el acta
+  // en pantalla hasta que se cierre la ventana.
+  const [ventanaRecFija, setVentanaRecFija] = useState<VentanaActa | null>(null);
+  const actaRec = useActaVehiculo(ventanaRecFija ?? ventanaRecViva);
+  // Lo que pasó al guardar, para mostrarlo junto a la copia del acta.
+  const [recResultado, setRecResultado] = useState<string | null>(null);
+  useEffect(() => {
+    if (!openRecepcion) { setVentanaRecFija(null); setRecResultado(null); }
+  }, [openRecepcion]);
+  const kmRec = formRec.kilometros ? Number(formRec.kilometros) : null;
   // ¿Se le puede inmovilizar la moto a este contrato, y POR QUÉ? Antes esto solo miraba si estaba
   // en mora, y dejaba fuera dos casos reales: el que apenas se le venció el día de gracia (gabela)
   // y el que debe plata registrada pero paga su cuota al día. Ver src/utils/inmovilizacion.ts.
@@ -479,11 +503,12 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     setMsgDetalle("Moto actualizada correctamente.");
   }
 
-  // Sube las fotos capturadas (dataURLs) a Storage y devuelve sus URLs públicas.
-  async function subirFotosRecepcion(motoId: string): Promise<string[]> {
+  // Sube las fotos capturadas (dataURLs) a Storage y devuelve sus URLs públicas (y las del acta).
+  async function subirFotosRecepcion(motoId: string): Promise<{ urls: string[]; fotosActa: FotoActa[] }> {
     const { supabase } = await import("../lib/supabase");
     const urls: string[] = [];
-    for (const { key } of ANGULOS_FOTO) {
+    const fotosActa: FotoActa[] = [];
+    for (const { key, label } of ANGULOS_FOTO) {
       const dataUrl = fotosRec[key];
       if (!dataUrl) continue;
       const blob = await (await fetch(dataUrl)).blob();
@@ -492,13 +517,25 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
       if (!error) {
         const { data } = supabase.storage.from("documentos").getPublicUrl(path);
         urls.push(data.publicUrl);
+        fotosActa.push({ label, url: data.publicUrl, dataUrl });
       }
     }
-    return urls;
+    return { urls, fotosActa };
+  }
+
+  // Cerrar la recepción después de guardarla (con acta): deja la ventana lista para la próxima.
+  function cerrarRecepcionHecha() {
+    setFotosRec({});
+    setRecFueBuscada(false);
+    setModalError(null);
+    setOpenRecepcion(false);
   }
 
   async function handleRegistrarRecepcion() {
     if (!selectedMoto || !profile) return;
+    // La ventana del acta se toma en el momento del clic: es la que el acta va a decir.
+    const ventanaActa = ventanaRecViva;
+    if (ventanaActa && actaRec.falta) { setModalError(actaRec.falta); return; }
     const faltanFotos = ANGULOS_FOTO.filter(a => !fotosRec[a.key]);
     setModalError(null);
     if (faltanFotos.length > 0) { setModalError(`Falta la foto: ${faltanFotos.map(a => a.label).join(", ")}.`); return; }
@@ -509,8 +546,8 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     }
     if (!confirm(`¿Registrar la recepción de la moto ${selectedMoto.placa}? Esto puede suspender el contrato activo.`)) return;
     setGuardando(true);
-    const fotosUrls = await subirFotosRecepcion(selectedMoto.id);
-    const { error, aviso } = await registrarRecepcion({
+    const { urls: fotosUrls, fotosActa } = await subirFotosRecepcion(selectedMoto.id);
+    const { error, aviso, id: idRec } = await registrarRecepcion({
       moto_id: selectedMoto.id,
       motivo: formRec.motivo,
       condicion_general: formRec.condicion_general,
@@ -526,6 +563,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
       llave_entregada: formRec.llave_entregada,
     });
     if (error) { setGuardando(false); setModalError("No se pudo guardar la recepción: " + error); return; }
+    if (ventanaActa) setVentanaRecFija(ventanaActa);
 
     // Entrega voluntaria: el contrato se suspende y la moto queda guardada (reloj de 7 días).
     // El costo (MULTA_RECOLECCION) SOLO aplica si hubo que ir a buscarla (movimiento de personal);
@@ -563,9 +601,28 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
 
     setGuardando(false);
     setMsgDetalle(msgFinal);
-    setFotosRec({});
-    setRecFueBuscada(false);
-    setOpenRecepcion(false);
+    if (!ventanaActa) {
+      setFotosRec({});
+      setRecFueBuscada(false);
+      setOpenRecepcion(false);
+      return;
+    }
+
+    // El acta, al final: cuelga de la recepción. Si falla, la recepción ya quedó guardada. La ventana
+    // se queda mostrando lo que pasó y la copia del cliente.
+    setRecResultado(msgFinal);
+    if (!idRec) { setModalError("La recepción quedó guardada, pero no devolvió su número y el acta no se pudo hacer."); return; }
+    await actaRec.guardar({
+      recepcionId: idRec,
+      km: kmRec,
+      estado: {
+        condicion: formRec.condicion_general,
+        danos: formRec.descripcion_danos.trim() || null,
+        llave: formRec.llave_entregada,
+        observaciones: formRec.observaciones.trim() || null,
+      },
+      fotos: fotosActa,
+    });
   }
 
   async function handleCambiarUbicacion() {
@@ -1012,9 +1069,42 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
 
       {/* Modal recepción de vehículo */}
       {openRecepcion && selectedMoto && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 80 }} onClick={() => setOpenRecepcion(false)}>
+        // Ya guardada con acta, tocar afuera no la cierra: se perdería la pantalla de la copia del cliente.
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 80 }} onClick={recResultado ? undefined : () => setOpenRecepcion(false)}>
           <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 520, background: "var(--card)", borderRadius: 16, padding: 24, maxHeight: "calc(100dvh - 160px)", overflowY: "auto" }}>
             <h3 style={{ margin: "0 0 16px" }}>Formulario de recepción — {selectedMoto.placa}</h3>
+            {recResultado ? (
+              <div style={{ display: "grid", gap: 12 }}>
+                <div role="status" style={{ color: "var(--ok-ink)", background: "var(--ok-soft)", padding: "10px 14px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
+                  {recResultado}
+                </div>
+                {actaRec.guardada && <CopiaActa acta={actaRec} onCerrar={cerrarRecepcionHecha} />}
+                {!actaRec.guardada && actaRec.guardando && (
+                  <div role="status" style={{ fontSize: 13, color: "var(--muted2)" }}>Guardando el acta...</div>
+                )}
+                {!actaRec.guardada && !actaRec.guardando && (
+                  <div style={{ display: "grid", gap: 10 }}>
+                    {actaRec.errorGuardar && (
+                      <>
+                        <div role="alert" style={{ color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "10px 14px", borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
+                          La recepción quedó guardada, pero el acta no se pudo guardar: {actaRec.errorGuardar}
+                        </div>
+                        <div style={{ fontSize: 12, color: "var(--muted2)" }}>Si cierra esta ventana, la recepción queda guardada pero sin acta.</div>
+                      </>
+                    )}
+                    <div style={{ display: "flex", gap: 10 }}>
+                      <button onClick={cerrarRecepcionHecha} style={{ ...secondaryBtn, flex: 1 }}>Cerrar</button>
+                      {actaRec.errorGuardar && (
+                        <button onClick={() => { if (!actaRec.guardando) void actaRec.reintentar(); }} disabled={actaRec.guardando} style={{ ...primaryBtn, flex: 2, opacity: actaRec.guardando ? 0.6 : 1 }}>
+                          {actaRec.guardando ? "Guardando el acta..." : "Guardar el acta otra vez"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                <AvisoModal texto={modalError} />
+              </div>
+            ) : (<>
             <div style={{ display: "grid", gap: 12 }}>
               <Field label="Motivo de ingreso">
                 {/* Al cambiar el motivo se borra la respuesta de la llave: solo se pregunta en
@@ -1137,12 +1227,27 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                   })}
                 </div>
               </Field>
+              {ventanaRecViva && <SeccionActa acta={actaRec} km={kmRec} preguntaQuien="¿Quién estuvo cuando se recibió la moto?" />}
             </div>
             <AvisoModal texto={modalError} />
+            {/* Lo que le falta al acta, justo encima del botón que no deja tocar. */}
+            {ventanaRecViva && actaRec.falta && (
+              <div role="status" style={{
+                marginTop: 14, padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600,
+                background: actaRec.listo || actaRec.errorCarga ? "var(--warn-soft)" : "var(--soft2)",
+                color: actaRec.listo || actaRec.errorCarga ? "var(--warn-ink)" : "var(--muted2)",
+              }}>
+                {actaRec.falta}
+              </div>
+            )}
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 20 }}>
               <button onClick={() => { setOpenRecepcion(false); setFotosRec({}); setModalError(null); }} style={secondaryBtn}>Cancelar</button>
-              <button onClick={handleRegistrarRecepcion} disabled={guardando} style={primaryBtn}>{guardando ? "Guardando..." : "Registrar recepción"}</button>
+              <button onClick={handleRegistrarRecepcion} disabled={guardando || (!!ventanaRecViva && !!actaRec.falta)}
+                style={{ ...primaryBtn, opacity: guardando || (!!ventanaRecViva && !!actaRec.falta) ? 0.6 : 1 }}>
+                {guardando ? "Guardando..." : ventanaRecViva ? "Registrar recepción y guardar el acta" : "Registrar recepción"}
+              </button>
             </div>
+            </>)}
           </div>
         </div>
       )}
@@ -1528,6 +1633,13 @@ function InfoBox({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+/** Los motivos de «Registrar recepción» que llevan acta si la moto tiene contrato activo (D-066). */
+const MOTIVO_ACTA_DE_RECEPCION: Partial<Record<MotivoRecepcion, MotivoActa>> = {
+  entrega_voluntaria: "entrega_voluntaria",
+  liquidacion: "liquidacion",
+  otro: "otro",
+};
 
 /** Aviso de error DENTRO del modal, en rojo. Nace porque los errores se estaban pintando en el
  *  panel de detalle —tapado por el modal y en verde— y el funcionario veía "que no pasaba nada". */

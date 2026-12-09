@@ -8,12 +8,18 @@ import MoneyInput from "./MoneyInput";
 import { ANGULOS_FOTO, IconoAngulo, type AnguloFoto } from "./FotosAngulos";
 import { papelesMoto, textoBloqueo, faltaParaExceptuar, ACCION_PAPELES_VENCIDOS, type RevisionPapeles } from "../utils/papelesMoto";
 import { hoyISO } from "../utils/fecha";
+import { useActaVehiculo, type FotoActa } from "../hooks/useActaVehiculo";
+import SeccionActa from "./SeccionActa";
+import CopiaActa from "./CopiaActa";
 
 // Formulario de ENTREGA al devolver una moto retenida ya paga. Documenta el estado de
 // la moto igual que la entrega original (6 fotos guiadas, incl. la persona que la recibe
 // como respaldo legal) + km + condición. Un solo guardado encadena: sube la evidencia,
 // deja constancia de la entrega (recepciones_vehiculo, destino con_cliente) y reactiva
 // el contrato (vuelve a Activo, moto a Asignada).
+//
+// Desde el 7-nov (D-066) también lleva el ACTA DE ENTREGA Y RECIBO. Se guarda al final, con el
+// contrato ya reactivado; si falla, la entrega ya quedó hecha y el acta se reintenta sola.
 
 interface Props {
   contratoId: string;
@@ -63,11 +69,15 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
     return () => { vigente = false; };
   }, [exceptua, motoId]);
 
-  async function subirFotos(): Promise<{ urls: string[]; fallidas: number }> {
+  const acta = useActaVehiculo(motoId ? { sentido: "entrega", motivo: "devolucion_cliente", motoId, contratoId, clienteId } : null);
+  const kmNumero = kilometros ? Number(kilometros) : null;
+
+  async function subirFotos(): Promise<{ urls: string[]; fallidas: number; fotosActa: FotoActa[] }> {
     const urls: string[] = [];
+    const fotosActa: FotoActa[] = [];
     let fallidas = 0;
     const stamp = Date.now();
-    for (const { key } of ANGULOS_FOTO) {
+    for (const { key, label } of ANGULOS_FOTO) {
       const dataUrl = fotosAngulos[key];
       if (!dataUrl) continue;
       const blob = await (await fetch(dataUrl)).blob();
@@ -76,16 +86,29 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
       if (!up) {
         const { data } = supabase.storage.from("documentos").getPublicUrl(path);
         urls.push(data.publicUrl);
+        fotosActa.push({ label, url: data.publicUrl, dataUrl });
       } else {
         fallidas++;
       }
     }
-    return { urls, fallidas };
+    return { urls, fallidas, fotosActa };
+  }
+
+  // Cerrar después de entregar avisa a la pantalla de atrás (antes lo hacía el cierre automático).
+  function cerrar() {
+    if (exito) onDone?.();
+    onClose();
+  }
+
+  async function reintentarActa() {
+    if (acta.guardando) return;
+    await acta.reintentar();
   }
 
   async function handleGuardar() {
     if (guardando) return;
     if (!profile) { setError("Sesión no válida."); return; }
+    if (motoId && acta.falta) { setError(acta.falta); return; }
     const faltantes = ANGULOS_FOTO.filter(a => !fotosAngulos[a.key]);
     if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
     setError(null);
@@ -128,11 +151,16 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
         if (llaveDevuelta === false && !confirm(`${clienteNombre.toUpperCase()} sigue con una llave de la ${placa}.\n\n¿Entregarle la moto igual? Quedará anotado que la llave sigue pendiente.`)) return;
       }
 
+      // Lo que el acta necesita de la recepción: su id y las fotos (con la foto del teléfono, para el PDF).
+      let recepcionId: string | null = null;
+      let fotosActa: FotoActa[] = [];
+
       // 1. Evidencia de la entrega (fotos + km + condición)
       if (motoId) {
-        const { urls: fotosUrls, fallidas } = await subirFotos();
+        const { urls: fotosUrls, fallidas, fotosActa: fa } = await subirFotos();
         if (fallidas > 0) { setError(`No se pudieron subir ${fallidas} foto(s). Revisa la conexión e intenta de nuevo — la entrega necesita las 6 fotos como respaldo.`); return; }
-        const { error: errRec } = await registrarRecepcion({
+        fotosActa = fa;
+        const { error: errRec, id: idRec } = await registrarRecepcion({
           moto_id: motoId,
           contrato_id: contratoId,
           cliente_id: clienteId,
@@ -152,6 +180,7 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
           llave_entregada: seFueConCopia ? llaveDevuelta : null,
         });
         if (errRec) { setError("Error al registrar la evidencia de entrega: " + errRec); return; }
+        recepcionId = idRec;
       }
 
       // 2. Reactivar el contrato → Activo, moto → Asignada
@@ -159,15 +188,31 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
       if (errReact) { setError("Error al reactivar el contrato: " + errReact); return; }
 
       setExito(true);
-      setTimeout(() => { onDone?.(); onClose(); }, 1200);
+      if (!motoId) {
+        setTimeout(() => { onDone?.(); onClose(); }, 1200);
+        return;
+      }
+
+      // 3. El acta, al final: cuelga de la recepción. Si falla, la entrega ya quedó hecha.
+      if (!recepcionId) { setError("La moto quedó entregada, pero la recepción no devolvió su número y el acta no se pudo hacer."); return; }
+      await acta.guardar({
+        recepcionId,
+        km: kmNumero,
+        estado: { condicion, danos: null, llave: seFueConCopia ? llaveDevuelta : null, observaciones: observaciones.trim() || null },
+        fotos: fotosActa,
+      });
     } finally {
       setGuardando(false);
     }
   }
 
+  // Ya entregada (con moto), la ventana muestra solo el resultado y la copia del acta.
+  const resultado = exito && !!motoId;
+
   return (
     <>
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 400 }} />
+      {/* Ya entregada, tocar afuera no la cierra: se perdería la pantalla de la copia del cliente. */}
+      <div onClick={resultado ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 400 }} />
       <div style={{
         position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
         width: "min(520px, 96vw)", maxHeight: "calc(100dvh - 60px)", overflowY: "auto",
@@ -181,9 +226,10 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
               {placa} · {clienteNombre}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: "var(--soft)", border: "none", borderRadius: 999, width: 34, height: 34, cursor: "pointer", fontSize: 16, color: "var(--muted)" }}>✕</button>
+          <button onClick={resultado ? cerrar : onClose} style={{ background: "var(--soft)", border: "none", borderRadius: 999, width: 34, height: 34, cursor: "pointer", fontSize: 16, color: "var(--muted)" }}>✕</button>
         </div>
 
+        {!resultado && (<>
         <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--ok-soft)", fontSize: 12, color: "var(--ok-ink)", fontWeight: 600 }}>
           Al guardar: se archiva la evidencia de cómo y a quién se devolvió la moto, y el contrato vuelve a Activo.
         </div>
@@ -304,19 +350,61 @@ export default function ModalEntregaDevolucion({ contratoId, clienteId, clienteN
           <textarea style={{ ...inputStyle, resize: "vertical", minHeight: 50 }} value={observaciones} onChange={e => setObservaciones(e.target.value)} />
         </div>
 
+        {motoId && <SeccionActa acta={acta} km={kmNumero} preguntaQuien="¿Quién recibió la moto?" />}
+        </>)}
+
         {error && <div style={{ color: "var(--bad-ink)", fontWeight: 600, fontSize: 13 }}>{error}</div>}
         {exito && (
           <div style={{ color: "var(--ok-ink)", background: "var(--ok-soft)", padding: "10px 14px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
-            ✅ Moto entregada — contrato reactivado.
+            Moto entregada — contrato reactivado.
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 10 }}>
-          <button onClick={onClose} style={{ ...secondaryBtn, flex: 1 }}>Cancelar</button>
-          <button onClick={handleGuardar} disabled={guardando || exito} style={{ ...primaryBtn, flex: 2, opacity: guardando || exito ? 0.6 : 1 }}>
-            {guardando ? "Guardando..." : "✓ Confirmar entrega"}
-          </button>
-        </div>
+        {resultado && acta.guardada && <CopiaActa acta={acta} onCerrar={cerrar} />}
+        {resultado && !acta.guardada && acta.guardando && (
+          <div role="status" style={{ fontSize: 13, color: "var(--muted2)" }}>Guardando el acta...</div>
+        )}
+        {resultado && !acta.guardada && !acta.guardando && (
+          <div style={{ display: "grid", gap: 10 }}>
+            {acta.errorGuardar && (
+              <>
+                <div role="alert" style={{ color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "10px 14px", borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
+                  La moto quedó entregada, pero el acta no se pudo guardar: {acta.errorGuardar}
+                </div>
+                <div style={{ fontSize: 12, color: "var(--muted2)" }}>Si cierra esta ventana, la entrega queda guardada pero sin acta.</div>
+              </>
+            )}
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={cerrar} style={{ ...secondaryBtn, flex: 1 }}>Cerrar</button>
+              {acta.errorGuardar && (
+                <button onClick={reintentarActa} disabled={acta.guardando} style={{ ...primaryBtn, flex: 2, opacity: acta.guardando ? 0.6 : 1 }}>
+                  {acta.guardando ? "Guardando el acta..." : "Guardar el acta otra vez"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Lo que le falta al acta, justo encima del botón que no deja tocar. */}
+        {!exito && motoId && acta.falta && (
+          <div role="status" style={{
+            padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600,
+            background: acta.listo || acta.errorCarga ? "var(--warn-soft)" : "var(--soft2)",
+            color: acta.listo || acta.errorCarga ? "var(--warn-ink)" : "var(--muted2)",
+          }}>
+            {acta.falta}
+          </div>
+        )}
+
+        {!resultado && (
+          <div style={{ display: "flex", gap: 10 }}>
+            <button onClick={onClose} style={{ ...secondaryBtn, flex: 1 }}>Cancelar</button>
+            <button onClick={handleGuardar} disabled={guardando || exito || (!!motoId && !!acta.falta)}
+              style={{ ...primaryBtn, flex: 2, opacity: guardando || exito || (!!motoId && !!acta.falta) ? 0.6 : 1 }}>
+              {guardando ? "Guardando..." : motoId ? "Entregar la moto y guardar el acta" : "Confirmar entrega"}
+            </button>
+          </div>
+        )}
       </div>
     </>
   );

@@ -1853,7 +1853,8 @@ $472.000 (semana #49 $160.000 + deuda de migración $312.000) y la deuda seguía
 3. **Solo cuenta la plata de ese acuerdo:** la que entró desde que se firmó hasta que se firmó el siguiente.
 4. **Al firmar, la lista y el freno cuentan solo las deudas de ese acuerdo.** Una deuda colgada de un acuerdo viejo se
    queda en el suyo: no se suma al nuevo ni lo frena.
-**Dónde vive:** migración 237, que el dueño corrió el 9-dic. Disparadores diferidos (`trg_convenio_amortiza_fin_iu` y
+**Dónde vive:** migración 237, que el dueño corrió el miércoles 9-dic a las 11:50 a. m. Ese día es de pago y la regla
+pide después de las 6 p. m. Al reenviarle el bloque no se lo recordé (ver DERRAPES). Disparadores diferidos (`trg_convenio_amortiza_fin_iu` y
 `_ud`), `amortizar_convenio` y una sola línea de `convenio_marca_contemplado`, parchada sobre la función viva.
 **La prueba de adentro**, con clientes reales, se deshizo sola y no movió plata:
 - **XZI10H:** transferencia de $3.000.000 con $622.000 para el acuerdo. Con lo de antes, su deuda de migración de

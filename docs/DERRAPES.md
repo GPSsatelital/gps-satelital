@@ -730,3 +730,15 @@ Y acá no hay dónde compilar una función antes de pasársela al dueño.
 **Qué lo evita ahora:** un `CASE` dentro de la condición de un `IF`, `ELSIF`, `WHILE` o `EXIT WHEN` va **siempre entre
 paréntesis**. Antes de entregar una migración se buscan esas condiciones con un script; el que encontró esta tarda un
 segundo.
+
+### 9-dic-2026 · Le reenvié la 237 con «dale Run» un miércoles antes de las 6 p. m.
+**Lo que hice:** después del error de la línea 445 le pegué el bloque corregido con «pega todo el bloque y dale Run».
+No le recordé que ese día era de pago. Lo corrió a las 11:50 a. m.
+**Lo que era verdad:** la regla de despliegue (CLAUDE.md) dice que lo que toca cartera no se corre lunes ni miércoles
+antes de las 6 p. m. El dueño había elegido «después de las 6», y la cabecera de la 237 lo decía. Pero un aviso dentro
+de 600 líneas de SQL no lo lee nadie.
+**Por qué me equivoqué:** estaba pendiente del error y di por hecho que la hora ya estaba acordada. No miré el reloj.
+**Quién lo cazó:** yo, a las 12 m., al ver en `migraciones_aplicadas` la hora en que quedó anotada. No hizo daño: los
+pagos siguieron entrando y el único con plata al acuerdo (NHT24I) quedó bien.
+**Qué lo evita ahora:** antes de pegar un bloque que toca plata, miro la fecha y la hora (`date`). Si es lunes o
+miércoles antes de las 6, el bloque no se pega todavía: se dice que está listo y a qué hora se puede correr.

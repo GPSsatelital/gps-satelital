@@ -10,13 +10,18 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
 - Última revisión: **13-nov-2026**.
 
-> ✅ **(9-dic) Las deudas de adentro del acuerdo se descuentan (D-101, mig 237).** El dueño la corrió el 9-dic en la
-> segunda corrida; la primera falló por un error de escritura mío (ver DERRAPES). La prueba de adentro pasó con XZI10H,
+> ✅ **(9-dic) Las deudas de adentro del acuerdo se descuentan (D-101, mig 237).** El dueño la corrió el 9-dic a las
+> 11:50 a. m., en la segunda corrida (la primera falló por un error de escritura mío). Era día de pago, antes de las
+> 6 p. m.: ver DERRAPES. A las 12 m. los pagos seguían entrando (NHT24I con $50.000 al acuerdo, bien). La prueba de adentro pasó con XZI10H,
 > YAL56H, RLZ95H y RMZ46H, y no movió plata. La app no cambia. El archivo y estos textos están en la copia
 > `brave-newton-a10538` (rama `claude/sweet-perlman-1247fc`), **sin publicar**.
 > - [ ] 🧑 Publicar a `main` el archivo y estos textos. Es solo SQL y documentos: no cambia la app.
-> - [ ] 💻 **Corregir la flota con su nota (falta el sí del dueño).** La 237 no toca lo que ya estaba atrasado. Medido
->   el 7-dic, hay que volver a medir antes de corregir:
+> - [ ] 💻 **Corregir la flota con su nota.** La 237 no toca lo que ya estaba atrasado. **Medido otra vez el 9-dic a
+>   las 12 m.: las mismas 25 deudas por la misma plata ($5.416.500), ninguna subiría.** En 9 de ellas la deuda ya había
+>   bajado algo, y lo que tiene es justo un paso de la cuenta de su propio acuerdo: el descuento viejo funcionaba a
+>   ratos. No hay plata pagada dos veces. El bloque está listo (23 acuerdos, `amortizar_convenio`, foto, huella de las
+>   demás deudas y una nota por deuda); falta que el dueño elija si van las 25 o solo las 12 cumplidas, y correrlo
+>   después de las 6 p. m. Lista medida el 7-dic:
 >   · 12 deudas de acuerdos **cumplidos con lista**, $2.393.500: DPU48I, DQG87I, EYQ88H, IEW56I (2), IEW63I, RML52H,
 >     RMY50H (KEINER), RMZ46H, YAL56H, YAL63H, YAL64H. Estas no se arreglan solas.
 >   · 13 deudas de acuerdos **abiertos atrasados**:
@@ -30,8 +35,8 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 >   (a) con dos acuerdos en el mismo contrato, el recuento de cuotas toma uno sin orden (8 contratos tienen uno cumplido
 >   y otro activo; hasta hoy salió bien);
 >   (b) al rechazar o borrar un pago, la reversa puede subirle plata a una deuda de adentro o revivir una pagada.
-> - [ ] 💻 Los acuerdos **sin lista** no descuentan nunca: 5 activos (DPU50I, RLT66H, RMY48H, RMY52H, XYZ47H) y 7
->   vencidos (RLT72H, RMZ67H, RNG54H, XZO26H ×2, XZT89H, YAL58H). Cuando se cumplan, su deuda queda colgada, pero ya no
+> - [ ] 💻 Los acuerdos **sin lista** no descuentan nunca. Medido el 9-dic: 5 activos (DPU50I, RMY48H, RMY52H, XYZ47H,
+>   XZT89H) y 7 deudas en vencidos (RLT66H, RLT72H, RMZ67H, RNG54H, XZO26H ×2, YAL58H). Cuando se cumplan, su deuda queda colgada, pero ya no
 >   frena el acuerdo siguiente.
 
 > ✅ **(13-nov) Nómina: la plata del cliente por el día en que la pagó, el acuerdo rodado y los textos (D-087).**

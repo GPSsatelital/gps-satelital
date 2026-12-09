@@ -21,7 +21,13 @@ el mismo commit que cierra cada tarea.
   principal quedaron cada uno en su rama de GitHub; la copia principal quedó al día con GitHub; las migs 227 y 232
   (corridas en la base, sin archivo en GitHub) quedaron rescatadas; esta lista quedó corregida; y se borraron 5 copias
   viejas del proyecto (con permiso del dueño, después de revisar que todo lo suyo estaba en GitHub o en la principal).
-  **Falta:** subirlo a `main` después de las 6 p. m.
+  ✅ **Publicado el 9-dic a las 2:30 p. m.**, junto con la evaluación (eran solo documentos: no cambia nada de la
+  app). Lo que sigue AHORA es convenios, después de las 6 p. m.
+
+> ✅ **(9-dic) Evaluación de supervisores en la app: PUBLICADA.** La mig 229 la corrió el dueño a las 2 p. m. (75 cifras
+> corregidas en 10 semanas, todo lo demás idéntico) y la pantalla Reportes → Equipo → «Evaluación» quedó en `main`.
+> Comparada con el PDF del 25-nov (semana 16-22): cuadra salvo BRANDON «de antes» 9 → 8 (la 229) y ARIZA parcial
+> 27 → 26 / no pagó 5 → 6 (el pago de $262.000 de la DQL76I del 22-nov se rechazó después del 25-nov).
 
 **⏭️ SIGUIENTE (en este orden)**
 1. **Convenios: las deudas de adentro del acuerdo se descuentan** (D-101, mig 237 ya corrida el 9-dic). Falta
@@ -32,10 +38,9 @@ el mismo commit que cierra cada tarea.
    las migs 219, 220 y 221 y la prueba espejo de ZALA, y publicar. **El dueño decidió: hoy 9-dic después de las
    6 p. m., cuando convenios ya esté publicado.** Revisado en la base (solo lectura): las 3 están listas para correr.
    Probada sobre la principal: 1.305 pruebas.
-3. **Evaluación de supervisores por placa** (rama `trabajo/evaluacion-por-placa`, mig 229 sin correr), con su
-   pantalla en Reportes.
 
-Después: el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
+Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transferencias que llegaron tarde, mejoras del
+1-dic) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
 7-nov), junto con la parte 2 del taller · el **candado de los mensajes** (rama `trabajo/candado-mensajes`) · los P0
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 

@@ -1962,3 +1962,24 @@ IGC53I, IGC51I, XZZ69H). La LIQ-0170 (IGC59I) muestra el aviso: pagó $240.000 d
 `InmovilizacionesView.tsx`; `motogestion/supabase/238_fecha_corte_liquidacion.sql` (se corre ANTES de publicar el
 código: sin la columna, «calcular» falla).
 **Reemplaza a:** —
+
+### D-105 · 9-dic-2026 · La plata que se manda «a la deuda» y no cabe queda como saldo a favor (candado en la base)
+**De dónde sale:** el pendiente «"Aplicar saldo a favor" se traga la plata si la única deuda está dentro de un acuerdo»
+(medido el 10-nov). Cuando un pago llega con su reparto ya hecho, el motor baja solo las deudas 'pendiente'; si la
+deuda estaba dentro de un acuerdo, o la acababa de pagar otro pago, no bajaba nada y la plata desaparecía. A JAIDER
+FERRER (YAC80H) se le perdieron $500 el 28-oct; la barrida del 10-nov encontró 5 contratos más. El botón se arregló el
+14-nov (d6c57bb), pero la base seguía dejando pasar lo mismo por el otro camino: registrar un pago con reparto. El 9-dic
+el dueño pidió hacerlo todo esa noche («¿por qué habría que dejar algo para mañana?») y eligió «Sí, lo que no quepa
+queda a favor».
+**Qué se decidió:** antes de guardar un pago que queda Confirmado con plata «a la deuda», la base mira cuánto deben de
+verdad las deudas 'pendiente' del contrato (las mismas que baja el motor). Lo que no quepa no se pierde: pasa a saldo a
+favor del cliente, a la vista. Ejemplo: mandan $40.000 a la deuda y solo debe $10.000 → la deuda baja $10.000 y quedan
+$30.000 a favor. Se descartó rechazar el pago: podía trabar a la secretaria al confirmar una transferencia si la deuda
+se pagó entre tanto.
+**Lo que no cambia:** el motor (`aplicar_pago_confirmado`) no se reescribe: el candado corre antes que él, y el motor
+respeta el reparto que trae el pago (medido en la base viva el 9-dic). No cambian el reparto que hace el motor solo, ni
+cajas, ni acuerdos, ni los pagos de antes. La plata ya perdida (los 6 de la barrida) se devuelve aparte, caso por caso,
+con decisión del dueño.
+**Dónde vive:** `motogestion/supabase/239_lo_que_no_cabe_en_la_deuda_queda_a_favor.sql` (función
+`deuda_explicita_cabe()`, disparador `trg_b_deuda_explicita_cabe`, que corre después de `trg_a_pagos_en_fila`).
+**Reemplaza a:** —

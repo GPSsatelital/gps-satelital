@@ -240,6 +240,7 @@ ZALA: solo "está en taller".
 | | `incumplimiento` | Se le quita por no pagar |
 | `estado` | `iniciada` → `en_taller` → `calculada` → `documento_generado` → `firmada` → `cerrada` | Las 6 etapas. Solo `cerrada` mueve el contrato, la moto y el cliente |
 | `saldo_final` | Si es negativo → lista negra | — |
+| `fecha_corte` | Una fecha, o vacío | Hasta qué día se le cobró: la fecha con que se calculó (D-104, mig 238). Se propone el día en que la moto **entró** a la empresa (`entradaVigente`), no el de la última recepción; vacío = calculada antes del 9-dic-2026. Sale impresa en el documento. **ZALA no lo dice** (no está en la vitrina) |
 
 ZALA: solo "está en proceso de liquidación".
 
@@ -247,7 +248,8 @@ ZALA: solo "está en proceso de liquidación".
 
 | Campo | Valor | Significado |
 |---|---|---|
-| `motivo` | `retencion_mora` / `entrega_voluntaria` / `liquidacion` / `nuevo_registro` / `otro` | Por qué llegó la moto a la empresa |
+| `motivo` | `retencion_mora` / `entrega_voluntaria` / `liquidacion` / `nuevo_registro` / `otro` | Por qué llegó la moto a la empresa. Con `prestamo_entrega` / `prestamo_devolucion` son movimientos de la moto PRESTADA, no de la suya |
+| `ubicacion_destino` | `con_cliente` / `bodega` / `oficina` / `taller` … | Dónde quedó. **`con_cliente` = se le devolvió al cliente**: cierra la estadía; la fecha de corte de la liquidación se cuenta desde la primera entrada después de la última devolución (D-104) |
 | `condicion_general` | `buena` / `regular` / `mala` | Cómo llegó |
 | `lavado` | sí / no / vacío (no se preguntó) | Si se mandó a lavar → deuda `lavada` |
 | `llave_entregada` | sí / no / vacío | **`no` = el cliente se quedó con una llave**: pedírsela al devolver, cobrársela si liquida |

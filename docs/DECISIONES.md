@@ -1881,3 +1881,38 @@ siguen igual; ningún dato se movió.
 subió a GitHub; se pasó el 9-dic). Medido ese día en la base: las siete están cerradas para `anon`, y las 3 del editor
 también para la app.
 **Reemplaza a:** —
+
+### D-104 · 9-dic-2026 · La fecha de corte de la liquidación: el día en que la moto ENTRÓ, guardada y escrita en el papel
+**De dónde sale:** la LIQ-0142 (LUIS BERMUDEZ, XZI13H) y la RLZ95H (JAIME). La pantalla
+proponía como «¿qué día se guardó la moto?» la recepción MÁS RECIENTE, fuera lo que fuera. Medido el 9-dic, fallaba de
+cuatro maneras: (1) la DEVOLUCIÓN de la moto al cliente contaba como «se guardó» (JAIME: guardada el 17-sep, devuelta el
+2-oct → proponía el 2-oct, $1.521.000 de más a su favor); (2) si la moto entró dos veces seguidas (la entregó y después
+se abrió la liquidación) ganaba la segunda (JORDAN: entregó el 22-sep, liquidación el 24 → $93.000 de menos); (3) los
+movimientos de la moto PRESTADA enlazados al contrato contaban como de la suya; (4) el día salía en hora universal: lo
+guardado después de las 7 p. m. quedaba con el día siguiente (28 recepciones así). Además la fecha no se guardaba: al
+volver a abrir la liquidación se recalculaba y se ponía sola encima de lo corregido (la LIQ-0142 se dañó así 4 minutos
+después de corregirla). El dueño aprobó las cuatro partes («Sí, las 4 partes»).
+**Qué se decidió:**
+1. La fecha propuesta es el día en que la moto ENTRÓ a la empresa: la primera entrada después de la última devolución
+   al cliente, en hora de Colombia. Si lo último registrado es que se la devolvieron, el campo queda vacío, la pantalla
+   dice cuándo se le devolvió y la persona escribe la fecha. Los movimientos de la moto prestada no cuentan.
+2. La fecha con que se calcula se guarda en la liquidación (`liquidaciones.fecha_corte`). Al volver a abrirla se
+   propone esa. Si la persona la cambia a mano, la pantalla no se la vuelve a cambiar.
+3. El documento impreso dice la fecha («Se le cobró hasta el 22 de septiembre de 2026»). Las liquidaciones calculadas
+   antes no la tienen y se imprimen igual que siempre.
+4. Si el cliente pagó después de esa fecha, la pantalla y la pregunta de confirmar lo avisan («Después del 7 de
+   noviembre el cliente pagó $240.000 en 1 pago»). No frena nada: avisa. No cuenta la base adelantada, el saldo a
+   favor ni el alquiler de la moto prestada.
+**Lo que no cambia:** ninguna cifra ni ninguna liquidación ya hecha; `fecha_corte` no se llena hacia atrás (la fecha
+con que se calcularon no quedó en ningún lado). La llave de la moto en Inmovilizaciones sigue saliendo de la última
+recepción. La proyección de liquidación e Inmovilizaciones (días de retenida) usan la misma fecha nueva; los 7 días de
+Inmovilizaciones siguen siendo un aviso, no un candado.
+**Lo que se ve distinto (medido el 9-dic, con los datos de ese día):** de 27 liquidaciones abiertas, la LIQ-0080
+(IGC57I) propone el 22-ago en vez del 23 (hora de Colombia) y la LIQ-0034 (RMZ68H) queda vacía, porque lo último
+registrado es la devolución del 9-oct. De 46 contratos retenidos, 5 cuentan un día menos de retenida (NGY99I, IGC57I,
+IGC53I, IGC51I, XZZ69H). La LIQ-0170 (IGC59I) muestra el aviso: pagó $240.000 después del 7-nov.
+**Dónde vive:** `motogestion/src/utils/recepcionDelContrato.ts` (`entradaVigente`, `diaDeLaRecepcion`) con sus pruebas;
+`LiquidacionesView.tsx`, `useLiquidaciones.ts`, `generarDocumentoLiquidacion.ts`, `ModalProyeccionLiquidacion.tsx`,
+`InmovilizacionesView.tsx`; `motogestion/supabase/238_fecha_corte_liquidacion.sql` (se corre ANTES de publicar el
+código: sin la columna, «calcular» falla).
+**Reemplaza a:** —

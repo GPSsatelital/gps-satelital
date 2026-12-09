@@ -94,6 +94,12 @@ export type Liquidacion = {
   /** El contrato nuevo que ya reclamó ese saldo — lleno = no se reclama dos veces. */
   contrato_destino_id: string | null;
   taller_id: string | null;
+  /**
+   * Hasta qué día se le cobró: la fecha con la que se CALCULÓ (mig 238, 9-dic). null en las calculadas
+   * antes de esa fecha. Al volver a abrir la liquidación se propone esta y no la de las recepciones,
+   * y sale impresa en el documento.
+   */
+  fecha_corte?: string | null;
   iniciada_por: string | null;
   cerrada_por: string | null;
   created_at: string;
@@ -280,10 +286,12 @@ export function useLiquidaciones() {
     detalleDanos: DetalleDano[],
     costoDanos: number,
     detalleDeudas: DetalleDeuda[],
-    totalDeudas: number
+    totalDeudas: number,
+    fechaCorte?: string,
   ) {
     const saldoFinal = 0; // se calcula aparte
     const { error } = await supabase.from("liquidaciones").update({
+      ...(fechaCorte ? { fecha_corte: fechaCorte } : {}),
       estado: "calculada",
       observaciones_taller: observaciones,
       detalle_danos: detalleDanos,

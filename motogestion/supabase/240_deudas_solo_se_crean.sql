@@ -118,6 +118,11 @@ create policy "Deudas: borrar solo admin principal" on public.deudas
   as permissive for delete to authenticated
   using ((select public.mi_rol()) = 'ADMIN_PRINCIPAL');
 
+-- La prueba de ANTES se hizo pasar por otras personas: al deshacerse, el dato del usuario queda como texto
+-- vacío, y la columna migraciones_aplicadas.aplicada_por lo lee como json y falla («invalid input syntax for
+-- type json», visto el 9-dic). Se deja vacío de verdad, '{}': queda anotada por postgres, como las demás.
+select set_config('request.jwt.claims', '{}', true);
+
 select public.registrar_migracion(240, '240_deudas_solo_se_crean.sql',
   'Las deudas solo se crean: editarlas o borrarlas, solo el ADMIN_PRINCIPAL (D-106)');
 

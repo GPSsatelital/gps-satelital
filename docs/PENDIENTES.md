@@ -26,16 +26,15 @@ el mismo commit que cierra cada tarea.
     (deudas solo se crean, D-106). Ninguna movió plata.
   · JORGE (RLT88H) 4 → 2 semanas rodadas y JESUS (RMU62H) 6 → 3; devoluciones a GABRIEL (IEW91I) $40.500 y LUIS
     (DQF58I) $1.000 como saldo a favor; nota en la ficha de DURIS (RMZ48H); LIQ-0034 anulada desde la app.
+  · ✅ **Prueba espejo de ZALA (6:10 p. m.): 0 diferencias en 357 contratos** (1 fuera del motor, 0 sin fila). A las
+    3:40 p. m. había dado 150, todas en «próximo pago»: las arregló la 219.
+  · ✅ Con el usuario del dueño, la pestaña Deudas muestra el lápiz y «+ Registrar deuda» (IEW91I, 2 deudas, 2 lápices).
 
 **⏭️ SIGUIENTE (en este orden)**
-1. 💻 **La prueba espejo de ZALA** (obligatoria: se tocó `cicloPago.ts`). La de las 3:40 p. m. del 9-dic dio 150
-   diferencias, todas en «próximo pago», que es lo que arregla la 219; ahora tiene que dar 0. Cómo: levantar
-   `motogestion-dev` (localhost:5173), que el dueño inicie sesión ahí y pegar `motogestion/scripts/vitrina-espejo.browser.js`
-   en la consola. **Si da más de 0, se arregla antes que cualquier otra cosa.**
-2. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
+1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
-3. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
-4. 💻 Borrar las copias de trabajo del 9-dic (carpetas `ensayo`, `corte` y `dpu45i` del scratchpad de la sesión), con
+2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
+3. 💻 Borrar las copias de trabajo del 9-dic (carpetas `ensayo`, `corte` y `dpu45i` del scratchpad de la sesión), con
    permiso del dueño y quitando primero el enlace a `node_modules`. Todo lo suyo ya está en `main`.
 
 Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transferencias que llegaron tarde, mejoras del

@@ -64,6 +64,13 @@
     // D-026: con las deudas, igual que las pantallas, para las semanas de más.
     const estado = cp.calcularEstadoCartera(c, pagosC, hoy, cuotaConv, cubierto, cv, deudasC);
     const dias = cp.diasEnMora(c, pagosC, hoy, cuotaConv, cubierto, cv, deudasC);
+    // EL PRÓXIMO PAGO (mig 219), con las MISMAS funciones de Cartera: la fecha (fechaProximoPago), el
+    // monto con lo que le toca del acuerdo ese día (cuotaAcuerdoEnFecha) y la próxima cuota del acuerdo
+    // (proximaCuotaConvenio). En semanas de más manda su semana de más y el acuerdo va en nulo (D-026).
+    const desg = cp.desgloseExigible(c, hoy);
+    const proxFecha = lqd.cierre ? (lqd.cierre.proximaFecha ?? lqd.cierre.fechaVencida ?? null) : cp.fechaProximoPago(c, cv, desg.proximaFecha, hoy);
+    const proxMonto = lqd.cierre ? Math.min(lqd.cierre.debeTotal, lqd.cierre.valorSemana)
+      : desg.proximoMonto + (proxFecha ? cp.cuotaAcuerdoEnFecha(cv, c, pagosC, hoy, proxFecha) : 0);
     const esperado = {
       debe_hoy: lqd.totalFalta, cuota_toca: lqd.cuota.toca, cuota_falta: lqd.cuota.falta,
       acuerdo_toca: lqd.acuerdo?.toca ?? 0, acuerdo_falta: lqd.acuerdo?.falta ?? 0,
@@ -74,6 +81,8 @@
       estado_cartera: estado, dias_mora: dias,
       en_semanas_de_mas: lqd.cierre ? 1 : 0, semana_de_mas: lqd.cierre?.semana ?? 0,
       semanas_de_mas: lqd.cierre?.semanas ?? 0, debe_para_terminar: lqd.cierre?.debeTotal ?? 0,
+      proximo_pago_fecha: proxFecha, proximo_pago_monto: proxMonto,
+      acuerdo_proxima_fecha: lqd.cierre ? null : cp.proximaCuotaConvenio(cv, c, hoy),
       // La misma regla del panel Hoy (vaARecoleccion) contra balde_hoy de la vitrina.
       recoleccion: c.estado === "Activo" && cp.vaARecoleccion({
         estado, diasMora: dias,
@@ -83,9 +92,11 @@
     };
     comparados++;
     for (const [campo, ts] of Object.entries(esperado)) {
-      const sql = campo === "estado_cartera" ? v[campo] : campo === "en_semanas_de_mas" ? (v[campo] ? 1 : 0)
+      // El estado y las fechas se comparan como texto ('YYYY-MM-DD'); nulo contra nulo es igual.
+      const esTexto = campo === "estado_cartera" || campo === "proximo_pago_fecha" || campo === "acuerdo_proxima_fecha";
+      const sql = esTexto ? (v[campo] ?? null) : campo === "en_semanas_de_mas" ? (v[campo] ? 1 : 0)
         : campo === "recoleccion" ? (v.balde_hoy === "recoleccion" ? 1 : 0) : num(v[campo]);
-      const igual = campo === "estado_cartera" ? sql === ts : Math.abs(sql - ts) < 0.5;
+      const igual = esTexto ? sql === (ts ?? null) : Math.abs(sql - ts) < 0.5;
       if (!igual) diffs.push({ placa: v.placa, cliente: v.cliente, campo, pantalla: ts, base: campo === "recoleccion" ? sql : v[campo] });
     }
   }

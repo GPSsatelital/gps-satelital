@@ -79,6 +79,9 @@ import {
   etiquetaSemanaDeMas,
   cuotaConvenioDelPeriodo,
   proximaCuotaConvenio,
+  cuotaAcuerdoEnFecha,
+  faltaDelAcuerdo,
+  fechaProximoPago,
   loQueDebe,
   type LoQueDebe,
   calcularProrrateoInicial,
@@ -2003,27 +2006,46 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
     // A pagar este período = cuota pendiente + cuota del convenio. Si está al día, 0.
     // Sin convenio: cuota pendiente + deuda (esa deuda sí se cobra).
     const cvActiva = contratoDetalle.convenioACobrar;
-    const cuotaConvActiva = cvActiva?.cuota_por_periodo ?? 0; // cuota completa del convenio (próximo pago)
+    // La cuota PACTADA del convenio: sirve para contar cuántas lleva acumuladas. Lo que se le
+    // ANUNCIA en el próximo pago es `acuerdoProximo`, más abajo (puede ser menos, o nada).
+    const cuotaConvActiva = cvActiva?.cuota_por_periodo ?? 0;
     // (Lo exigido del convenio ya no se calcula aparte: el renglón del desglose usa
     // debe.acuerdo.falta — el ARRASTRE completo, la misma cifra que suma el total.)
     // Saldo del convenio = lo firmado menos lo abonado (deudaContrato ya NO lo incluye:
     // ahora solo cuenta deuda exigible 'pendiente'; lo del convenio vive en el convenio).
     const saldoConvenio = cvActiva ? Math.max(cvActiva.deuda_total - sumaAbonadoConvenio(cvActiva.id), 0) : 0;
     // (El total de esta pantalla sale de `debe.totalFalta`, más abajo — la fuente única.)
-    const proximoPagoConv = valorPeriodoReal(contratoDetalle) + cuotaConvActiva; // cuota + convenio próxima fecha
     // Si el convenio cubrió la cuota de esta semana, ese período ya no se cobra → el próximo
     // pago es cubre_periodo_hasta, que se guardó justamente como el día de pago SIGUIENTE
     // al período cubierto (ej. convenio del mié 8 → cubre_periodo_hasta = mié 15).
     const cubreHasta = cvActiva?.cubre_periodo_hasta ?? null;
-    const proximoPagoFechaCruda = cubreHasta && cubreHasta >= hoyISO() ? cubreHasta : (desg?.proximaFecha ?? ec.proximoPago);
-    // Una caja CORRIDA (cajas exoneradas al rodar tiempo guardado, migs 078/118) conserva su
-    // etiqueta de calendario original — que puede quedar en el PASADO. Pero "Próximo pago"
-    // responde CUÁNDO paga, no cómo se llama la caja (regla de las cifras — caso JUAN CARLOS
-    // YAL68H, 24-ago: decía "Próximo: Lun 17 ago" siendo hoy 24). Si la etiqueta quedó atrás,
-    // el cobro real es el próximo día de pago del calendario.
-    const proximoPagoFecha = proximoPagoFechaCruda && proximoPagoFechaCruda < hoyISO()
-      ? fechaISO(proximoDiaPago(contratoDetalle, hoyDate()))
-      : proximoPagoFechaCruda;
+    // La fecha del próximo pago, con sus dos correcciones (la cobertura del convenio y la fecha
+    // que quedó atrás, caso JUAN CARLOS YAL68H): vive en cicloPago para que ZALA compare con la
+    // misma función. Es la misma cuenta que antes estaba escrita acá.
+    const proximoPagoFecha = fechaProximoPago(contratoDetalle, cvActiva, desg?.proximaFecha ?? ec.proximoPago, hoyDate());
+    // Lo del acuerdo que se suma a ESE próximo pago. No es la cuota pactada a secas: si ya se le
+    // exigió todo el acuerdo es $0, y si queda la última cuota es lo que queda (NORIS DPU45I y
+    // RMZ64H, 7-nov-2026). Lo que debe hoy del acuerdo va en el cobro de hoy, no se repite acá.
+    const acuerdoProximo = cuotaAcuerdoEnFecha(
+      cvActiva, contratoDetalle,
+      pagosDelContrato(contratoDetalle.id).filter(p => p.estado === "Confirmado"),
+      hoyDate(), proximoPagoFecha,
+    );
+    // Lo de la semana en ese próximo pago: la misma cifra de la línea verde y de ZALA. Con el valor
+    // de la semana completa, el recuadro azul decía $202.000 el lunes en que el contrato nuevo paga
+    // solo su prorrateo ($109.000 en DQG99I, 7-nov-2026). Sin motor de cajas queda como estaba.
+    const semanaProxima = desg?.proximoMonto ?? valorPeriodoReal(contratoDetalle);
+    const proximoPagoConv = semanaProxima + acuerdoProximo; // su semana + lo del acuerdo ese día
+    // El ahorro partido en «De inicio» y «Por pagos». Con el empalme CERRADO, `cerrar_empalme()`
+    // (mig 043) sumó la apertura al acumulado y dejó la apertura en $0: leído tal cual, decía
+    // «De inicio $0» y metía lo que traía de antes en «Por pagos» (16 contratos, $8.422.000 mal
+    // rotulados; DPU50I, 7-nov-2026). Ahí «Por pagos» es lo que entró por sus pagos
+    // (`aplicado_ahorro`) y «De inicio» es el resto. El total no cambia.
+    const ahorroTotalDet = (contratoDetalle.ahorro_apertura ?? 0) + (contratoDetalle.ahorro_acumulado ?? 0);
+    const ahorroPorPagos = contratoDetalle.empalme_cerrado
+      ? pagosDelContrato(contratoDetalle.id).filter(p => p.estado === "Confirmado").reduce((s, p) => s + (p.aplicado_ahorro ?? 0), 0)
+      : (contratoDetalle.ahorro_acumulado ?? 0);
+    const ahorroDeInicio = contratoDetalle.empalme_cerrado ? ahorroTotalDet - ahorroPorPagos : (contratoDetalle.ahorro_apertura ?? 0);
 
     // "Debe pagar ahora" respetando la cobertura del convenio: si el convenio cubre hasta una
     // fecha >= hoy, las cajas de ese período ya están financiadas y NO se exigen ahora. El total
@@ -2489,9 +2511,9 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
           <div style={{ marginTop: 12, background: "var(--soft2)", borderRadius: 10, padding: "10px 12px" }}>
             <div style={{ fontSize: 11, color: "var(--muted)", textTransform: "uppercase", fontWeight: 700, marginBottom: 6 }}>Ahorro</div>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, flexWrap: "wrap" }}>
-              <span style={{ color: "var(--muted2)" }}>De inicio <strong style={{ color: "var(--text)" }}>$ {fmt(contratoDetalle.ahorro_apertura ?? 0)}</strong></span>
-              <span style={{ color: "var(--muted2)" }}>Por pagos <strong style={{ color: "var(--text)" }}>$ {fmt(contratoDetalle.ahorro_acumulado ?? 0)}</strong></span>
-              <span style={{ color: "var(--muted2)" }}>Total <strong style={{ color: "var(--ok-ink)" }}>$ {fmt((contratoDetalle.ahorro_apertura ?? 0) + (contratoDetalle.ahorro_acumulado ?? 0))}</strong></span>
+              <span style={{ color: "var(--muted2)" }}>De inicio <strong style={{ color: "var(--text)" }}>$ {fmt(ahorroDeInicio)}</strong></span>
+              <span style={{ color: "var(--muted2)" }}>Por pagos <strong style={{ color: "var(--text)" }}>$ {fmt(ahorroPorPagos)}</strong></span>
+              <span style={{ color: "var(--muted2)" }}>Total <strong style={{ color: "var(--ok-ink)" }}>$ {fmt(ahorroTotalDet)}</strong></span>
             </div>
           </div>
 
@@ -2575,8 +2597,8 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                   en la misma pantalla. La correcta es la del convenio. */}
               {!cierreDet && proximoPagoFecha && (
                 <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
-                  Después de esto, próximo pago: <strong>{fmtFecha(proximoPagoFecha)}</strong> · $ {fmt(desg.proximoMonto + cuotaConvActiva)}
-                  {cuotaConvActiva > 0 && <span> (cuota $ {fmt(desg.proximoMonto)} + convenio $ {fmt(cuotaConvActiva)})</span>}
+                  Después de esto, próximo pago: <strong>{fmtFecha(proximoPagoFecha)}</strong> · $ {fmt(desg.proximoMonto + acuerdoProximo)}
+                  {acuerdoProximo > 0 && <span> (cuota $ {fmt(desg.proximoMonto)} + convenio $ {fmt(acuerdoProximo)})</span>}
                 </div>
               )}
               {/* La pregunta que el funcionario hace todos los días: "pero si el cliente ha estado
@@ -2611,8 +2633,8 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
           )}
           {!cierreDet && desg && totalDebeAhora === 0 && (desg.proximaFecha || (cubreHasta && cubreHasta >= hoyISO())) && (
             <div style={{ marginTop: 12, background: "var(--ok-soft)", borderRadius: 10, padding: "10px 12px", border: "1px solid var(--ok-line)", fontSize: 13, color: "var(--ok-ink)" }}>
-              ✓ Al día · Próximo pago: <strong>{fmtFecha(proximoPagoFecha)}</strong> · $ {fmt(desg.proximoMonto + cuotaConvActiva)}
-              {cuotaConvActiva > 0 && <span style={{ fontSize: 12 }}> (cuota $ {fmt(desg.proximoMonto)} + convenio $ {fmt(cuotaConvActiva)})</span>}
+              ✓ Al día · Próximo pago: <strong>{fmtFecha(proximoPagoFecha)}</strong> · $ {fmt(desg.proximoMonto + acuerdoProximo)}
+              {acuerdoProximo > 0 && <span style={{ fontSize: 12 }}> (cuota $ {fmt(desg.proximoMonto)} + convenio $ {fmt(acuerdoProximo)})</span>}
             </div>
           )}
 
@@ -2628,7 +2650,9 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                     Próximo pago{contratoDetalle.forma_pago !== "Diario" ? ` — ${fmtFecha(proximoPagoFecha)}` : ""}
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: "var(--accent-ink)", marginTop: 2 }}>$ {fmt(proximoPagoConv)}</div>
-                  <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 1 }}>cuota $ {fmt(valorPeriodoReal(contratoDetalle))} + convenio $ {fmt(cuotaConvActiva)}</div>
+                  {acuerdoProximo > 0 && (
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 1 }}>cuota $ {fmt(semanaProxima)} + convenio $ {fmt(acuerdoProximo)}</div>
+                  )}
                 </div>
               )}
               <span style={{ background: "var(--warn-soft)", color: "var(--warn-ink)", borderRadius: 8, padding: "4px 10px", fontWeight: 700, alignSelf: "flex-start" }}>
@@ -2969,7 +2993,12 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                       label="Próxima cuota"
                       value={(() => {
                         const f = proximaCuotaConvenio(convenioActual, contratoDetalle, hoyDate());
-                        return f ? fmtFechaLarga(f) : "—";
+                        if (f) return fmtFechaLarga(f);
+                        // Sin próxima cuota porque ya se le exigió todo lo pactado: se dice, en vez
+                        // de un guion. Lo que falte de esas cuotas está en «Le falta».
+                        const exigido = faltaDelAcuerdo(convenioActual, contratoDetalle,
+                          pagosDelContrato(contratoDetalle.id).filter(p => p.estado === "Confirmado"), hoyDate())?.toca ?? 0;
+                        return exigido >= convenioActual.deuda_total ? "Ya vencieron todas" : "—";
                       })()}
                       highlight
                     />

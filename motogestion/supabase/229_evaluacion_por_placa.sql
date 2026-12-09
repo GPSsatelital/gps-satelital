@@ -41,7 +41,11 @@ begin
   if v_cuerpo is null then
     raise exception 'No existe public.evaluacion_semana(date). No se cambió nada.';
   end if;
-  if md5(v_cuerpo) <> 'c84c868f6a2e4c2e6cbcdc5c585630a4' then
+  -- Dos huellas valen: la del archivo de la 224 y la de la 224 que de verdad quedó en la base, que es la
+  -- misma sin sus comentarios (medido el 9-dic: 189 líneas, idénticas letra por letra a las del archivo
+  -- quitando 18 líneas de comentario y el comentario del final de otras 4). Con la primera sola, esta
+  -- migración se frenaba aquí sin hacer nada.
+  if md5(v_cuerpo) not in ('c84c868f6a2e4c2e6cbcdc5c585630a4', '5f33f7aa4b770124b0cc2fead9dc62c4') then
     raise exception 'La evaluacion_semana de la base ya no es la de la 224. No se cambió nada. Pásale a Claude lo que da: select pg_get_functiondef(''public.evaluacion_semana(date)''::regprocedure);';
   end if;
 end

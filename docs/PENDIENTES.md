@@ -19,8 +19,9 @@ el mismo commit que cierra cada tarea.
 **▶️ AHORA (una sola cosa)**
 - **Fase 0, «ordenar la casa»** (sesión principal, 9-dic). Hecho: los 4 trabajos que estaban sueltos en la copia
   principal quedaron cada uno en su rama de GitHub; la copia principal quedó al día con GitHub; las migs 227 y 232
-  (corridas en la base, sin archivo en GitHub) quedaron rescatadas; y esta lista quedó corregida. **Falta:** subirlo a
-  `main` después de las 6 p. m. y borrar las copias viejas del proyecto, con permiso del dueño.
+  (corridas en la base, sin archivo en GitHub) quedaron rescatadas; esta lista quedó corregida; y se borraron 5 copias
+  viejas del proyecto (con permiso del dueño, después de revisar que todo lo suyo estaba en GitHub o en la principal).
+  **Falta:** subirlo a `main` después de las 6 p. m.
 
 **⏭️ SIGUIENTE (en este orden)**
 1. **Convenios: las deudas de adentro del acuerdo se descuentan** (D-101, mig 237 ya corrida el 9-dic). Falta
@@ -28,7 +29,9 @@ el mismo commit que cierra cada tarea.
    **después de las 6 p. m.**
 2. **Revisión de la DPU45I del 7-nov** (rama `trabajo/revision-dpu45i-7nov`): el próximo pago con lo que toca del
    acuerdo, el ahorro con el empalme cerrado, quién aplica el saldo a favor y el rótulo del acuerdo de la base. Correr
-   las migs 219, 220 y 221 y la prueba espejo de ZALA, y publicar.
+   las migs 219, 220 y 221 y la prueba espejo de ZALA, y publicar. **El dueño decidió: hoy 9-dic después de las
+   6 p. m., cuando convenios ya esté publicado.** Revisado en la base (solo lectura): las 3 están listas para correr.
+   Probada sobre la principal: 1.305 pruebas.
 3. **Evaluación de supervisores por placa** (rama `trabajo/evaluacion-por-placa`, mig 229 sin correr), con su
    pantalla en Reportes.
 
@@ -38,7 +41,6 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 
 **⏳ ESPERANDO A FREDY**
 - Convenios: ¿se corrigen las 25 deudas o solo 12? (lo pregunta la sesión de convenios).
-- Permiso para borrar las copias viejas del proyecto (se pide aparte, mostrando qué tiene cada una).
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).
 - XAVIERJOSE: revisar su edad (entró 13 minutos antes del freno de los 22 años y ya tiene moto).
 - RAMON (RLI25H): falta su cédula.

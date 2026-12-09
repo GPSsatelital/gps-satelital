@@ -1831,6 +1831,52 @@ siguen solo para mirar).
 **Queda para después (parte 2, se pregunta de a una):** que Johan entregue y reciba motos cuando un supervisor lo
 pida.
 
+### D-101 · 7-dic-2026 · Las deudas de adentro del acuerdo se descuentan con cada pago, y al firmar solo cuentan las de ese acuerdo
+**De dónde sale:** el defecto que frenó cuatro acuerdos nuevos, los cuatro corregidos a mano: RAFAEL (RMM72H) 23-nov,
+DAIRO (RMY46H) 26-nov, WILLINGTON (DQW26I) 4-dic y JORGE BELLO (RLT88H) 7-dic. También el pendiente «16 deudas dentro
+del acuerdo con el acuerdo ya pagado» (10-nov). La sesión principal del 7-dic pidió el arreglo de fondo. Ese mismo día
+se midió toda la flota y el dueño respondió «Sí, escríbela». Ejemplo: KEINER (RMY50H) pagó completo su acuerdo de
+$472.000 (semana #49 $160.000 + deuda de migración $312.000) y la deuda seguía en $312.000.
+**La causa (medida en la base viva el 7-dic):**
+1. El descuento miraba el pago **antes** de que el motor lo repartiera. Los pagos pendientes llegan con el reparto en
+   $0 y el motor lo escribe después. De 14 deudas de adentro que ya habían recibido plata del acuerdo, 13 estaban sin
+   descontar.
+2. Solo descontaba en el acuerdo **activo**: ni en el vencido, que se sigue cobrando (mig 157), ni en el que se acaba
+   de cumplir.
+3. Al firmar, el acuerdo nuevo sumaba **todas** las deudas «dentro de un acuerdo» del contrato, también las colgadas
+   de un acuerdo viejo. Por eso la base no dejaba firmar («Este acuerdo envuelve X… pero se está firmando por Y»).
+**Qué se decidió:**
+1. **Cada pago descuenta las deudas de adentro al final**, cuando el motor ya lo repartió. Así se ve igual el efectivo,
+   la transferencia confirmada, el saldo a favor, el rechazo y el borrado.
+2. **También en el acuerdo vencido.** En el **cumplido**, la deuda **solo puede bajar**. La liquidación deja todos los
+   acuerdos en «cumplido» y sus deudas en $0 aunque la plata del acuerdo no haya alcanzado; subirlas las revivía.
+3. **Solo cuenta la plata de ese acuerdo:** la que entró desde que se firmó hasta que se firmó el siguiente.
+4. **Al firmar, la lista y el freno cuentan solo las deudas de ese acuerdo.** Una deuda colgada de un acuerdo viejo se
+   queda en el suyo: no se suma al nuevo ni lo frena.
+**Dónde vive:** migración 237, que el dueño corrió el miércoles 9-dic a las 11:50 a. m. Ese día es de pago y la regla
+pide después de las 6 p. m. Al reenviarle el bloque no se lo recordé (ver DERRAPES). Disparadores diferidos (`trg_convenio_amortiza_fin_iu` y
+`_ud`), `amortizar_convenio` y una sola línea de `convenio_marca_contemplado`, parchada sobre la función viva.
+**La prueba de adentro**, con clientes reales, se deshizo sola y no movió plata:
+- **XZI10H:** transferencia de $3.000.000 con $622.000 para el acuerdo. Con lo de antes, su deuda de migración de
+  $767.000 quedaba quieta; con lo nuevo quedó en $0.
+- **YAL56H:** acuerdo de prueba. Con lo de antes rebotaba por su deuda colgada de $161.500; con lo nuevo firma y la
+  deja en su acuerdo.
+- **RLZ95H**, liquidado: queda igual.
+- **RMZ46H**, cumplido con deuda colgada: baja a $0.
+**ZALA:** no hay estado, valor ni cifra nueva. `deudas_dentro_del_convenio` sigue siendo la misma cifra y ahora trae el
+valor correcto.
+**Lo que no cambia:** cuánto se le cobra a nadie. Cartera, Cobro Diario, la liquidación, la entrega de la moto y el
+«debe hoy» de ZALA solo cuentan las deudas `pendiente`. Tampoco cambian el motor del reparto ni la app (sin cambios de
+código).
+**Lo que se ve distinto:** las deudas «dentro del acuerdo» bajan a medida que el cliente paga.
+**Cómo volver atrás:** está en el encabezado de la migración 237.
+**Queda para después:**
+- Corregir la flota con su nota. La 237 no toca lo que ya estaba atrasado: los acuerdos abiertos se ponen al día solos
+  con su próximo pago al acuerdo; los cumplidos no, porque ya no reciben plata.
+- Dos huecos del motor, para preguntarle al dueño de a uno:
+  (a) cuando un contrato tiene dos acuerdos, el recuento de cuotas toma uno sin orden;
+  (b) al rechazar o borrar un pago, la reversa puede subirle plata a una deuda de adentro o revivir una pagada.
+
 ### D-102 · 2-dic-2026 (anotada el 9-dic) · RAMON BARON (RLI25H): la fecha de entrega corregida, 4 semanas sin recargo, y «Rodar todo» también para quien no tiene acuerdo
 **De dónde sale:** RAMON (RLI25H, RASTREADOR) estaba en pausa desde el 21-sep (D-007, «dejalos quietos»). El 2-dic el
 dueño lo sacó de la pausa y se resolvió ese mismo día, en una copia aparte del proyecto. Ese día estas decisiones se
@@ -1881,3 +1927,85 @@ siguen igual; ningún dato se movió.
 subió a GitHub; se pasó el 9-dic). Medido ese día en la base: las siete están cerradas para `anon`, y las 3 del editor
 también para la app.
 **Reemplaza a:** —
+
+### D-104 · 9-dic-2026 · La fecha de corte de la liquidación: el día en que la moto ENTRÓ, guardada y escrita en el papel
+**De dónde sale:** la LIQ-0142 (LUIS BERMUDEZ, XZI13H) y la RLZ95H (JAIME). La pantalla
+proponía como «¿qué día se guardó la moto?» la recepción MÁS RECIENTE, fuera lo que fuera. Medido el 9-dic, fallaba de
+cuatro maneras: (1) la DEVOLUCIÓN de la moto al cliente contaba como «se guardó» (JAIME: guardada el 17-sep, devuelta el
+2-oct → proponía el 2-oct, $1.521.000 de más a su favor); (2) si la moto entró dos veces seguidas (la entregó y después
+se abrió la liquidación) ganaba la segunda (JORDAN: entregó el 22-sep, liquidación el 24 → $93.000 de menos); (3) los
+movimientos de la moto PRESTADA enlazados al contrato contaban como de la suya; (4) el día salía en hora universal: lo
+guardado después de las 7 p. m. quedaba con el día siguiente (28 recepciones así). Además la fecha no se guardaba: al
+volver a abrir la liquidación se recalculaba y se ponía sola encima de lo corregido (la LIQ-0142 se dañó así 4 minutos
+después de corregirla). El dueño aprobó las cuatro partes («Sí, las 4 partes»).
+**Qué se decidió:**
+1. La fecha propuesta es el día en que la moto ENTRÓ a la empresa: la primera entrada después de la última devolución
+   al cliente, en hora de Colombia. Si lo último registrado es que se la devolvieron, el campo queda vacío, la pantalla
+   dice cuándo se le devolvió y la persona escribe la fecha. Los movimientos de la moto prestada no cuentan.
+2. La fecha con que se calcula se guarda en la liquidación (`liquidaciones.fecha_corte`). Al volver a abrirla se
+   propone esa. Si la persona la cambia a mano, la pantalla no se la vuelve a cambiar.
+3. El documento impreso dice la fecha («Se le cobró hasta el 22 de septiembre de 2026»). Las liquidaciones calculadas
+   antes no la tienen y se imprimen igual que siempre.
+4. Si el cliente pagó después de esa fecha, la pantalla y la pregunta de confirmar lo avisan («Después del 7 de
+   noviembre el cliente pagó $240.000 en 1 pago»). No frena nada: avisa. No cuenta la base adelantada, el saldo a
+   favor ni el alquiler de la moto prestada.
+**Lo que no cambia:** ninguna cifra ni ninguna liquidación ya hecha; `fecha_corte` no se llena hacia atrás (la fecha
+con que se calcularon no quedó en ningún lado). La llave de la moto en Inmovilizaciones sigue saliendo de la última
+recepción. La proyección de liquidación e Inmovilizaciones (días de retenida) usan la misma fecha nueva; los 7 días de
+Inmovilizaciones siguen siendo un aviso, no un candado.
+**Lo que se ve distinto (medido el 9-dic, con los datos de ese día):** de 27 liquidaciones abiertas, la LIQ-0080
+(IGC57I) propone el 22-ago en vez del 23 (hora de Colombia) y la LIQ-0034 (RMZ68H) queda vacía, porque lo último
+registrado es la devolución del 9-oct. De 46 contratos retenidos, 5 cuentan un día menos de retenida (NGY99I, IGC57I,
+IGC53I, IGC51I, XZZ69H). La LIQ-0170 (IGC59I) muestra el aviso: pagó $240.000 después del 7-nov.
+**Dónde vive:** `motogestion/src/utils/recepcionDelContrato.ts` (`entradaVigente`, `diaDeLaRecepcion`) con sus pruebas;
+`LiquidacionesView.tsx`, `useLiquidaciones.ts`, `generarDocumentoLiquidacion.ts`, `ModalProyeccionLiquidacion.tsx`,
+`InmovilizacionesView.tsx`; `motogestion/supabase/238_fecha_corte_liquidacion.sql` (se corre ANTES de publicar el
+código: sin la columna, «calcular» falla).
+**Reemplaza a:** —
+
+### D-105 · 9-dic-2026 · La plata que se manda «a la deuda» y no cabe queda como saldo a favor (candado en la base)
+**De dónde sale:** el pendiente «"Aplicar saldo a favor" se traga la plata si la única deuda está dentro de un acuerdo»
+(medido el 10-nov). Cuando un pago llega con su reparto ya hecho, el motor baja solo las deudas 'pendiente'; si la
+deuda estaba dentro de un acuerdo, o la acababa de pagar otro pago, no bajaba nada y la plata desaparecía. A JAIDER
+FERRER (YAC80H) se le perdieron $500 el 28-oct; la barrida del 10-nov encontró 5 contratos más. El botón se arregló el
+14-nov (d6c57bb), pero la base seguía dejando pasar lo mismo por el otro camino: registrar un pago con reparto. El 9-dic
+el dueño pidió hacerlo todo esa noche («¿por qué habría que dejar algo para mañana?») y eligió «Sí, lo que no quepa
+queda a favor».
+**Qué se decidió:** antes de guardar un pago que queda Confirmado con plata «a la deuda», la base mira cuánto deben de
+verdad las deudas 'pendiente' del contrato (las mismas que baja el motor). Lo que no quepa no se pierde: pasa a saldo a
+favor del cliente, a la vista. Ejemplo: mandan $40.000 a la deuda y solo debe $10.000 → la deuda baja $10.000 y quedan
+$30.000 a favor. Se descartó rechazar el pago: podía trabar a la secretaria al confirmar una transferencia si la deuda
+se pagó entre tanto.
+**Lo que no cambia:** el motor (`aplicar_pago_confirmado`) no se reescribe: el candado corre antes que él, y el motor
+respeta el reparto que trae el pago (medido en la base viva el 9-dic). No cambian el reparto que hace el motor solo, ni
+cajas, ni acuerdos, ni los pagos de antes. La plata ya perdida (los 6 de la barrida) se devuelve aparte, caso por caso,
+con decisión del dueño.
+**Dónde vive:** `motogestion/supabase/239_lo_que_no_cabe_en_la_deuda_queda_a_favor.sql` (función
+`deuda_explicita_cabe()`, disparador `trg_b_deuda_explicita_cabe`, que corre después de `trg_a_pagos_en_fila`).
+**Reemplaza a:** —
+
+### D-106 · 9-dic-2026 · Las deudas solo se crean: editarlas o borrarlas, solo el ADMIN_PRINCIPAL
+**De dónde sale:** lo pidió el dueño el 9-dic («quitemos que puedan borrar o modificar deudas, que solo las puedan
+crear»), mientras se medían las devoluciones de la barrida. Medido ese día: desde el 1-oct se borraron 42 deudas, 25 de
+un mismo supervisor y 16 de ellas multas. Se borraba la multa para poder entregar la moto (la regla dice que la multa es
+intocable) y se volvía a crear a mano minutos después, y lo que el cliente ya había abonado se perdía (DQF58I el 18-nov,
+RMM66H el 30-oct y el 4-dic). Editar también borraba abonos: GABRIEL (IEW91I) perdió $40.500 al corregirle el valor del
+daño. Tenían el permiso 7 personas, más los 2 ADMIN por su rol.
+**Qué se decidió:** las deudas solo se crean. Editarlas o borrarlas, solo el ADMIN_PRINCIPAL: el dueño eligió «todos
+menos yo» (se le preguntó si también se lo quitaba a él; desde octubre había editado 6). En la pantalla, el lápiz de la
+pestaña «Deudas» (con su «Eliminar») solo le sale a él. En la base, las 4 reglas que dejaban editar o borrar (ADMIN,
+SECRETARIA y quien tuviera el permiso) se cambian por 2 que solo dejan al ADMIN_PRINCIPAL, así que tampoco se puede
+por fuera de la app. El permiso «Editar / eliminar deudas» pasa a llamarse «Registrar deudas» (misma llave,
+`editar_deuda`), porque ese mismo permiso es el que muestra el botón «+ Registrar deuda»: lo conservan las mismas
+personas.
+**Lo que no cambia:** crear deudas, en todas las pantallas que lo hacen. Las funciones automáticas que bajan deudas
+(motor de pagos, acuerdos, rodar por deuda, cerrar liquidación: 8 en total) corren con llave propia y pasan por encima
+de estas reglas (medido el 9-dic), así que siguen bajando las deudas igual. Las correcciones con rastro desde el editor
+SQL del dueño, también.
+**Lo que se ve distinto:** a los supervisores, a la secretaria y a los ADMIN ya no les sale el lápiz en las deudas.
+Quien quiera entregar una moto sin que el cliente haya pagado la multa ya no puede «borrarla y volverla a crear»: tiene
+que cobrarla, como dice la regla, o pedírselo al dueño.
+**Dónde vive:** `motogestion/supabase/240_deudas_solo_se_crean.sql` (trae su prueba: antes del cambio las 4 personas de
+la prueba pueden editar; después solo el dueño); `motogestion/src/pages/CobrosView.tsx` (`puedeRegistrarDeuda`,
+`puedeCorregirDeuda`); `motogestion/src/lib/acciones.ts` (etiqueta).
+**Reemplaza a:** la regla de la mig 056/057 que dejaba editar y borrar deudas con el permiso `editar_deuda`.

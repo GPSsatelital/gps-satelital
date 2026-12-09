@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { recepcionDelContrato, type RecepcionMin, type ContratoMin } from "./recepcionDelContrato";
+import {
+  recepcionDelContrato, entradaVigente, diaDeLaRecepcion,
+  type RecepcionMin, type ContratoMin, type RecepcionConDestino,
+} from "./recepcionDelContrato";
 
 // Esta función decide la FECHA DE CORTE de una liquidación: hasta qué día se le cobra al cliente.
 // Equivocarse acá es cobrarle semanas de más a uno o de menos a otro, así que va con pruebas.
@@ -86,5 +89,87 @@ describe("casos borde", () => {
     const vieja = rec({ created_at: "2026-07-01T09:00:00Z", contrato_id: ANTONIO.id });
     const nueva = rec({ created_at: "2026-07-30T09:00:00Z", contrato_id: ANTONIO.id });
     expect(recepcionDelContrato([vieja, nueva], ANTONIO, [ANTONIO])).toBe(nueva);
+  });
+});
+
+// ── LO QUE ESTA FUNCIÓN HACE HOY Y SE CONSERVA (9-dic) ─────────────────────────
+// Inmovilizaciones lee de aquí si el cliente se llevó la llave, y eso es de la ÚLTIMA recepción,
+// sea cual sea. La fecha de corte ya NO sale de aquí: sale de `entradaVigente` (abajo). Estas
+// pruebas dejan escrito que esta función sigue devolviendo la última, aunque sea una devolución o
+// la de una moto prestada, para que nadie la «arregle» creyendo que decide la fecha.
+describe("recepcionDelContrato sigue devolviendo la ÚLTIMA (se conserva)", () => {
+  it("aunque la última sea la devolución de la moto al cliente", () => {
+    const guardada = rec({ created_at: "2026-09-17T15:00:00Z", contrato_id: ANTONIO.id });
+    const devuelta = { ...rec({ created_at: "2026-10-02T15:00:00Z", contrato_id: ANTONIO.id }) };
+    expect(recepcionDelContrato([guardada, devuelta], ANTONIO, [ANTONIO])).toBe(devuelta);
+  });
+
+  it("aunque la última sea de la moto PRESTADA enlazada al contrato", () => {
+    const guardada = rec({ created_at: "2026-09-17T15:00:00Z", contrato_id: ANTONIO.id });
+    const prestada = rec({ created_at: "2026-09-20T15:00:00Z", contrato_id: ANTONIO.id, moto_id: "otra-moto" });
+    expect(recepcionDelContrato([guardada, prestada], ANTONIO, [ANTONIO])).toBe(prestada);
+  });
+});
+
+// ── LA FECHA DE CORTE: desde qué día está la moto en la empresa (9-dic) ────────
+const r2 = (created_at: string, motivo: string, ubicacion_destino: string, extra: Partial<RecepcionConDestino> = {}): RecepcionConDestino =>
+  ({ contrato_id: ANTONIO.id, cliente_id: null, moto_id: MOTO, created_at, motivo, ubicacion_destino, ...extra });
+
+describe("entradaVigente — la fecha que se propone como corte", () => {
+  it("JORDAN: entregó el 22-sep y la liquidación se abrió el 24 → cuenta la PRIMERA entrada", () => {
+    const entrega = r2("2026-09-22T15:00:00Z", "entrega_voluntaria", "bodega", { contrato_id: null });
+    const liq = r2("2026-09-24T15:00:00Z", "liquidacion", "taller");
+    expect(entradaVigente([liq, entrega], ANTONIO, [ANTONIO])).toBe(entrega);
+  });
+
+  it("JAIME (RLZ95H): guardada el 17-sep y devuelta el 2-oct → la moto está con él: null", () => {
+    const guardada = r2("2026-09-17T15:00:00Z", "retencion_mora", "bodega");
+    const devuelta = r2("2026-10-02T15:00:00Z", "otro", "con_cliente");
+    expect(entradaVigente([guardada, devuelta], ANTONIO, [ANTONIO])).toBeNull();
+  });
+
+  it("guardada, devuelta y guardada otra vez → la última vez que entró", () => {
+    const a = r2("2026-08-11T15:00:00Z", "entrega_voluntaria", "bodega");
+    const b = r2("2026-08-29T15:00:00Z", "otro", "con_cliente");
+    const c = r2("2026-09-11T15:00:00Z", "entrega_voluntaria", "bodega");
+    expect(entradaVigente([c, a, b], ANTONIO, [ANTONIO])).toBe(c);
+  });
+
+  it("retenida y luego pasada al taller sin devolverla → desde que la retuvieron", () => {
+    const ret = r2("2026-10-02T15:00:00Z", "retencion_mora", "bodega");
+    const taller = r2("2026-10-20T15:00:00Z", "liquidacion", "taller");
+    expect(entradaVigente([ret, taller], ANTONIO, [ANTONIO])).toBe(ret);
+  });
+
+  it("los movimientos de la moto PRESTADA no cuentan, aunque estén enlazados al contrato", () => {
+    const guardada = r2("2026-09-17T15:00:00Z", "retencion_mora", "bodega");
+    const entregaPrestada = r2("2026-09-18T15:00:00Z", "prestamo_entrega", "con_cliente", { moto_id: "prestada" });
+    const devPrestada = r2("2026-09-30T15:00:00Z", "prestamo_devolucion", "bodega", { moto_id: "prestada" });
+    expect(entradaVigente([guardada, entregaPrestada, devPrestada], ANTONIO, [ANTONIO])).toBe(guardada);
+  });
+
+  it("una recepción de OTRA moto enlazada al contrato (moto cambiada) no cuenta", () => {
+    const otra = r2("2026-09-17T15:00:00Z", "retencion_mora", "bodega", { moto_id: "moto-vieja" });
+    expect(entradaVigente([otra], ANTONIO, [ANTONIO])).toBeNull();
+  });
+
+  it("sin recepciones, o con un contrato sin moto → null", () => {
+    expect(entradaVigente([], ANTONIO, [ANTONIO])).toBeNull();
+    const sinMoto: ContratoMin = { ...ANTONIO, moto_id: null };
+    expect(entradaVigente([r2("2026-09-17T15:00:00Z", "retencion_mora", "bodega")], sinMoto, [sinMoto])).toBeNull();
+  });
+
+  it("respeta de quién es la recepción igual que recepcionDelContrato (la de otro contrato no cuenta)", () => {
+    const ajena = r2("2026-09-17T15:00:00Z", "retencion_mora", "bodega", { contrato_id: "otro-contrato" });
+    expect(entradaVigente([ajena], ANTONIO, [ANTONIO])).toBeNull();
+  });
+});
+
+describe("diaDeLaRecepcion — el día en hora de Colombia", () => {
+  it("guardada a las 8 p. m. del 22-sep en Cartagena (1 a. m. del 23 en hora universal) es del 22", () => {
+    expect(diaDeLaRecepcion({ created_at: "2026-09-23T01:00:00Z" })).toBe("2026-09-22");
+  });
+  it("a mediodía no cambia nada", () => {
+    expect(diaDeLaRecepcion({ created_at: "2026-09-22T17:00:00Z" })).toBe("2026-09-22");
   });
 });

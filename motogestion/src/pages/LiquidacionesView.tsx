@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLiquidaciones, type Liquidacion, type DetalleDano, type DetalleDeuda, type MotivoLiquidacion } from "../hooks/useLiquidaciones";
 import { useUbicaciones } from "../hooks/useUbicaciones";
-import { usePagos, saldoAFavorDe } from "../hooks/usePagos";
+import { usePagos, saldoAFavorDe, esPagoDeCaja } from "../hooks/usePagos";
 import { useClientes } from "../hooks/useClientes";
 import { useMotos, type Moto } from "../hooks/useMotos";
 import { useContratos } from "../hooks/useContratos";
@@ -19,7 +19,7 @@ import { useDeudas } from "../hooks/useDeudas";
 import { useConvenios } from "../hooks/useConvenios";
 import { hoyISO } from "../utils/fecha";
 import { generarHTMLPazYSalvo } from "../hooks/useDocumentos";
-import { recepcionDelContrato } from "../utils/recepcionDelContrato";
+import { recepcionDelContrato, entradaVigente, diaDeLaRecepcion, esDevolucionAlCliente } from "../utils/recepcionDelContrato";
 import MoneyInput from "../components/MoneyInput";
 
 const card: React.CSSProperties = { background: "var(--card)", borderRadius: 16, padding: 16, boxShadow: "0 10px 30px rgba(15,23,42,0.08)" };
@@ -151,6 +151,8 @@ export default function LiquidacionesView() {
   // Caso real (DANIEL DIAZ, RNG53H): contando hasta hoy le salían 8 semanas ($1.560.000) y
   // quedaba debiendo $662.000; contando hasta el día que se guardó, se le DEVUELVEN $313.000.
   const [fechaEntregaMoto, setFechaEntregaMoto] = useState("");
+  // Si la persona la cambió a mano, ya no se le vuelve a poner la propuesta encima.
+  const [fechaTocada, setFechaTocada] = useState(false);
   // ¿La persona sigue con la empresa? Decide si al cerrar queda "Aprobado" (listo para otra moto)
   // o "Retirado". Se pregunta al cerrar, que es el momento en que se sabe con certeza.
   const [sigueConEmpresa, setSigueConEmpresa] = useState(false);
@@ -161,17 +163,25 @@ export default function LiquidacionesView() {
   // funcionario pasó por el formulario de las 6 fotos. Si no hay recepción —hoy 20 de las 44
   // retenidas no la tienen— el campo nace vacío y el ADMIN la escribe. Decisión del dueño:
   // sin fecha NO se deja calcular, porque cualquier otra cosa es adivinar con la plata del cliente.
+  // 9-dic (mig 238): lo que se propone es la fecha YA USADA en el cálculo (`fecha_corte`) y, si todavía
+  // no se calculó, el día en que la moto ENTRÓ a la empresa (`entradaVigente`: la devolución al cliente
+  // no cuenta como «se guardó», y si entró dos veces seguidas cuenta la primera). Se pone una vez por
+  // liquidación y NO se pisa si la persona la cambió: antes se volvía a escribir sola cada vez que la
+  // app refrescaba los datos, y la LIQ-0142 se dañó así 4 minutos después de corregirla.
+  const contratoSel = sel ? (contratos.find(ct => ct.id === sel.contrato_id) ?? null) : null;
+  const motosDelContratoSel = contratoSel ? contratos.filter(x => x.moto_id === contratoSel.moto_id) : [];
+  const entradaSel = contratoSel ? entradaVigente(recepciones, contratoSel, motosDelContratoSel) : null;
+  const fechaPropuesta = sel?.fecha_corte ?? (entradaSel ? diaDeLaRecepcion(entradaSel) : "");
+  // Si lo último registrado de la moto es que se la devolvieron, se dice: así se entiende por qué la
+  // fecha viene vacía y no se escribe el día de la devolución creyendo que es el de la entrada.
+  const ultimaRecSel = contratoSel ? recepcionDelContrato(recepciones, contratoSel, motosDelContratoSel) : null;
+  const devueltaEl = !entradaSel && ultimaRecSel && esDevolucionAlCliente(ultimaRecSel) && !(ultimaRecSel.motivo ?? "").startsWith("prestamo_")
+    ? diaDeLaRecepcion(ultimaRecSel) : null;
+  useEffect(() => { setFechaTocada(false); }, [selId]);
   useEffect(() => {
     if (!sel) { setFechaEntregaMoto(""); return; }
-    // La MISMA función que usa Inmovilizaciones, para que las dos pantallas no digan fechas
-    // distintas de la misma moto. Está en un solo sitio y con pruebas porque decide la fecha de
-    // corte: equivocarse es cobrarle semanas de más a uno o de menos a otro.
-    const contratoLiq = contratos.find(ct => ct.id === sel.contrato_id);
-    const rec = contratoLiq
-      ? recepcionDelContrato(recepciones, contratoLiq, contratos.filter(x => x.moto_id === contratoLiq.moto_id))
-      : null;
-    setFechaEntregaMoto(rec ? rec.created_at.slice(0, 10) : "");
-  }, [sel, recepciones, contratos]);
+    if (!fechaTocada) setFechaEntregaMoto(fechaPropuesta);
+  }, [selId, fechaPropuesta, fechaTocada]);
 
   // TRAER SOLA LA REVISIÓN DEL MECÁNICO. Antes él la escribía en su orden de Taller y aquí había
   // que RE-TECLEARLA: dos formularios para lo mismo. Nadie sabía que tenía que volver a copiarla,
@@ -228,6 +238,21 @@ export default function LiquidacionesView() {
   function pagosDelContrato(contratoId: string) {
     return pagos.filter(p => p.contrato_id === contratoId && p.estado === "Confirmado");
   }
+
+  // Lo que el cliente pagó DESPUÉS del día en que supuestamente se guardó la moto. Si la moto estaba
+  // guardada, casi nunca pasa; si pasa mucho, lo más probable es que se la devolvieron sin registrarlo
+  // (LUIS BERMUDEZ, LIQ-0142: 18 pagos, $1.260.000 después del 22-sep, y la cuenta cortaba el 22-sep).
+  // No frena nada: avisa. Fuera los internos (base adelantada, saldo a favor) y el alquiler de la
+  // prestada, que se paga justamente mientras la suya está guardada.
+  const pagosDespuesDelCorte = sel && fechaEntregaMoto
+    ? pagosDelContrato(sel.contrato_id).filter(p =>
+        (p.fecha ?? "").slice(0, 10) > fechaEntregaMoto && p.valor > 0
+        && esPagoDeCaja(p) && p.tipo_registro !== "alquiler_reemplazo")
+    : [];
+  const plataDespuesDelCorte = pagosDespuesDelCorte.reduce((s, p) => s + p.valor, 0);
+  const avisoPagosDespues = pagosDespuesDelCorte.length > 0
+    ? `Después del ${new Date(fechaEntregaMoto + "T00:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long" })} el cliente pagó $${plataDespuesDelCorte.toLocaleString("es-CO")} en ${pagosDespuesDelCorte.length} ${pagosDespuesDelCorte.length === 1 ? "pago" : "pagos"}.`
+    : null;
 
   /** La orden de taller que creó ESTA liquidación (se vincula en `taller_id` al iniciarla). */
   function ordenDe(l: Liquidacion): TallerItem | null {
@@ -303,7 +328,7 @@ export default function LiquidacionesView() {
       setMsg(`Hay ${sinNombre.length === 1 ? "un renglón" : sinNombre.length + " renglones"} con monto pero sin concepto (${sinNombre.map(d => `$${Number(d.monto).toLocaleString("es-CO")}`).join(", ")}). Escríbele qué es, o bórrale el monto — si se deja así, esa plata NO entra a la cuenta.`, true);
       return;
     }
-    if (!confirm(`¿Registrar la revisión de taller y calcular el saldo?\n\nSe le va a cobrar hasta el ${new Date(fechaEntregaMoto + "T00:00:00").toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" })}, que es el día en que se guardó la moto.`)) return;
+    if (!confirm(`¿Registrar la revisión de taller y calcular el saldo?\n\nSe le va a cobrar hasta el ${new Date(fechaEntregaMoto + "T00:00:00").toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" })}, que es el día en que se guardó la moto.${avisoPagosDespues ? `\n\n⚠️ ${avisoPagosDespues} ¿Seguro que la moto estaba guardada desde ese día?` : ""}`)) return;
     setGuardando(true);
     const danosValidos = danos.filter((d) => d.concepto.trim());
     const totalDanos = danosValidos.reduce((s, d) => s + Number(d.monto), 0);
@@ -343,7 +368,7 @@ export default function LiquidacionesView() {
       prepagadoNoUsado: ajuste.aFavor,
     });
     const deudasAjustadas = desglose.total;
-    const { error } = await registrarRevisionTaller(sel.id, obsT, danosValidos, totalDanos, desglose.renglones, deudasAjustadas);
+    const { error } = await registrarRevisionTaller(sel.id, obsT, danosValidos, totalDanos, desglose.renglones, deudasAjustadas, fechaEntregaMoto);
     // Lo que le pertenece sale de `plataQueEsDelCliente` — la MISMA función que usa la ventana de
     // proyección. Antes esta pantalla hacía su propia suma aparte, y leía `ahorro_inicial`: un
     // campo revuelto que la migración de COSTA dejó en CERO en 64 contratos (a esos no se les
@@ -785,13 +810,20 @@ export default function LiquidacionesView() {
                     ¿Qué día se guardó la moto?
                   </label>
                   <input type="date" value={fechaEntregaMoto} max={hoyISO()}
-                    onChange={e => setFechaEntregaMoto(e.target.value)}
-                    style={{ ...inputStyle, marginBottom: 6 }} />
+                    onChange={e => { setFechaEntregaMoto(e.target.value); setFechaTocada(true); }}
+                    style={{ ...inputStyle, marginBottom: 6, boxSizing: "border-box" }} />
                   <div style={{ fontSize: 12, color: fechaEntregaMoto ? "var(--accent-ink)" : "var(--warn-ink)", lineHeight: 1.5 }}>
                     {fechaEntregaMoto
                       ? <>Se le cobra <strong>hasta ese día</strong>. Los días que la moto lleva en la bodega no se le cobran.</>
-                      : <>No hay recepción registrada para esta moto, así que <strong>hay que escribir la fecha</strong>. Sin ella no se puede calcular: es hasta ahí que se le cobra.</>}
+                      : devueltaEl
+                        ? <>Lo último registrado de esta moto es que <strong>se le devolvió al cliente el {new Date(devueltaEl + "T00:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })}</strong>, y después no hay registro de que volviera. <strong>Escribe el día en que volvió a la empresa</strong>: sin esa fecha no se puede calcular.</>
+                        : <>No hay recepción registrada para esta moto, así que <strong>hay que escribir la fecha</strong>. Sin ella no se puede calcular: es hasta ahí que se le cobra.</>}
                   </div>
+                  {avisoPagosDespues && (
+                    <div style={{ marginTop: 8, padding: "8px 12px", borderRadius: 8, background: "var(--warn-soft)", color: "var(--warn-ink)", border: "1px solid var(--warn-line)", fontSize: 12, lineHeight: 1.5 }}>
+                      ⚠️ <strong>{avisoPagosDespues}</strong> Si la moto de verdad estaba guardada desde ese día, sigue. Si se la devolvieron y no quedó registrado, la fecha es otra.
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ fontWeight: 700, marginBottom: 12 }}>Revisión de taller</div>

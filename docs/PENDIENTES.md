@@ -31,6 +31,18 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 >     Se ponen al día solas con su próximo pago al acuerdo.
 >   · 10 deudas de acuerdos **cumplidos sin lista**, $3.345.500, **una por una** con la cuenta de las semanas: DPU30I,
 >     DQL84I, RLT87H, RLZ87H, XYZ53H, XZI04H, XZI12H, XZI17H, XZN22H, XZZ70H.
+>     **Revisadas el 9-dic (solo lectura).** Cuenta: semanas que debía al firmar = exigidas − previas − lo pagado a
+>     semanas; el resto del acuerdo es la deuda. Los 10 acuerdos se pagaron completos.
+>     - 9 deudas ya estaban cobradas por su acuerdo → pagada $0 ($2.536.500). 6 cuadran al peso (DPU30I, RLZ87H,
+>       XYZ53H, XZI04H, XZI17H, XZZ70H); 3 traen en el acuerdo plata de más que falta explicar: RLT87H +$195.000,
+>       DQL84I +$202.000, XZI12H +$155.000 (¿semana siguiente metida en el acuerdo o cobrada dos veces?).
+>     - Plata del cliente: XYZ53H $105.000 abonados directo a la deuda el 19-sep (CMP-260919-1320) → saldo a favor;
+>       XZI17H $28.000 de saldo a favor tragados el 5-nov (es el 961b0e5c de la barrida del 10-nov) → se devuelven.
+>     - XZN22H ($809.000) **no cuadra**: debía $295.000 de semanas + $809.000 de deuda y el acuerdo fue de $901.500.
+>       Quieta hasta revisarla.
+>     - [ ] El dueño eligió «las 9 y las 2». Bloque listo (`correccion-sin-lista-9dic.sql` en las notas compartidas):
+>       parte A con huella y foto de la plata (exactamente 4 cifras), parte B quita el movimiento vacío de XZI17H como
+>       con LUIS y RAFAEL. Se corre después de las 6 p. m. y después del de la flota; falta medir.
 > - [ ] 💻 Preguntarle al dueño, de a uno, por dos huecos del motor:
 >   (a) con dos acuerdos en el mismo contrato, el recuento de cuotas toma uno sin orden (8 contratos tienen uno cumplido
 >   y otro activo; hasta hoy salió bien);
@@ -654,6 +666,10 @@ Lo que está afectando cifras reales de clientes en este momento.
   217f06f6 $40.500 · 5b2f4f0d $30.000 · 961b0e5c $28.000 · e40b4562 $5.000 (4 de ellos tienen deudas editadas a
   mano, que también descuadran: revisar uno por uno). Falta: arreglar el filtro (solo `pendiente`) con su prueba,
   y decidir con el dueño qué se les devuelve.
+  **9-dic:** cf28defc (DPU30I) NO tiene pago doble: los $98.000 bajaron la deuda y 10 minutos después alguien la editó
+  a mano (era de $492.000) y la dejó en $394.000 ya descontándolos; eso es lo que entró al acuerdo. 961b0e5c
+  (XZI17H): el dueño eligió devolver los $28.000 (bloque de los acuerdos sin lista). Quedan 217f06f6, 5b2f4f0d,
+  e40b4562 y RMM66H.
   **14-nov:** sin casos nuevos desde el 10-nov, pero el filtro sigue igual (`usePagos.ts:565`, `.neq("estado",
   "pagada")`). Hoy 11 contratos activos o suspendidos tienen saldo a favor y solo deudas dentro de un acuerdo: si se
   usa el botón un día en que deben, se pierden hasta unos $779.000 (DPU50I $246.000 · YAL63H $202.000 · RMY52H

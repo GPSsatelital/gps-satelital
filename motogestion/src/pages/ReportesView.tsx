@@ -52,6 +52,7 @@ import { FlotaMotos, FlotaGuardadas } from "../components/reportes/FlotaReportes
 import { CobranzaCartera, CobranzaAcuerdos, type FilaReparto } from "../components/reportes/CobranzaReportes";
 import { useRodadosPorDeuda } from "../hooks/useRodadosPorDeuda";
 import { EquipoNomina, EquipoVisitas, type CeldaSemana, type DatosNomina, type DatosVisitas } from "../components/reportes/EquipoReportes";
+import EquipoEvaluacion from "../components/reportes/EquipoEvaluacion";
 import DescargarSeccion, { type SepararPor } from "../components/reportes/DescargarSeccion";
 import { informeSociosHTML, type DatosInforme, type SeccionInforme } from "../utils/informeSocios";
 import ResumenReportes, { type FilaEstado, plata as plataT } from "../components/reportes/ResumenReportes";
@@ -208,7 +209,7 @@ function resultadoDeVisita(v: { estado: string; resultado: string | null }, esta
 /** A qué parte del informe para los socios corresponde cada pestaña (llega marcada en el PDF). */
 const SECCION_DE_TAB: Record<Tab, SeccionInforme> = {
   resumen: "resumen", cartera: "cobranza", convenios: "cobranza", grupos: "portafolios", admins: "portafolios", cruzado: "portafolios",
-  nomina: "equipo", visitas: "equipo", flota: "flota", guardadas: "flota", entregas: "flota",
+  nomina: "equipo", visitas: "equipo", evaluacion: "equipo", flota: "flota", guardadas: "flota", entregas: "flota",
 };
 
 /** Desde cuándo se muestran las semanas de cada cobrador (ver `semanasTendencia`). */
@@ -2947,11 +2948,12 @@ export default function ReportesView({ onNavigate }: Props) {
       </div>
 
       {/* El menú: 5 secciones por la pregunta que responden, y sus partes (rediseño 2-oct). */}
-      <MenuReportes tab={tab} onTab={setTab} />
+      <MenuReportes tab={tab} onTab={setTab} conEvaluacion={esAdmin} />
 
       {/* La barra de filtros: período, grupo y cobrador mandan sobre todo lo de abajo. En las pestañas
-          que son "foto de hoy" (o tienen su propio selector, como Nómina) se dice en vez de mostrarla. */}
-      {(
+          que son "foto de hoy" (o tienen su propio selector, como Nómina) se dice en vez de mostrarla. La Evaluación no
+          la lleva: va por semana, con sus propias fichas, y período, grupo o cobrador no le cambian nada. */}
+      {tab !== "evaluacion" && (
         <BarraFiltros
           isMobile={isMobile}
           periodo={rango}
@@ -3171,6 +3173,9 @@ export default function ReportesView({ onNavigate }: Props) {
           compacto={isMobile}
         />
       )}
+
+      {/* ── EQUIPO · EVALUACIÓN (migs 224 y 229): la hoja semanal de los supervisores. Solo ADMIN y AP (D-093). ── */}
+      {tab === "evaluacion" && esAdmin && (<EquipoEvaluacion isMobile={isMobile} puedeDescargar={puedeExportar} />)}
 
       {/* ── EQUIPO · VISITAS (rediseño 2-oct): cuántas, resultado, quién, entregas y evidencia ── */}
       {tab === "visitas" && (

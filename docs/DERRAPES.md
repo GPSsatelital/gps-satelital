@@ -742,3 +742,5 @@ de 600 líneas de SQL no lo lee nadie.
 pagos siguieron entrando y el único con plata al acuerdo (NHT24I) quedó bien.
 **Qué lo evita ahora:** antes de pegar un bloque que toca plata, miro la fecha y la hora (`date`). Si es lunes o
 miércoles antes de las 6, el bloque no se pega todavía: se dice que está listo y a qué hora se puede correr.
+O el bloque trae su propia guarda de hora al principio: si se corre lunes o miércoles antes de las 6, se detiene
+sin tocar nada. La corrección de la flota del 9-dic ya la trae.

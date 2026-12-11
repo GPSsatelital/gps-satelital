@@ -24,6 +24,10 @@ el mismo commit que cierra cada tarea.
   deudas desde el 14-nov, ninguno perdido). A JERMIN (RMY17H) se le devolvieron $5.000 como saldo a favor.
 - **11-dic: la «entrega voluntaria» ya se guarda con su contrato y su cliente** (publicado). Y de las 16 deudas
   colgadas en acuerdos pagados queda 1 (XZN22H). El P0 «tiempo rodado dos veces» quedó cerrado y medido.
+- **11-dic: publicado el candado de los mensajes (D-072)**, que estaba en la rama `trabajo/candado-mensajes` desde
+  el 9-dic. Comprobado en la app local a 375px sin mandar mensajes reales: la ventana «Enviando mensaje… a {cliente}»
+  tapa la pantalla, el doble toque sale una sola vez, a los 30 s avisa y deja cerrar, y cerrada sigue frenando el
+  mismo mensaje. 🔲 Ver el primer envío real desde un celular.
 - **El 9-dic se publicó todo de una, antes de las 6 p. m., por decisión del dueño** («publiquemos todo
   de una antes de las 6»; era miércoles, día de pago: ver DECISIONES D-107). Quedó en `main` (2f780b9 y 05c9fb5) y en
   la base, comprobado uno por uno:
@@ -50,7 +54,7 @@ el mismo commit que cierra cada tarea.
 
 Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transferencias que llegaron tarde, mejoras del
 1-dic) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
-7-nov), junto con la parte 2 del taller · el **candado de los mensajes** (rama `trabajo/candado-mensajes`) · los P0
+7-nov), junto con la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**

@@ -2196,6 +2196,14 @@ el vehículo.)*
 
 ## P4 — Limpieza y optimización
 
+- [ ] 💻 **(11-dic) EL RESPALDO DE LA MEMORIA COPIA DE UNA CARPETA VIEJA** (sin aprobar). `npm run cierre` llama a
+  `motogestion/scripts/respaldar-memoria.mjs`, que si existe la carpeta `memoria-claude/` (la del disco P:, quieta
+  desde el 30-oct) copia de ESA y no de la memoria que se usa hoy (`~/.claude/projects/…/memory`). Medido el 9-dic:
+  la viva tiene 216 archivos, la vieja 142 y `docs/memoria/` 181; `MEMORY.md` de la viva 129 líneas, el respaldo 115.
+  O sea: el respaldo de las últimas 6 semanas no se está haciendo. Arreglo: que el respaldo use la memoria viva
+  (o borrar `memoria-claude/`, con permiso). Ojo: `docs/memoria/` NO se sube a GitHub (regla del dueño); por eso el
+  cierre siempre marca «archivos sin commitear» y eso es esperado.
+
 - [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió cuatro migraciones
   (226, 227, 231 y la 240 el 9-dic): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
   `aplicada_por` (mig 168) lo lee como json y revienta. Arreglo de una línea: leerlo con `nullif(…, '')` antes de

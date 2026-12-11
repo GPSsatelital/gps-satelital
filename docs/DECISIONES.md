@@ -2033,3 +2033,36 @@ resta solo).
 **Dónde vive:** `main` (2f780b9, 05c9fb5); las migraciones en `motogestion/supabase/`; los bloques de corrección, en el
 rastro de cada contrato (`contratos_auditoria` y una nota en Gestiones a nombre de FREDY).
 **Reemplaza a:** —
+
+### D-108 · 11-dic-2026 · CESAR ESCUDERO (ZHO34G): 9 semanas rodadas, el saldo de apertura real, y vuelve a pagar su semana desde el lunes 14-dic
+**De dónde sale:** CESAR (ZHO34G, RASTREADOR, supervisor CARLOS ALVAREZ) estaba en pausa desde el 21-sep (D-007,
+«dejalos quietos»), igual que RAMON (D-102). El 11-dic el dueño lo sacó de la pausa: «sale como si ya hubiera
+terminado». Medido ese día: la migración del 29-ago le contó como pagadas las 118 semanas desde la entrega
+(25-may-2024), sin descontar las 9 de incapacidad, contra las 104 del contrato. Además le cargó $330.000 de saldo de
+apertura. La app lo daba por terminado y no le pedía semana: sus 7 pagos del 4-sep al 10-dic ($1.400.000) pagaron los
+$330.000 y el resto ($1.070.000) quedó como saldo a favor. La pantalla le decía a todos que debía $0.
+**Datos del dueño:** entrega el 25-may-2024; contrato de 24 meses; 63 días (9 semanas) de incapacidad que se ruedan al
+final; **con ese tiempo ya rodado, al 31-ago (día de la migración) debía $2.475.000**; de ahí en adelante, las cuentas
+son las del sistema.
+**Qué se decidió («que siga pagando sus 195 hasta que ya termine»):**
+1. **9 semanas rodadas al final**: fin del contrato el 27-jul-2026; 104 de 104 pagadas (antes 118 de 104).
+2. **El saldo de apertura queda en $2.475.000, partido en dos renglones:** el de la migración pasa de $330.000 a
+   $1.400.000 y queda pagado con sus 7 pagos; el resto, **$1.075.000, es una deuda nueva creada el 11-dic**. Los
+   $1.070.000 de saldo a favor pasan a la deuda (montos, fechas y folios de los pagos no cambian).
+3. **Lo atrasado no se le cobra de golpe:** desde el lunes 14-dic paga su semana de $195.000 (las «semanas de más» de
+   D-026) hasta quedar en $0: 5 semanas de $195.000 y una de $100.000, el 18-ene-2027 si paga cada lunes. Si un lunes
+   no paga, el martes está en gabela y el miércoles en mora, como cualquiera.
+**Por qué la deuda va en dos renglones:** las semanas de más se empiezan a contar desde que nace la deuda viva más
+vieja. Con toda la deuda fechada el 29-ago, la app le contaba los 15 lunes que ya pasaron y lo mandaba a Recolección
+con 53 días en mora. Con el resto naciendo el 11-dic, el conteo arranca el lunes 14-dic. La otra opción (cobrarle ya
+los $1.075.000) se le mostró al dueño y eligió esta.
+**Lo que no cambia:** el ahorro de apertura ($754.000), la cuota de $195.000, la moto, el supervisor, ningún otro
+cliente, ningún código, ni la vitrina de ZALA.
+**Dónde vive:** un bloque SQL que corrió el dueño en el editor de Supabase el 11-dic, con guardas antes y después.
+Quedó en el rastro del contrato (`contratos_auditoria`, 13 notas «corrección D-108» a nombre de FREDY, 4 de ellas en
+las deudas). Medido después: al día, debe hoy $0, próximo pago lun 14-dic $195.000, saldo a favor $0. Prueba espejo de
+ZALA: 0 diferencias en 361 contratos.
+**Queda abierto:** el libro de semanas de CESAR avisa que tiene 9 semanas rodadas sin fechas anotadas (la incapacidad
+fue antes del sistema; no cambia ninguna cuenta). `calcular_rodado_por_deuda` deja rodar con pagadas ≥ total y ahora
+CESAR cumple esa condición: no usar «Rodar» con él. La tecnomecánica de ZHO34G figura vencida desde el 16-may-2026.
+**Reemplaza a:** D-007 solo para CESAR (sale de la pausa).

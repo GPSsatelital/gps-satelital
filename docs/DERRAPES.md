@@ -867,3 +867,15 @@ busqué antes de escribir una migración que se hace pasar por otros usuarios.
 '{}', true)` antes de anotarse, como la 240; (2) el ensayo es la migración ENTERA con `commit` cambiado por `rollback`,
 no un pedazo. La columna frágil sigue en PENDIENTES (P4, «quitar la trampa de los claims», sin aprobar); no se
 cambió de paso.
+
+### 11-dic-2026 · Le confirmé el caso de CESAR (ZHO34G) en el idioma de la base y tuvo que pedir «EXPLICALO MEJOR»
+**Lo que hice:** el dueño me dio los datos de CESAR (entrega, 9 semanas de incapacidad, $2.475.000 al 31-ago) y me
+preguntó si había entendido. Le contesté con lo que yo había medido: semanas previas, pagadas contra el total,
+exoneradas.
+**Lo que era verdad:** la regla 1 de «no romper lo que ya funciona» (CLAUDE.md) pide explicar en palabras sencillas y
+con un ejemplo concreto, y si el dueño no entiende, el problema es la explicación. Contestó «EXPLICALO MEJOR».
+**Por qué me equivoqué:** venía de medir tablas y le hablé en el idioma de las tablas, no en el de su negocio.
+**Quién lo cazó:** el dueño.
+**Qué lo evita ahora:** el caso de un cliente se explica con una línea de tiempo de SUS fechas (entrega, incapacidad,
+migración, hoy) y con lo que va a pagar cada lunes; los nombres de campos no salen en la explicación. Eso fue lo que
+funcionó la segunda vez y lo que llevó a la decisión (D-108).

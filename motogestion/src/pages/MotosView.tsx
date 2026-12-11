@@ -29,6 +29,7 @@ import { calcularEstadoCartera, cuotaConvenioDelPeriodo } from "../utils/cicloPa
 import { elegirConvenioPorCobrar } from "../utils/convenioPorCobrar";
 import { razonParaInmovilizar, motivoNoInmovilizable, RAZON_INMOVILIZAR_LABEL, MULTA_RECOLECCION, VALOR_LAVADA } from "../utils/inmovilizacion";
 import PreguntasRecepcion from "../components/PreguntasRecepcion";
+import { contratoParaRecepcion } from "../utils/recepcionDelContrato";
 import ModalResolverTiempoFueraServicio from "../components/ModalResolverTiempoFueraServicio";
 import Placa from "../components/Placa";
 import ModalRecoleccion from "../components/ModalRecoleccion";
@@ -510,8 +511,11 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     if (!confirm(`¿Registrar la recepción de la moto ${selectedMoto.placa}? Esto puede suspender el contrato activo.`)) return;
     setGuardando(true);
     const fotosUrls = await subirFotosRecepcion(selectedMoto.id);
+    const duenoRec = contratoParaRecepcion(selectedMoto.id, contratos);
     const { error, aviso } = await registrarRecepcion({
       moto_id: selectedMoto.id,
+      contrato_id: duenoRec?.id,
+      cliente_id: duenoRec?.cliente_id,
       motivo: formRec.motivo,
       condicion_general: formRec.condicion_general,
       descripcion_danos: formRec.descripcion_danos || undefined,

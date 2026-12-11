@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  recepcionDelContrato, entradaVigente, diaDeLaRecepcion,
+  recepcionDelContrato, entradaVigente, diaDeLaRecepcion, contratoParaRecepcion,
   type RecepcionMin, type ContratoMin, type RecepcionConDestino,
 } from "./recepcionDelContrato";
 
@@ -171,5 +171,38 @@ describe("diaDeLaRecepcion — el día en hora de Colombia", () => {
   });
   it("a mediodía no cambia nada", () => {
     expect(diaDeLaRecepcion({ created_at: "2026-09-22T17:00:00Z" })).toBe("2026-09-22");
+  });
+});
+
+describe("contratoParaRecepcion — la recepción nace diciendo de quién es (11-dic)", () => {
+  // Las 5 entregas voluntarias desde el 1-nov se guardaron sin contrato ni cliente desde la ficha de
+  // la moto. Ahora se guardan pegadas al contrato que tiene la moto.
+  const ACTIVO = { id: "c-activo", cliente_id: "cli-activo", moto_id: MOTO, fecha_entrega: "2026-08-10", estado: "Activo" };
+  const SUSP_VIEJO = { id: "c-susp-viejo", cliente_id: "cli-1", moto_id: MOTO, fecha_entrega: "2025-10-25", estado: "Suspendido" };
+  const SUSP_NUEVO = { id: "c-susp-nuevo", cliente_id: "cli-2", moto_id: MOTO, fecha_entrega: "2026-06-01", estado: "Suspendido" };
+  const FINALIZADO = { id: "c-fin", cliente_id: "cli-3", moto_id: MOTO, fecha_entrega: "2026-09-01", estado: "Finalizado" };
+  const DE_OTRA_MOTO = { id: "c-otra", cliente_id: "cli-4", moto_id: "otra-moto", fecha_entrega: "2026-09-01", estado: "Activo" };
+
+  it("el contrato Activo de esa moto gana", () => {
+    expect(contratoParaRecepcion(MOTO, [SUSP_NUEVO, FINALIZADO, ACTIVO, DE_OTRA_MOTO])).toBe(ACTIVO);
+  });
+
+  it("sin Activo, el Suspendido más reciente", () => {
+    expect(contratoParaRecepcion(MOTO, [SUSP_VIEJO, SUSP_NUEVO, FINALIZADO])).toBe(SUSP_NUEVO);
+  });
+
+  it("sin Activo ni Suspendido (moto nueva o devuelta) no es de nadie: se guarda como antes", () => {
+    expect(contratoParaRecepcion(MOTO, [FINALIZADO, DE_OTRA_MOTO])).toBeNull();
+    expect(contratoParaRecepcion(MOTO, [])).toBeNull();
+  });
+
+  it("la recepción guardada así es del contrato que tiene la moto y NO del dueño anterior", () => {
+    // Moto reasignada: el viejo quedó suspendido y el nuevo la tiene activa.
+    const VIEJO = { ...SUSP_VIEJO };
+    const NUEVO = { ...ACTIVO };
+    const dueno = contratoParaRecepcion(MOTO, [VIEJO, NUEVO])!;
+    const r = rec({ created_at: "2026-12-10T15:00:00Z", contrato_id: dueno.id, cliente_id: dueno.cliente_id });
+    expect(recepcionDelContrato([r], NUEVO, [VIEJO, NUEVO])).toBe(r);
+    expect(recepcionDelContrato([r], VIEJO, [VIEJO, NUEVO])).toBeNull();
   });
 });

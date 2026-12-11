@@ -110,6 +110,27 @@ export function entradaVigente<T extends RecepcionConDestino>(
 }
 
 /**
+ * ¿DE QUIÉN ES LA RECEPCIÓN QUE SE ESTÁ GUARDANDO? — del contrato que tiene la moto hoy: el Activo
+ * y, si no hay, el Suspendido más reciente. Sin ninguno (moto nueva o sin dueño) no es de nadie y se
+ * guarda como antes. Así nace diciendo de quién es y nadie tiene que adivinarlo al leerla: el
+ * formulario de la ficha de la moto las guardaba sin contrato ni cliente (11-dic: las 5 entregas
+ * voluntarias desde el 1-nov), y en una moto que pasó de un cliente a otro adivinar corre la fecha
+ * de corte.
+ */
+export function contratoParaRecepcion<C extends ContratoMin & { estado: string }>(
+  motoId: string,
+  contratos: C[],
+): C | null {
+  const deLaMoto = contratos.filter(c => c.moto_id === motoId);
+  const activo = deLaMoto.find(c => c.estado === "Activo");
+  if (activo) return activo;
+  const suspendidos = deLaMoto
+    .filter(c => c.estado === "Suspendido")
+    .sort((a, b) => (b.fecha_entrega ?? "").localeCompare(a.fecha_entrega ?? ""));
+  return suspendidos[0] ?? null;
+}
+
+/**
  * De todos los contratos que han tenido esa moto, cuál la tenía en una fecha dada: el de
  * `fecha_entrega` más reciente que ya había ocurrido. Si ninguno la tenía todavía, devuelve null
  * (una recepción anterior a la primera entrega no es de nadie).

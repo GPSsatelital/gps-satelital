@@ -22,6 +22,8 @@ el mismo commit que cierra cada tarea.
   contratos).
 - **11-dic: el P0 «aplicar saldo a favor se traga la plata» quedó cerrado y medido** (el candado vive; 78 pagos a
   deudas desde el 14-nov, ninguno perdido). A JERMIN (RMY17H) se le devolvieron $5.000 como saldo a favor.
+- **11-dic: la «entrega voluntaria» ya se guarda con su contrato y su cliente** (publicado). Y de las 16 deudas
+  colgadas en acuerdos pagados queda 1 (XZN22H).
 - **El 9-dic se publicó todo de una, antes de las 6 p. m., por decisión del dueño** («publiquemos todo
   de una antes de las 6»; era miércoles, día de pago: ver DECISIONES D-107). Quedó en `main` (2f780b9 y 05c9fb5) y en
   la base, comprobado uno por uno:
@@ -851,7 +853,10 @@ Lo que está afectando cifras reales de clientes en este momento.
   GABRIEL (IEW91I) $40.500 y LUIS EDUARDO (DQF58I) $1.000, más XZI17H $28.000 (bloque sin lista). JESUS (RMU62H)
   $30.000 y OMAR $28.000 **no**: pagaron multas de recogidas reales (regla: borrar una deuda ya pagada no cambia lo
   que debe; solo se devuelve si se le vuelve a cobrar lo mismo). DURIS (RMZ48H) sí debía el alquiler: solo una nota.
-- [ ] 🔍 **16 DEUDAS «DENTRO DEL ACUERDO» CON EL ACUERDO YA PAGADO** (medido el 10-nov): siguen `en_convenio` con
+- [x] ✅ **(11-dic) MEDIDO: de 16 queda 1**, XZN22H $809.000 (ya está en «ESPERANDO A FREDY»: no cuadra). Las demás
+  deudas `en_convenio` con plata están en acuerdos activos (38, $14.876.200) o incumplidos (11, $4.010.000; 8 con el
+  contrato suspendido): no son este defecto. *(Registro:)*
+  🔍 **16 DEUDAS «DENTRO DEL ACUERDO» CON EL ACUERDO YA PAGADO** (medido el 10-nov): siguen `en_convenio` con
   $3.611.000 pendientes aunque su acuerdo está `cumplido`. No le cobran a nadie (Cartera, Cobro Diario y la
   liquidación solo cuentan las `pendiente`), pero la ficha las muestra como pendientes y son las que dejan la puerta
   de arriba abierta. Además, el motor llegó a abonarle directo a una de ellas (JAIDER, $8.000 el 13-sep), que el
@@ -1005,7 +1010,14 @@ Lo que está afectando cifras reales de clientes en este momento.
   KELVIN SALAZAR −$2.607.000 · ELIO QUIROGA −$2.164.500 · JAIDER HERNANDEZ −$1.656.000. Y dos **a
   favor del cliente** sin papel firmado: BLEIMER CASTELLANO +$959.000 · ERLEY BASTOS +$851.000.
 
-- [ ] 💻 **La recepción real de una entrega queda huérfana y una administrativa le gana la fecha.**
+- [x] ✅ **(11-dic) LAS DOS PARTES HECHAS.** (b) la fecha: D-104 (9-dic), gana la primera entrada después de la última
+  devolución. (a) medido el 11-dic: desde el 1-nov las 5 «entregas voluntarias» se guardaron sin contrato ni cliente
+  (las otras 175 recepciones, de las otras 5 puertas, sí). La causa: el formulario de recepción de la ficha de la moto
+  (`MotosView`) no los pasaba. Arreglado y publicado con el sí del dueño: se guarda pegada al contrato que tiene la
+  moto (el Activo; si no hay, el Suspendido más reciente; sin ninguno, como antes) — `contratoParaRecepcion()` en
+  `recepcionDelContrato.ts`, 4 pruebas. Las 5 viejas no se tocaron: la lectura ya les asigna el dueño.
+  🔲 Medir que la próxima entrega voluntaria real quede con su contrato. *(Registro:)*
+  💻 **La recepción real de una entrega queda huérfana y una administrativa le gana la fecha.**
   Mismo caso: la entrega de JORDAN (22-sep, `entrega_voluntaria`, con sus 6 fotos) se guardó **sin
   `contrato_id` ni `cliente_id`**, y al iniciar la liquidación se creó otra (`motivo: liquidacion`)
   con la fecha de HOY. `recepcionDelContrato()` toma **la más reciente** → el corte se corrió del 21

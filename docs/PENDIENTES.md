@@ -8,7 +8,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **11-dic-2026** (CESAR ESCUDERO, ZHO34G, resuelto: ver el tablero y D-108).
+- Última revisión: **11-dic-2026** (CESAR ESCUDERO resuelto, D-108; entrega 2 de la evaluación publicada, D-109).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -17,7 +17,13 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
-- Nada a medias. **11-dic: CESAR ESCUDERO (ZHO34G) resuelto y medido** (D-108): ya no sale como terminado; queda
+- Nada a medias (cierre del 11-dic). **Para arrancar la próxima sesión:** el acta de entrega y recibo, junto con la
+  parte 2 del taller de Johan (ver SIGUIENTE). Se lo propuse al dueño al cerrar y todavía no lo aprobó.
+- **11-dic: publicada la entrega 2 de la evaluación de supervisores** (D-109, mig 241 corrida, commit 62b0870):
+  transferencias que la foto del domingo no vio, en azul y sin cambiar el % oficial, y semanas seguidas sin recoger
+  por placa. La semana 23-29 cuadra con el informe del 1-dic salvo 6 transferencias registradas después ($384.000).
+  Comprobada a 375px, en el computador y en la hoja A4.
+- **11-dic: CESAR ESCUDERO (ZHO34G) resuelto y medido** (D-108): ya no sale como terminado; queda
   al día y debe $1.075.000, que paga a $195.000 por semana desde el lunes 14-dic. Prueba espejo de ZALA en 0 (361
   contratos).
 - **11-dic: el P0 «aplicar saldo a favor se traga la plata» quedó cerrado y medido** (el candado vive; 78 pagos a

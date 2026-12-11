@@ -20,6 +20,8 @@ el mismo commit que cierra cada tarea.
 - Nada a medias. **11-dic: CESAR ESCUDERO (ZHO34G) resuelto y medido** (D-108): ya no sale como terminado; queda
   al día y debe $1.075.000, que paga a $195.000 por semana desde el lunes 14-dic. Prueba espejo de ZALA en 0 (361
   contratos).
+- **11-dic: el P0 «aplicar saldo a favor se traga la plata» quedó cerrado y medido** (el candado vive; 78 pagos a
+  deudas desde el 14-nov, ninguno perdido). A JERMIN (RMY17H) se le devolvieron $5.000 como saldo a favor.
 - **El 9-dic se publicó todo de una, antes de las 6 p. m., por decisión del dueño** («publiquemos todo
   de una antes de las 6»; era miércoles, día de pago: ver DECISIONES D-107). Quedó en `main` (2f780b9 y 05c9fb5) y en
   la base, comprobado uno por uno:
@@ -816,7 +818,14 @@ Lo que está afectando cifras reales de clientes en este momento.
   mes se pasa de 250 GB, Supabase cobra US$0,09 por GB de más en vez de apagar la app** (un mes como octubre: unos
   US$6). **Ya no hay riesgo de bloqueo.** Siguen abiertos: un solo respaldo completo de archivos por ciclo (ahora para
   no pagar de más), lo de ZALA (datos personales) y lo de la app (P4).
-- [ ] 💻 🔴 **«APLICAR SALDO A FAVOR» SE TRAGA LA PLATA SI LA ÚNICA DEUDA ESTÁ DENTRO DE UN ACUERDO** (medido el
+- [x] ✅ **(11-dic) CERRADO, medido en la base:** el candado (mig 239) está puesto desde el 9-dic a las 5:48 p. m.; de
+  78 pagos a deudas confirmados desde el 14-nov ($3.362.500), ninguno cayó en un contrato sin deuda donde bajar. El
+  último de la barrida, **RMY17H (JERMIN ZAMBRANO, e40b4562, $5.000)**, no fue el botón: abonó $5.000 el 4-ago a la
+  deuda de la migración y la corrección a mano del 31-ago (515.000 → 485.000) borró el abono; el acuerdo del 3-sep se
+  armó sobre $485.000. Con el sí del dueño se le devolvieron como saldo a favor (regla de D-107): pago 785cd084 de
+  «$5.000 a la deuda» a «$5.000 a favor», saldo $5.000 → $10.000 (app y ZALA), debe hoy $340.000 sin cambio, deudas
+  sin tocar, línea en el rastro y nota en Gestiones.
+  🔴 **«APLICAR SALDO A FAVOR» SE TRAGA LA PLATA SI LA ÚNICA DEUDA ESTÁ DENTRO DE UN ACUERDO** (medido el
   10-nov, al preparar la liquidación de JAIDER FERRER, YAC80H). `aplicarSaldoFavor()` (`usePagos.ts`) busca deudas
   con `estado <> 'pagada'`, así que cuenta las `en_convenio`; manda el saldo «a la deuda» con reparto explícito,
   pero la base solo baja las `pendiente`. El saldo sale del cliente y no entra a ninguna parte. A JAIDER le pasó
@@ -1661,6 +1670,8 @@ Lo que está afectando cifras reales de clientes en este momento.
   **9-dic (D-106, mig 240):** desde ahora solo el dueño puede editar o borrar deudas, así que no salen casos nuevos.
   El patrón que más perdía abonos: borrar la multa para poder entregar la moto y volverla a crear a mano minutos
   después (DQF58I 18-nov, RMM66H 30-oct y 4-dic). Ya no se puede: la multa se cobra o se le pide al dueño.
+  **11-dic:** RMY17H ($5.000, 31-ago) resuelta: se le devolvieron como saldo a favor (ver el P0 del saldo a favor).
+  Quedan 13.
 
 - [ ] 🧑 **(Oficina) BRADER GUZMAN WATSON (YAL65H, LIQ-0078): mostrarle su estado de cuenta y que firme.**
   Su liquidación ya dice **−$237.500** (recalculada el 8-oct con D-046). El PDF de dos hojas que lo explica

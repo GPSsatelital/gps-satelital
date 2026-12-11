@@ -34,10 +34,9 @@ el mismo commit que cierra cada tarea.
   · ✅ Con el usuario del dueño, la pestaña Deudas muestra el lápiz y «+ Registrar deuda» (IEW91I, 2 deudas, 2 lápices).
 
 **⏭️ SIGUIENTE (en este orden)**
-0. 🧑 **Avisarle a CESAR (ZHO34G) antes del lunes 14-dic**, por su supervisor CARLOS ALVAREZ: desde ese lunes vuelve a
-   pagar $195.000 por semana hasta terminar los $1.075.000 que debe (5 semanas de $195.000 y una de $100.000). Desde
-   septiembre la app le decía que debía $0. Y la tecnomecánica de ZHO34G (y la de ZHO35G) figura vencida desde el
-   16-may-2026: ver si se hizo y no se anotó.
+0. ✅ **(11-dic) A CESAR (ZHO34G) ya le avisaron** (lo dijo el dueño): desde el lunes 14-dic vuelve a pagar $195.000
+   por semana hasta terminar los $1.075.000 (5 semanas de $195.000 y una de $100.000). **Queda:** 🧑 la tecnomecánica
+   de ZHO34G (y la de ZHO35G) figura vencida desde el 16-may-2026: ver si se hizo y no se anotó.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?

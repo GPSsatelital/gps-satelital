@@ -2066,3 +2066,33 @@ ZALA: 0 diferencias en 361 contratos.
 fue antes del sistema; no cambia ninguna cuenta). `calcular_rodado_por_deuda` deja rodar con pagadas ≥ total y ahora
 CESAR cumple esa condición: no usar «Rodar» con él. La tecnomecánica de ZHO34G figura vencida desde el 16-may-2026.
 **Reemplaza a:** D-007 solo para CESAR (sale de la pausa).
+
+### D-109 · 11-dic-2026 · Evaluación de supervisores: las transferencias que la foto no vio van aparte, y cada placa dice cuántas semanas seguidas lleva sin recoger
+**De dónde sale:** las dos mejoras que el dueño pidió en el informe del 1-dic (semana 23-29) y que la pantalla tenía
+que traer. El 11-dic se le mostró el plan con un dibujo; preguntó «¿qué puedes mejorar?», no entendió la primera
+explicación de las tres mejoras y, explicadas más simple, eligió «Sí, las dos».
+**Qué se decidió:**
+1. **Transferencias que entraron después de la foto del domingo**, aparte y en azul: debajo de «parcial», de «no
+   pagaron» y de «no se recogieron» (cuántas motos y por cuánto), más una fila «si se cuentan esas transferencias»
+   debajo del %, y cuántas de las no recogidas pagaban toda la deuda con esa transferencia. **El % oficial no cambia.**
+   Cuentan las transferencias sin confirmar y las que se registraron o se confirmaron después de la foto; solo
+   transferencias, no el efectivo de campo (el mismo criterio del informe del 1-dic).
+2. **Semanas seguidas:** en la lista de no recogidas, cuántos domingos seguidos lleva cada placa ahí; dentro de cada
+   supervisor van primero las que llevan más. Se cuenta desde la semana del 12-oct (la primera con foto del domingo
+   anterior): «7+» quiere decir que viene de antes y no se puede medir más atrás.
+3. La «mejora 3» (guardar la hora en que se confirma cada pago, para medir mejor las semanas viejas) **no se aprobó**.
+**Lo que no cambia:** ninguna cifra que ya mostraba la evaluación (la migración trae una prueba que compara las 10
+semanas antes y después y se frena si cambia algo); quién la ve (solo ADMIN_PRINCIPAL y ADMIN, D-093); ningún pago,
+deuda ni contrato; ZALA no la recibe.
+**Lo que se ve distinto:** filas azules en la tabla del computador, en las tarjetas del celular y en el informe
+impreso. En la lista, la marca «también la semana pasada» se cambia por las semanas seguidas, más la transferencia que
+entró después con «pagaba todo» cuando cubría la deuda. En el informe impreso, la columna «Semana anterior» pasa a
+«Semanas seguidas» y se suma «Transferencia que entró después».
+**Medido:** semana 23-29 contra el informe del 1-dic: mismas 92 placas, mismas semanas seguidas y misma deuda; solo
+cambian 6 transferencias registradas después de sacar el informe ($384.000). En las 10 semanas, $80,8 millones en
+transferencias entraron después de la foto del domingo, casi todas registradas el lunes: el % oficial se queda corto
+cada semana, y la fila azul dice por cuánto.
+**Dónde vive:** `motogestion/supabase/241_evaluacion_transferencias_y_semanas.sql` (copiada de la función viva y con
+guarda de huella; corrida el 11-dic con el visto bueno del dueño); `motogestion/src/hooks/useEvaluacionSemanal.ts`;
+`motogestion/src/components/reportes/EquipoEvaluacion.tsx`.
+**Reemplaza a:** nada; se suma a D-093.

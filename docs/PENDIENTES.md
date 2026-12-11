@@ -52,8 +52,7 @@ el mismo commit que cierra cada tarea.
    Antes se comprobó que todo lo suyo estaba en `main` (la `dpu45i` con otros números de commit, mismo contenido) y que
    no tenían cambios sin guardar; se quitó primero cada enlace a `node_modules` (el principal sigue con sus 170).
 
-Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transferencias que llegaron tarde, mejoras del
-1-dic) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
+Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
 7-nov), junto con la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
@@ -1762,7 +1761,7 @@ Lo que está afectando cifras reales de clientes en este momento.
   hizo con SQL. Va junto con guardar con qué pago se pagó cada deuda (hoy no se sabe, y por eso la historia nueva no
   lo dice). «Aparte, después» (decisión del dueño, 1-dic).
 
-- [ ] 💻 **«EVALUACIÓN» SEMANAL DE SUPERVISORES DENTRO DE LA APP** (pedido del dueño el 18-nov: «que se pueda sacar
+- [x] 💻 **«EVALUACIÓN» SEMANAL DE SUPERVISORES DENTRO DE LA APP** (pedido del dueño el 18-nov: «que se pueda sacar
   semana a semana desde la app», «igual a ese y que podamos seguirlo mejorando»). Es el
   PDF del 18-nov (`Club Moteros - Documentos › 2 Supervisores › 2026-11-18 Resumen evaluacion de cartera`) hecho
   pantalla: Reportes → Equipo → «Evaluación», con la cuenta en la base (una función por lunes, mig 224) leyendo las
@@ -1799,6 +1798,18 @@ Lo que está afectando cifras reales de clientes en este momento.
   recogidas) y **las transferencias de la semana que el domingo todavía no estaban en el sistema** (filas debajo de
   «parcial», de «no pagaron» y del %, y una columna en la lista). Resultado: **64 %** (57 la semana anterior), 73 %
   contando esas transferencias.
+
+  ✅ **11-dic: entrega 2 PUBLICADA (D-109).** Mig 241 corrida (con el visto bueno del dueño): `evaluacion_semana`
+  suma las transferencias que la foto del domingo no tenía y las semanas seguidas de cada placa; lo de antes quedó
+  idéntico en las 10 semanas (la prueba de la migración lo comprobó). En pantalla, celular e informe impreso: filas
+  azules debajo de «parcial», «no pagaron», el % y «no se recogieron», y en la lista las semanas seguidas («7+» si
+  viene de antes del 12-oct) y la transferencia, con «pagaba todo». **Semana 23-29 contra el 1-dic:** mismas 92
+  placas, mismas semanas seguidas y misma deuda; 5 placas traen más transferencia por 6 pagos registrados DESPUÉS de
+  sacar el informe (1-dic 1:32 p. m.): YAL55H $120.000, IEW60I $53.000, DPU52I $56.000, IGC61I $55.000 y RML46H
+  $100.000 = $384.000 ($4.097.000 hoy contra $3.713.000). Por la IGC61I (fecha 29-nov, registrada el 4-dic) BRANDON
+  pasa de 26 a 27 parciales y de 10 a 9 sin pagar. **Medido:** cada semana entran después de la foto entre $1 y $13
+  millones en transferencias (casi todas registradas el lunes); $80,8 millones en las 10 semanas.
+  **Queda (no aprobado):** guardar la hora en que se confirma cada pago (la «mejora 3»).
 
 ### Lista del dueño del 9-dic — lo nuevo (cada una se explica cuando toque hacerla)
 El dueño la pasó el 9-dic: «anota estos pendientes también para hacerlos y dejarlos como los demás para ir definiendo y
@@ -1911,7 +1922,7 @@ con «Módulo de visitas por confirmar» (más abajo).
 - [ ] 🧑💻 **Al recibir los documentos, avisarle al cliente que se le puede cobrar la visita si no sale favorable en el
   proceso de selección.** ⚠️ **Por explicar cuando toque:** si es un texto que dice el funcionario, un papel que firma
   el cliente o algo en la app, y cuánto vale la visita.
-- [ ] 💻 🔴 **IMPORTANTE: contar los pagos ingresados sin confirmar en las evaluaciones de resultado, y que los
+- [x] 💻 🔴 **IMPORTANTE: contar los pagos ingresados sin confirmar en las evaluaciones de resultado, y que los
   funcionarios los vean más claro y siempre a la vista.** Toca la «Evaluación» semanal (P3, arriba), que hoy solo
   cuenta lo confirmado: un pago que la oficina todavía no confirmó deja al cliente como si no hubiera pagado. Del
   pasado no se puede medir cuáles estaban sin confirmar, porque `pagos` no guarda la hora de la confirmación.
@@ -1922,6 +1933,9 @@ con «Módulo de visitas por confirmar» (más abajo).
   confirmó hasta las 2:51 p. m.). La hora de la confirmación se puede sacar de cuándo el pago llenó su semana
   (`cajas_llenadas.created_at`), pero solo para los pagos que llenan una semana. En el informe el dueño eligió verlas
   **aparte**, sin cambiar el % oficial; confirmar con él que la pantalla haga lo mismo.
+  ✅ *(11-dic, D-109)* Confirmado y publicado: la pantalla también las muestra **aparte** (filas azules, «si se cuentan
+  esas transferencias»); el % oficial no cambia. Cuentan las sin confirmar y las registradas o confirmadas después de
+  la foto; solo transferencias.
 - [ ] 🏢 ✅ **Fecha de nacimiento y edad de cada cliente — 22 años o más para ingresar (D-098, 3-dic).** PUBLICADO el
   3-dic, con la 233 corrida ese mismo día (columna, 2 frenos, anotada, 0 clientes de prueba): fecha obligatoria al
   registrar, freno a menores de 22 en la pantalla y en la base, edad en el panel y la ficha, el contrato y la cesión

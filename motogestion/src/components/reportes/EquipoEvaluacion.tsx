@@ -1,4 +1,4 @@
-// EQUIPO · EVALUACIÓN (aprobada por el dueño el 18-nov y el 9-dic-2026; migs 224 y 229).
+// EQUIPO · EVALUACIÓN (aprobada por el dueño el 18-nov, el 9-dic y el 11-dic-2026; migs 224, 229 y 241).
 //
 // La hoja «CARTERA RESUMEN EVALUACIÓN» que el dueño llenaba a mano, sacada de las fotos de cada
 // noche: una semana, una columna por supervisor, las mismas filas de los PDF del 18 y el 25-nov.
@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Download, FileText, RotateCw, ChevronDown } from "lucide-react";
 import { card, plata } from "./ResumenReportes";
 import { ListBox, ItemLista } from "../ListaEstandar";
-import { useEvaluacionSemanal, type Evaluacion, type FilaEvaluacion } from "../../hooks/useEvaluacionSemanal";
+import { useEvaluacionSemanal, NUEVAS_241, type Evaluacion, type FilaEvaluacion } from "../../hooks/useEvaluacionSemanal";
 
 const muted: CSSProperties = { fontSize: 12, color: "var(--muted2)" };
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -38,16 +38,23 @@ type Fila =
       v: (f: FilaEvaluacion) => number | null;
       sub?: (f: FilaEvaluacion) => string;
       esPlata?: boolean; malo?: boolean; menosEsMejor?: boolean; conFlecha?: boolean; sep?: boolean;
+      /** Fila azul (mig 241): lo que la foto del domingo no alcanzó a ver. No sale si la base no la da. */
+      azul?: boolean;
     }
-  | { tipo: "pct" };
+  | { tipo: "pct" }
+  /** El % si se cuentan las transferencias que entraron después (mig 241). Aproximado. */
+  | { tipo: "pct_si" };
 
 const FILAS: Fila[] = [
   { tipo: "dato", n: "1", q: "Vehículos asignados", x: "abajo: en la calle · guardadas", v: f => f.asig, sub: f => `${f.calle} · ${f.guard}` },
   { tipo: "dato", n: "", q: "Les tocaba pagar esta semana", x: "la base del %", v: f => f.base },
   { tipo: "dato", n: "2", q: "Pagaron completo", x: "el domingo quedaron al día", v: f => f.comp },
   { tipo: "dato", n: "3", q: "Pagaron parcial", x: "abonaron, pero siguen debiendo", v: f => f.parc },
-  { tipo: "dato", n: "4", q: "No pagaron", x: "ni un peso en la semana", v: f => f.nop, sep: true },
+  { tipo: "dato", n: "", q: "↳ transferencia que entró después", x: "cuántas motos · por cuánto", v: f => f.parc_sc, sub: f => (f.parc_sc ? plata(f.parc_sc_plata ?? 0) : ""), azul: true },
+  { tipo: "dato", n: "4", q: "No pagaron", x: "ni un peso en la semana", v: f => f.nop },
+  { tipo: "dato", n: "", q: "↳ transferencia que entró después", x: "de antes de la semana: las de la semana ya cuentan como parcial", v: f => f.nop_sc, sub: f => (f.nop_sc ? plata(f.nop_sc_plata ?? 0) : ""), azul: true, sep: true },
   { tipo: "pct" },
+  { tipo: "pct_si" },
   { tipo: "dato", n: "5", q: "Vehículos inmovilizados", x: "entraron a guardar esta semana", v: f => f.inmov, sub: f => `siguen ${f.siguen}` },
   { tipo: "dato", n: "6", q: "Inmovilizados de semanas anteriores", x: "ya guardados el domingo anterior", v: f => f.ant },
   { tipo: "dato", n: "7", q: "Reentregados durante la semana", x: "volvieron a la calle", v: f => f.reent },
@@ -62,6 +69,8 @@ const FILAS: Fila[] = [
   { tipo: "dato", n: "", q: "Pagaron y salieron de Recolección", v: f => f.rec_pag },
   { tipo: "dato", n: "", q: "Les dieron plazo extra", v: f => f.rec_plazo },
   { tipo: "dato", n: "", q: "No se recogieron", x: "el domingo seguían en la calle debiendo", v: f => f.rec_no, malo: true, menosEsMejor: true, conFlecha: true },
+  { tipo: "dato", n: "", q: "↳ transferencia que entró después", x: "cuántas · por cuánto", v: f => f.rec_no_tarde, sub: f => (f.rec_no_tarde ? plata(f.rec_no_tarde_plata ?? 0) : ""), azul: true },
+  { tipo: "dato", n: "", q: "↳ y con ella pagaban toda la deuda", x: "el domingo el sistema todavía no lo sabía", v: f => f.rec_no_cubre, azul: true },
   { tipo: "dato", n: "", q: "Lo que deben esas motos", x: "cuotas + acuerdo + deudas", v: f => f.rec_plata, esPlata: true },
   { tipo: "dato", n: "", q: "Hasta 7 días en mora", x: "de las que no se recogieron", v: f => f.rec_b1 },
   { tipo: "dato", n: "", q: "8 a 14 días en mora", v: f => f.rec_b2 },
@@ -83,6 +92,10 @@ const COMO_SE_CONTO: Array<[string, string]> = [
   ["Pagos por confirmar", "pagos que hoy siguen sin confirmar. El sistema no anota cuándo se confirma cada pago, así que en una semana pasada no se puede saber cuántos había."],
   ["Debieron recogerse", "estaban para recoger (más de 3 días en mora, sin plazo extra) el domingo anterior, o entraron a Recolección de lunes a sábado."],
   ["No se recogieron", "de esas, las que el domingo en la noche seguían en la calle y todavía para recoger. Los días y la deuda son los del contrato que está en la calle."],
+  ["Transferencia que entró después", "transferencias de los que el domingo seguían debiendo que la foto de esa noche no tenía: se registraron o se confirmaron después de la foto, o siguen sin confirmar. Solo transferencias: el efectivo de campo no cuenta. El sistema no anota la hora en que se confirma un pago, así que en semanas viejas pueden faltar algunas."],
+  ["Si se cuentan esas transferencias", "el % si contaran como completas las que, con esa transferencia, cubrían la semana y el acuerdo que debían esa noche. Es aproximado: el % oficial no cambia."],
+  ["Pagaban toda la deuda", "de las que no se recogieron, las que con esa transferencia cubrían todo lo que debían el domingo."],
+  ["Semanas seguidas", "cuántos domingos seguidos, hasta esta semana, la moto quedó en la lista de las que no se recogieron. Se cuenta desde la semana del 12 de octubre, la primera que tiene la foto de su domingo anterior: «7+» quiere decir que viene de antes y no se puede medir más atrás."],
   ["Pasan a liquidación", "vehículos con una liquidación abierta esa semana (las anuladas no cuentan)."],
   ["Referidos / Visitas", "clientes que trajo el supervisor y recibieron su moto esa semana / las visitas que hizo y anotó en la app."],
   ["Terminaciones", "contratos que terminaron de pagar todas sus semanas con un pago."],
@@ -100,9 +113,24 @@ function columnas(ev: Evaluacion) {
   const total = { id: "__total__", nombre: "TOTAL", rol: null } as FilaEvaluacion;
   for (const k of CLAVES) total[k] = sup.reduce((s, f) => s + f[k], 0);
   total.pend = sup.every(f => f.pend === null) ? null : sup.reduce((s, f) => s + (f.pend ?? 0), 0);
+  for (const k of NUEVAS_241) total[k] = sup.every(f => f[k] === null) ? null : sup.reduce((s, f) => s + (f[k] ?? 0), 0);
   const sinSup = ev.supervisores.find(f => !f.id) ?? null;
   const otros = ev.supervisores.filter(f => f.id && !sup.includes(f) && (f.vis > 0 || f.ref > 0 || f.liq > 0 || f.term > 0));
   return { sup, total, sinSup, otros };
+}
+
+/** La base da las filas azules (mig 241). Sin ella no se pintan. */
+const hayAzul = (cols: FilaEvaluacion[]) => cols.some(f => f.comp_si !== null);
+const pctSi = (f: FilaEvaluacion) => pct(f.comp + (f.comp_si ?? 0), f.base);
+
+type NoRecogida = Evaluacion["no_recogidas"][number];
+/** «7+» cuando viene de antes de la primera semana que se puede medir. */
+const semanasTxt = (x: NoRecogida) => (x.seguidas === null ? null : `${x.seguidas}${x.seguidas_mas ? "+" : ""}`);
+const pagabaTodo = (x: NoRecogida) => (x.tarde ?? 0) > 0 && x.debe !== null && (x.tarde ?? 0) >= x.debe;
+/** Por supervisor y, dentro, primero las que llevan más semanas seguidas sin recoger (mejora 2 del 11-dic). */
+function ordenarNoRecogidas(lista: NoRecogida[], nombreDe: Map<string, string>) {
+  return lista.slice().sort((a, b) => (nombreDe.get(a.sup ?? "-") ?? "~").localeCompare(nombreDe.get(b.sup ?? "-") ?? "~")
+    || (b.seguidas ?? 0) - (a.seguidas ?? 0) || (b.dias_mora ?? 0) - (a.dias_mora ?? 0) || (b.debe ?? 0) - (a.debe ?? 0));
 }
 
 function tono(p: number | null, meta: number) {
@@ -143,10 +171,11 @@ function htmlInforme(ev: Evaluacion, prev: Evaluacion | null, enBlanco: boolean)
     return ` <span class="fl ${mejor ? "sube" : "baja"}">${a > b ? "↑" : "↓"}</span>`;
   };
   const celda = (contenido: string, tot: boolean) => `<td class="${tot ? "tot" : ""}">${contenido}</td>`;
+  const azul = !enBlanco && hayAzul(cols);
   const filas = FILAS.map(fila => {
     if (fila.tipo === "grupo") return `<tr class="grp"><td colspan="${cols.length + 2}">${esc(fila.q)}</td></tr>`;
     if (fila.tipo === "pct") {
-      return `<tr class="sep"><td class="n0">9</td><td class="q"><b>% cumplimiento</b><span class="x">pagaron completo ÷ les tocaba · meta ${ev.meta} %</span></td>`
+      return `<tr${azul ? "" : ' class="sep"'}><td class="n0">9</td><td class="q"><b>% cumplimiento</b><span class="x">pagaron completo ÷ les tocaba · meta ${ev.meta} %</span></td>`
         + cols.map(f => {
           if (enBlanco) return celda("", f.id === "__total__");
           const p = pct(f.comp, f.base);
@@ -155,7 +184,18 @@ function htmlInforme(ev: Evaluacion, prev: Evaluacion | null, enBlanco: boolean)
           return celda(p === null ? "—" : `<span class="pc ${t}">${p} %</span>${fl(p, pa)}${conFlechas && pa !== null ? `<span class="sub">antes ${pa} %</span>` : ""}`, f.id === "__total__");
         }).join("") + "</tr>";
     }
-    return `<tr${fila.sep ? ' class="sep"' : ""}><td class="n0">${esc(fila.n)}</td><td class="q">${fila.malo ? `<b class="malo">${esc(fila.q)}</b>` : esc(fila.q)}${fila.x ? `<span class="x">${esc(fila.x)}</span>` : ""}</td>`
+    if (fila.tipo === "pct_si") {
+      if (!azul) return "";
+      return `<tr class="tr sep"><td class="n0"></td><td class="q">↳ si se cuentan esas transferencias<span class="x">aproximado · el % oficial no cambia</span></td>`
+        + cols.map(f => {
+          const p = pctSi(f);
+          const t = p === null ? "" : p >= ev.meta ? "ok" : p >= 70 ? "wa" : "ba";
+          return celda(p === null ? "—" : `<span class="pc ${t}">${p} %</span><span class="sub">${f.comp_si ? `+${f.comp_si} completan` : "no cambia"}</span>`, f.id === "__total__");
+        }).join("") + "</tr>";
+    }
+    if (fila.azul && !azul) return "";
+    const clases = [fila.azul ? "tr" : "", fila.sep ? "sep" : ""].filter(Boolean).join(" ");
+    return `<tr${clases ? ` class="${clases}"` : ""}><td class="n0">${esc(fila.n)}</td><td class="q">${fila.malo ? `<b class="malo">${esc(fila.q)}</b>` : esc(fila.q)}${fila.x ? `<span class="x">${esc(fila.x)}</span>` : ""}</td>`
       + cols.map(f => {
         if (enBlanco) return celda("", f.id === "__total__");
         const v = fila.v(f);
@@ -171,15 +211,21 @@ function htmlInforme(ev: Evaluacion, prev: Evaluacion | null, enBlanco: boolean)
     + `<tr><th></th><th class="q">Qué se cuenta</th>${cols.map(f => `<th class="${f.id === "__total__" ? "tot" : ""}">${esc(f.nombre.toUpperCase())}</th>`).join("")}</tr>${filas}</table>`;
 
   const nombreDe = new Map(ev.supervisores.map(f => [f.id ?? "-", f.nombre.toUpperCase()]));
-  const noRecogidas = ev.no_recogidas.slice().sort((x, y) => (nombreDe.get(x.sup ?? "-") ?? "~").localeCompare(nombreDe.get(y.sup ?? "-") ?? "~")
-    || (y.dias_mora ?? 0) - (x.dias_mora ?? 0) || (y.debe ?? 0) - (x.debe ?? 0));
-  const yaAntes = new Set((prev?.no_recogidas ?? []).map(x => x.placa));
+  const noRecogidas = ordenarNoRecogidas(ev.no_recogidas, nombreDe);
+  const semCelda = (x: NoRecogida) => {
+    const sg = semanasTxt(x);
+    if (sg === null) return "—";
+    const c = x.seguidas_mas ? "ba" : (x.seguidas ?? 0) >= 3 ? "wa" : (x.seguidas ?? 0) === 2 ? "gr" : "";
+    return c ? `<span class="pc ${c}">${sg}</span>` : sg;
+  };
+  const trCelda = (x: NoRecogida) => ((x.tarde ?? 0) > 0 ? `${plata(x.tarde ?? 0)}${pagabaTodo(x) ? ' <span class="pc ok">pagaba todo</span>' : ""}` : "—");
   const lista = enBlanco
-    ? Array.from({ length: 22 }, () => "<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>").join("")
-    : noRecogidas.map(x => `<tr><td>${placaHtml(x.placa)}</td><td class="izq">${esc(nombreDe.get(x.sup ?? "-") ?? "SIN SUPERVISOR")}</td><td>${x.dias_mora ?? "—"}</td><td>${x.debe === null ? "—" : plata(x.debe)}</td><td>${yaAntes.has(x.placa) ? "sí" : ""}</td><td></td><td></td></tr>`).join("");
+    ? Array.from({ length: 22 }, () => "<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>").join("")
+    : noRecogidas.map(x => `<tr><td>${placaHtml(x.placa)}</td><td class="izq">${esc(nombreDe.get(x.sup ?? "-") ?? "SIN SUPERVISOR")}</td><td>${x.dias_mora ?? "—"}</td><td>${x.debe === null ? "—" : plata(x.debe)}</td><td>${semCelda(x)}</td><td>${trCelda(x)}</td><td></td><td></td></tr>`).join("");
   const tablaLista = `<h2>No se recogieron${enBlanco ? "" : ` (${ev.no_recogidas.length})`}</h2>`
-    + `<table class="lst"><colgroup><col style="width:11%"><col style="width:20%"><col style="width:8%"><col style="width:12%"><col style="width:9%"><col style="width:22%"><col style="width:18%"></colgroup>`
-    + `<tr><th>Placa</th><th class="izq">Supervisor</th><th>En mora</th><th>Debía</th><th>Semana anterior</th><th class="izq">¿Por qué no se recogió?</th><th class="izq">¿Cuándo se recoge?</th></tr>${lista}</table>`;
+    + (enBlanco ? "" : `<p class="nota">Por supervisor; primero las que llevan más semanas seguidas en esta lista («7+»: viene de antes de la semana del 12 de octubre, hasta donde se puede medir). Transferencia que entró después = plata que la foto del domingo todavía no tenía.</p>`)
+    + `<table class="lst"><colgroup><col style="width:10%"><col style="width:16%"><col style="width:7%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:18%"><col style="width:16%"></colgroup>`
+    + `<tr><th>Placa</th><th class="izq">Supervisor</th><th>En mora</th><th>Debía</th><th>Semanas seguidas</th><th>Transferencia que entró después</th><th class="izq">¿Por qué no se recogió?</th><th class="izq">¿Cuándo se recoge?</th></tr>${lista}</table>`;
 
   const otrasListas = enBlanco ? "" : [
     ["Entraron a guardar", ev.inmovilizadas.map(x => `<tr><td>${placaHtml(x.placa)}</td><td class="izq">${esc(nombreDe.get(x.sup ?? "-") ?? "SIN SUPERVISOR")}</td><td class="izq">${esc(diaSemana(x.fecha))}</td><td class="izq">${x.sigue ? "sigue guardada" : "ya salió"}</td></tr>`)],
@@ -199,7 +245,8 @@ th{font-size:10px;color:#334155}th.q,td.q,.izq{text-align:left}.n0{color:#64748b
 .tot{background:#f1f5f9;font-weight:700}.sep td{border-bottom:2px solid #94a3b8}.grp td{background:#e2e8f0;font-weight:700;text-align:left}.malo{color:#991b1b}
 .pc{display:inline-block;padding:0 5px;border-radius:4px;font-weight:700}.ok{background:#dcfce7;color:#166534}.wa{background:#fef3c7;color:#92400e}.ba{background:#fee2e2;color:#991b1b}
 .fl{font-weight:700}.sube{color:#166534}.baja{color:#991b1b}.placa{display:inline-block;background:#FFD100;border:1.5px solid #111;border-radius:4px;font-weight:700;padding:0 5px;color:#111;white-space:nowrap}
-.lst td,.lst th{text-align:center}.lst td{height:20px}.lst2 td{text-align:left}.def p{margin:2px 0}tr{page-break-inside:avoid}`;
+.lst td,.lst th{text-align:center}.lst td{height:20px}.lst2 td{text-align:left}.def p{margin:2px 0}tr{page-break-inside:avoid}
+.tr td{background:#f0f9ff}.tr td.q{color:#075985;padding-left:10px}.tr td.tot{background:#e0f2fe}.gr{background:#e2e8f0;color:#334155}.nota{margin:0 0 4px;color:#64748b;font-size:9px}`;
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Evaluación de supervisores · ${esc(enBlanco ? "formato" : semanaCorta(ev.lunes))}</title><style>${css}</style></head><body>`
     + `<div class="top"><div><h1>Cartera · resumen de evaluación</h1><div>${esc(titulo)}</div></div><div class="der">${esc(estado)}<br>Meta: ${ev.meta} % pagaron completo</div></div>`
     + tabla + tablaLista + otrasListas + defs + "</body></html>";
@@ -221,6 +268,25 @@ const botonSec: CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 40, padding: "0 14px", borderRadius: 10,
   border: "1px solid var(--line2)", background: "transparent", color: "var(--text)", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
 };
+
+function Chip({ children, fondo, tinta }: { children: ReactNode; fondo: string; tinta: string }) {
+  return <span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 8, background: fondo, color: tinta, fontSize: 11, fontWeight: 500, lineHeight: 1.4 }}>{children}</span>;
+}
+
+/** Semanas seguidas en la lista y la transferencia que entró después (mig 241). */
+function ChipsNoRecogida({ x }: { x: NoRecogida }) {
+  const sg = semanasTxt(x);
+  const n = x.seguidas ?? 0;
+  const [fondo, tinta] = x.seguidas_mas ? ["var(--bad-soft)", "var(--bad-ink)"] : n >= 3 ? ["var(--warn-soft)", "var(--warn-ink)"] : ["var(--soft2)", "var(--muted2)"];
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      {sg !== null && <Chip fondo={fondo} tinta={tinta}>{n === 1 && !x.seguidas_mas ? "1 semana" : `${sg} semanas seguidas`}</Chip>}
+      {(x.tarde ?? 0) > 0 && (pagabaTodo(x)
+        ? <Chip fondo="var(--ok-soft)" tinta="var(--ok-ink)">Transferencia después {plata(x.tarde ?? 0)} · pagaba todo</Chip>
+        : <Chip fondo="var(--accent-soft)" tinta="var(--accent-ink)">Transferencia después {plata(x.tarde ?? 0)}</Chip>)}
+    </div>
+  );
+}
 
 function Caja({ titulo, n, children, vacio }: { titulo: string; n: number; children: ReactNode; vacio: string }) {
   return (
@@ -249,10 +315,8 @@ export default function EquipoEvaluacion({ isMobile, puedeDescargar }: { isMobil
   const prevPorId = useMemo(() => new Map((prev?.supervisores ?? []).map(f => [f.id ?? "-", f])), [prev]);
   const prevTot = useMemo(() => (prev ? columnas(prev).total : null), [prev]);
   const nombreDe = useMemo(() => new Map((ev?.supervisores ?? []).map(f => [f.id ?? "-", f.nombre])), [ev]);
-  const yaAntes = useMemo(() => new Set((prev?.no_recogidas ?? []).map(x => x.placa)), [prev]);
   // La base las entrega por el código del supervisor; acá van por su nombre, como las columnas.
-  const noRecogidas = useMemo(() => (ev?.no_recogidas ?? []).slice().sort((a, b) =>
-    (nombreDe.get(a.sup ?? "-") ?? "~").localeCompare(nombreDe.get(b.sup ?? "-") ?? "~") || (b.dias_mora ?? 0) - (a.dias_mora ?? 0) || (b.debe ?? 0) - (a.debe ?? 0)), [ev, nombreDe]);
+  const noRecogidas = useMemo(() => ordenarNoRecogidas(ev?.no_recogidas ?? [], nombreDe), [ev, nombreDe]);
   const conFlechas = !!ev && !ev.en_curso && !!prev;
   const antesDe = (f: FilaEvaluacion) => (conFlechas ? ((f.id === "__total__" ? prevTot : prevPorId.get(f.id ?? "-")) ?? null) : null);
   const semanaEnCurso = semanas?.find(s => !s.completa && s.lunes === semanas[0]?.lunes) ?? null;
@@ -350,8 +414,9 @@ export default function EquipoEvaluacion({ isMobile, puedeDescargar }: { isMobil
               <ListBox isMobile={isMobile} maxHeightVh={48}>
                 {noRecogidas.map(x => (
                   <ItemLista key={x.placa} placa={x.placa} titulo={nombreDe.get(x.sup ?? "-") ?? "SIN SUPERVISOR"}
-                    subtitulo={`${x.dias_mora ?? "—"} días en mora${yaAntes.has(x.placa) ? " · también la semana pasada" : ""}`}
+                    subtitulo={`${x.dias_mora ?? "—"} días en mora`}
                     right={<span style={{ fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{x.debe === null ? "—" : plata(x.debe)}</span>}
+                    extra={x.seguidas !== null || (x.tarde ?? 0) > 0 ? <ChipsNoRecogida x={x} /> : undefined}
                     rielColor={(x.dias_mora ?? 0) > 14 ? "var(--bad)" : "var(--warn)"} />
                 ))}
               </ListBox>
@@ -415,6 +480,9 @@ function TablaEscritorio({ ev, cols, antesDe, conFlechas, valor }: {
   });
   const sub: CSSProperties = { display: "block", fontSize: 11, fontWeight: 400, color: "var(--muted2)" };
   const qCol: CSSProperties = { position: "sticky", left: 0, background: "var(--card)", textAlign: "left", padding: "6px 8px", verticalAlign: "top", fontSize: 13, fontWeight: 400, color: "var(--text)", minWidth: 200 };
+  const azul = hayAzul(cols);
+  const qAzul: CSSProperties = { background: "var(--accent-soft2)", color: "var(--accent-ink)", paddingLeft: 16 };
+  const tdAzul = (tot: boolean): CSSProperties => ({ background: tot ? "var(--accent-soft)" : "var(--accent-soft2)", color: "var(--accent-ink)" });
   return (
     <div style={{ ...card, padding: 0, overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 200 + cols.length * 100 }}>
@@ -434,14 +502,14 @@ function TablaEscritorio({ ev, cols, antesDe, conFlechas, valor }: {
             if (fila.tipo === "pct") {
               return (
                 <tr key={i}>
-                  <th scope="row" style={{ ...qCol, borderBottom: "1px solid var(--line2)" }}>
+                  <th scope="row" style={{ ...qCol, borderBottom: `1px solid ${azul ? "var(--line)" : "var(--line2)"}` }}>
                     <span style={{ fontWeight: 600 }}>9. % cumplimiento</span><span style={sub}>pagaron completo ÷ les tocaba · meta {ev.meta} %</span>
                   </th>
                   {cols.map(f => {
                     const p = pct(f.comp, f.base);
                     const a = antesDe(f); const pa = a ? pct(a.comp, a.base) : null;
                     return (
-                      <td key={f.id ?? "-"} style={td(f.id === "__total__", true)}>
+                      <td key={f.id ?? "-"} style={td(f.id === "__total__", !azul)}>
                         <PillPct p={p} meta={ev.meta} /><Flecha ahora={p} antes={pa} />
                         {conFlechas && pa !== null && <span style={sub}>antes {pa} %</span>}
                       </td>
@@ -450,16 +518,33 @@ function TablaEscritorio({ ev, cols, antesDe, conFlechas, valor }: {
                 </tr>
               );
             }
+            if (fila.tipo === "pct_si") {
+              if (!azul) return null;
+              return (
+                <tr key={i}>
+                  <th scope="row" style={{ ...qCol, ...qAzul, borderBottom: "1px solid var(--line2)" }}>
+                    <span>↳ si se cuentan esas transferencias</span><span style={sub}>aproximado · el % oficial no cambia</span>
+                  </th>
+                  {cols.map(f => (
+                    <td key={f.id ?? "-"} style={{ ...td(f.id === "__total__", true), ...tdAzul(f.id === "__total__") }}>
+                      <PillPct p={pctSi(f)} meta={ev.meta} />
+                      <span style={sub}>{f.comp_si ? `+${f.comp_si} completan` : "no cambia"}</span>
+                    </td>
+                  ))}
+                </tr>
+              );
+            }
+            if (fila.azul && !azul) return null;
             return (
               <tr key={i}>
-                <th scope="row" style={{ ...qCol, borderBottom: `1px solid ${fila.sep ? "var(--line2)" : "var(--line)"}` }}>
-                  <span style={{ color: fila.malo ? "var(--bad-ink)" : "var(--text)", fontWeight: fila.malo ? 600 : 400 }}>{fila.n ? `${fila.n}. ` : ""}{fila.q}</span>
+                <th scope="row" style={{ ...qCol, ...(fila.azul ? qAzul : {}), borderBottom: `1px solid ${fila.sep ? "var(--line2)" : "var(--line)"}` }}>
+                  <span style={{ color: fila.malo ? "var(--bad-ink)" : fila.azul ? "var(--accent-ink)" : "var(--text)", fontWeight: fila.malo ? 600 : 400 }}>{fila.n ? `${fila.n}. ` : ""}{fila.q}</span>
                   {fila.x && <span style={sub}>{fila.x}</span>}
                 </th>
                 {cols.map(f => {
                   const a = antesDe(f);
                   return (
-                    <td key={f.id ?? "-"} style={{ ...td(f.id === "__total__", fila.sep), color: fila.malo ? "var(--bad-ink)" : "var(--text)", fontWeight: fila.malo || f.id === "__total__" ? 600 : 400 }}>
+                    <td key={f.id ?? "-"} style={{ ...td(f.id === "__total__", fila.sep), color: fila.malo ? "var(--bad-ink)" : "var(--text)", fontWeight: fila.malo || f.id === "__total__" ? 600 : 400, ...(fila.azul ? tdAzul(f.id === "__total__") : {}) }}>
                       {valor(fila, f)}
                       {fila.conFlecha && <Flecha ahora={fila.v(f)} antes={a ? fila.v(a) : null} menosEsMejor={fila.menosEsMejor} />}
                       {fila.conFlecha && a && <span style={sub}>antes {fila.v(a)}</span>}
@@ -479,12 +564,13 @@ function TablaEscritorio({ ev, cols, antesDe, conFlechas, valor }: {
 // ── Celular: una tarjeta por supervisor ────────────────────────────────────────────────────────────
 
 function TarjetasCelular({ ev, cols, antesDe }: { ev: Evaluacion; cols: FilaEvaluacion[]; antesDe: (f: FilaEvaluacion) => FilaEvaluacion | null }) {
-  const par = (l: ReactNode, v: ReactNode, malo?: boolean) => (
+  const par = (l: ReactNode, v: ReactNode, malo?: boolean, azul?: boolean) => (
     <>
-      <span style={{ fontSize: 12, color: malo ? "var(--bad-ink)" : "var(--muted2)", minWidth: 0 }}>{l}</span>
-      <span style={{ fontSize: 13, textAlign: "right", fontVariantNumeric: "tabular-nums", color: malo ? "var(--bad-ink)" : "var(--text)", fontWeight: malo ? 600 : 500 }}>{v}</span>
+      <span style={{ fontSize: 12, color: malo ? "var(--bad-ink)" : azul ? "var(--accent-ink)" : "var(--muted2)", minWidth: 0, paddingLeft: azul ? 8 : 0 }}>{l}</span>
+      <span style={{ fontSize: 13, textAlign: "right", fontVariantNumeric: "tabular-nums", color: malo ? "var(--bad-ink)" : azul ? "var(--accent-ink)" : "var(--text)", fontWeight: malo ? 600 : 500 }}>{v}</span>
     </>
   );
+  const azul = hayAzul(cols);
   return (
     <div style={{ display: "grid", gap: 8 }}>
       {cols.map(f => {
@@ -502,12 +588,16 @@ function TarjetasCelular({ ev, cols, antesDe }: { ev: Evaluacion; cols: FilaEval
               {par("Asignados (calle · guardadas)", `${f.asig} (${f.calle} · ${f.guard})`)}
               {par("Les tocaba pagar", f.base)}
               {par("Completo · parcial · no", `${f.comp} · ${f.parc} · ${f.nop}`)}
+              {azul && par("↳ transferencia que entró después", `${(f.parc_sc ?? 0) + (f.nop_sc ?? 0)} · ${plata((f.parc_sc_plata ?? 0) + (f.nop_sc_plata ?? 0))}`, false, true)}
+              {azul && par("↳ si se cuentan esas transferencias", `${pctSi(f) ?? "—"} %`, false, true)}
               {par("Inmovilizados (siguen) · de antes", `${f.inmov} (${f.siguen}) · ${f.ant}`)}
               {par("Reentregados", f.reent)}
               {f.pend !== null && par("Pagos por confirmar", f.pend)}
               {par("Liquidación · referidos · visitas · terminaciones", `${f.liq} · ${f.ref} · ${f.vis} · ${f.term}`)}
               {par("Debieron recogerse → recogidas · pagaron · plazo", `${f.rec_pas} → ${f.rec_rec} · ${f.rec_pag} · ${f.rec_plazo}`)}
               {par(<>No se recogieron<Flecha ahora={f.rec_no} antes={a ? a.rec_no : null} menosEsMejor /></>, `${f.rec_no} · ${plata(f.rec_plata)}`, true)}
+              {azul && par("↳ con transferencia que entró después", `${f.rec_no_tarde ?? 0} · ${plata(f.rec_no_tarde_plata ?? 0)}`, false, true)}
+              {azul && par("↳ y con ella pagaban toda la deuda", f.rec_no_cubre ?? 0, false, true)}
               {par("Por días en mora (≤7 · 8-14 · 15-30 · >30)", `${f.rec_b1} · ${f.rec_b2} · ${f.rec_b3} · ${f.rec_b4}`)}
               {par("Quedaron debiendo", `${f.parc + f.nop} · ${plata(f.plata)}`)}
             </div>

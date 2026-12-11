@@ -40,8 +40,9 @@ el mismo commit que cierra cada tarea.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
-3. 💻 Borrar las copias de trabajo del 9-dic (carpetas `ensayo`, `corte` y `dpu45i` del scratchpad de la sesión), con
-   permiso del dueño y quitando primero el enlace a `node_modules`. Todo lo suyo ya está en `main`.
+3. ✅ **(11-dic) Borradas las copias de trabajo del 9-dic** (`ensayo`, `corte` y `dpu45i`), con permiso del dueño.
+   Antes se comprobó que todo lo suyo estaba en `main` (la `dpu45i` con otros números de commit, mismo contenido) y que
+   no tenían cambios sin guardar; se quitó primero cada enlace a `node_modules` (el principal sigue con sus 170).
 
 Después: la **entrega 2 de la evaluación** («semanas seguidas» y las transferencias que llegaron tarde, mejoras del
 1-dic) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el

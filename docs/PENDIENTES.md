@@ -23,7 +23,7 @@ el mismo commit que cierra cada tarea.
 - **11-dic: el P0 «aplicar saldo a favor se traga la plata» quedó cerrado y medido** (el candado vive; 78 pagos a
   deudas desde el 14-nov, ninguno perdido). A JERMIN (RMY17H) se le devolvieron $5.000 como saldo a favor.
 - **11-dic: la «entrega voluntaria» ya se guarda con su contrato y su cliente** (publicado). Y de las 16 deudas
-  colgadas en acuerdos pagados queda 1 (XZN22H).
+  colgadas en acuerdos pagados queda 1 (XZN22H). El P0 «tiempo rodado dos veces» quedó cerrado y medido.
 - **El 9-dic se publicó todo de una, antes de las 6 p. m., por decisión del dueño** («publiquemos todo
   de una antes de las 6»; era miércoles, día de pago: ver DECISIONES D-107). Quedó en `main` (2f780b9 y 05c9fb5) y en
   la base, comprobado uno por uno:
@@ -869,7 +869,13 @@ Lo que está afectando cifras reales de clientes en este momento.
   WILLINGTON el 21-sep) cayeron entre la mig 130 y la 183, cuando un acuerdo vencido devolvía sus deudas a
   `pendiente`. El motor de hoy solo baja las `pendiente`. Lo que ya está colgado se corrige aparte.
 
-- [ ] 🧑 🔴 **TIEMPO GUARDADO RODADO DOS VECES (medido el 9-oct, al armar el libro de semanas).**
+- [x] ✅ **(11-dic) CERRADO, medido en la base.** El candado está vivo (`trg_a0_tiempo_una_vez`, mig 203). Desde el
+  23-oct hubo 110 decisiones y solo 3 se pisan con otra anterior: RML54H y IGC62I son «cobrar» (no crean deuda) y
+  RAMON (RLI25H, 2-dic) son las dos actas de incapacidad que hizo el dueño a propósito (D-102). JORGE sigue en 2
+  semanas rodadas y JESUS en 3. Quedan 2 huecos chicos, sin daño medido: el candado solo frena las MISMAS fechas
+  (un segundo «rodar» con la misma entrada y otra salida sumaría encima), y la ventana suma sobre el contrato que
+  tiene cargado la pantalla, no sobre el de la base (D-102). *(Registro:)*
+  🧑 🔴 **TIEMPO GUARDADO RODADO DOS VECES (medido el 9-oct, al armar el libro de semanas).**
   ✅ **9-dic, medido: el CANDADO ya existe y está vivo** (mig 203, 23-oct, `trg_a0_tiempo_una_vez`). Después de él
   hubo 2 «repetidos» (RML54H 13-nov y IGC62I 27-nov): misma entrada con OTRA fecha de salida, por eso pasaron; los dos
   son «cobrar» en contratos con motor, no crearon deuda (medido) y no hay ningún «rodar» así. **Lo único que queda es

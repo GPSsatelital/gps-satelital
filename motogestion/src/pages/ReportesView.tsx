@@ -2234,7 +2234,7 @@ export default function ReportesView({ onNavigate }: Props) {
       const titulo = { cobros: "Cobro de cuotas", visitas: "Visitas domiciliarias", referidos: "Referidos" }[valor] ?? valor;
       const explica = {
         cobros: "Lo que se paga por cobrar: semanas a tiempo, atrasadas, retenciones y cuotas de acuerdo de motos retenidas.",
-        visitas: "Las visitas se pagan a quien las hizo, en la semana en que se entrega la moto.",
+        visitas: "Las visitas se pagan a quien las hizo, en la semana en que confirma dónde duerme la moto. Las entregas de antes del 19-nov, en la semana de la entrega.",
         referidos: "Cada referido se le paga a quien trajo al cliente, en la semana en que se entrega la moto.",
       }[valor] ?? "";
       setDetalle({
@@ -2608,7 +2608,7 @@ export default function ReportesView({ onNavigate }: Props) {
     const filas = renglonesN;
     descargarExcelR({
       archivo: `nomina_${lunesNomina}`, titulo: `Nómina de cobradores · ${textoSemanaNomina}`, periodo: textoSemanaNomina,
-      leyenda: "Cada pago de la semana. Las visitas y los referidos los cobra quien los hizo, en la semana en que se entregó la moto.",
+      leyenda: "Cada pago de la semana. Los referidos los cobra quien trajo al cliente, en la semana en que se entregó la moto; las visitas, quien las hizo, en la semana en que confirmó dónde duerme la moto (las entregas de antes del 19-nov, en la semana de la entrega).",
       columnas: [{ label: "Placa", align: "center", ancho: 80 }, { label: "Cliente", ancho: 220 }, { label: separar === "cobrador" ? "Grupo" : "Cobrador", ancho: 170 }, { label: "Pago", ancho: 190 }, { label: "Fecha", align: "center", ancho: 90 }, { label: "Valor", align: "right", ancho: 100 }],
       secciones: bloquesPor(filas, x => x.r.grupo, x => nombreCobradorN(x.quien), separar).map(b => ({
         titulo: `${b.nombre}   —   ${b.items.length} pagos · $${fmt(b.items.reduce((a, x) => a + x.r.valor, 0))}`, color: b.color,

@@ -35,9 +35,10 @@ el mismo commit que cierra cada tarea.
   dueño a las 10:42 a. m.). CARLOS ALVAREZ oprimió el botón equivocado el 25-nov y la visita nunca se le había pagado.
   Comprobado en la app: la QBI80I sale confirmada, la nómina de CARLOS del 14 al 20-dic pasa de $7.500 a $47.500 y la
   ficha de la cliente muestra la nota de la corrección. La EYU83H (BRANDON) sigue en ✗ porque el dueño dice que esa
-  marca es verdad. 🔲 Dos textos dicen todavía que la visita se paga «en la semana en que se entrega la moto»
-  (`ReportesView.tsx` ~2237 y la ayuda de `EquipoReportes.tsx` ~169), pero desde D-094 se paga en la semana en que se
-  confirma. Solo cambia el texto; las cifras no.
+  marca es verdad. ✅ Además se corrigieron los 3 textos que decían que la visita se paga «en la semana en que se
+  entrega la moto» (la hoja «Visitas domiciliarias», la ayuda de «Cuánto vale cada cosa» y el encabezado del Excel de
+  la nómina): desde D-094 se paga en la semana en que se confirma. Solo cambió el texto, ninguna cifra. Comprobado a
+  375px (el del Excel, en el código y el build, sin descargar el archivo).
 - **11-dic: publicada la entrega 2 de la evaluación de supervisores** (D-109, mig 241 corrida, commit 62b0870):
   transferencias que la foto del domingo no vio, en azul y sin cambiar el % oficial, y semanas seguidas sin recoger
   por placa. La semana 23-29 cuadra con el informe del 1-dic salvo 6 transferencias registradas después ($384.000).

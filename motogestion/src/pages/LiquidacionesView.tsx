@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLiquidaciones, type Liquidacion, type DetalleDano, type DetalleDeuda, type MotivoLiquidacion } from "../hooks/useLiquidaciones";
+import { useLiquidaciones, puedeReabrirse, type Liquidacion, type DetalleDano, type DetalleDeuda, type MotivoLiquidacion } from "../hooks/useLiquidaciones";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { usePagos, saldoAFavorDe, esPagoDeCaja } from "../hooks/usePagos";
 import { useClientes } from "../hooks/useClientes";
@@ -97,7 +97,7 @@ export default function LiquidacionesView() {
   const esAdmin = role === "ADMIN" || role === "ADMIN_PRINCIPAL" || role === "SECRETARIA";
 
   const { filtrarMotos } = useScope();
-  const { liquidaciones, loading, registrarRevisionTaller, calcularSaldo, marcarDocumentoGenerado, subirDocumentoFirmado, devolverAPendienteDeFirma, anularLiquidacion, adjuntarFirmaACerrada, firmarDigital, volverACalcular, cambiarMotivo, confirmarCierre } = useLiquidaciones();
+  const { liquidaciones, loading, registrarRevisionTaller, calcularSaldo, marcarDocumentoGenerado, subirDocumentoFirmado, devolverAPendienteDeFirma, anularLiquidacion, reabrirLiquidacion, adjuntarFirmaACerrada, firmarDigital, volverACalcular, cambiarMotivo, confirmarCierre } = useLiquidaciones();
   const [firmando, setFirmando] = useState(false);
   const { clientes } = useClientes();
   const { motos: todasMotos } = useMotos();
@@ -606,6 +606,33 @@ export default function LiquidacionesView() {
     setGuardando(false);
     if (!error) setSel(null);
     setMsg(error ?? `${sel.numero} quedó anulada. El contrato ya está libre.`, !!error);
+  }
+
+  /**
+   * REABRIR la cerrada SIN FIRMA (D-113): el cliente llega después y no está de acuerdo con la
+   * cuenta. Regla del dueño: «el que ya firmó ya firmó, solo se devuelven las que se cierran sin
+   * firma». Todo lo hace la base (`reabrir_liquidacion`, mig 243).
+   */
+  async function handleReabrir() {
+    if (!sel || guardando) return;
+    const motivo = prompt(
+      `¿Por qué se reabre ${sel.numero}?\n\n`
+      + "Queda escrito en el historial del contrato. Ejemplo: «el cliente vino y no está de acuerdo con las deudas».");
+    if (motivo === null) return;
+    if (!motivo.trim()) { setMsg("Hay que decir por qué se reabre.", true); return; }
+    if (!confirm(
+      `¿Reabrir ${sel.numero}?\n\n`
+      + "• Vuelve al paso del cálculo para corregir la cuenta.\n"
+      + "• El contrato, el ahorro, las deudas y el cliente quedan como estaban antes del cierre.\n"
+      + "• La moto no se toca.\n\n"
+      + "Si ya se le entregó plata con esta cuenta, tenlo en cuenta al corregirla: el sistema no lo sabe.")) return;
+    setGuardando(true);
+    try {
+      const { error, aviso } = await reabrirLiquidacion(sel.id, motivo.trim());
+      setMsg(error ?? `${sel.numero} quedó reabierta en el paso del cálculo. Corrige la cuenta, genera el documento y que el cliente firme.${aviso ? " " + aviso : ""}`, !!error);
+    } finally {
+      setGuardando(false);
+    }
   }
 
   // Paz y Salvo — constancia de cumplimiento y transferencia de la moto al cliente.
@@ -1189,6 +1216,30 @@ export default function LiquidacionesView() {
                     Quedó debiendo ${Math.abs(sel.saldo_final).toLocaleString("es-CO")} — no hay Paz y Salvo hasta que esa deuda se pague. El Paz y Salvo declara que no debe nada, y no es cierto.
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* REABRIR — la cerrada SIN FIRMA, cuando el cliente llega y no está de acuerdo con la
+                cuenta (D-113). Va aparte y en gris, como Anular: es deshacer, no un paso del flujo.
+                La firmada no aparece: «el que ya firmó ya firmó». */}
+            {puedeReabrirse(sel, role) === "si" && (
+              <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px dashed var(--line)" }}>
+                <div style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 9, lineHeight: 1.5 }}>
+                  ¿El cliente <b>no está de acuerdo con la cuenta</b>? Como no la firmó, se puede reabrir:
+                  vuelve al paso del cálculo, con su ahorro y sus deudas como estaban antes del cierre.
+                  La moto no se toca.
+                </div>
+                <button
+                  style={{ ...btn("var(--soft2)", "var(--text)"), border: "1px solid var(--line)", opacity: guardando ? 0.6 : 1 }}
+                  disabled={guardando} onClick={handleReabrir}>
+                  {guardando ? "Reabriendo..." : "Reabrir para corregir la cuenta"}
+                </button>
+              </div>
+            )}
+            {puedeReabrirse(sel, role) === "sin_foto" && (
+              <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px dashed var(--line)", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5 }}>
+                Esta se cerró antes del 14-dic-2026, cuando el sistema todavía no guardaba cómo estaba todo
+                antes del cierre. Por eso no tiene el botón de reabrir: si hace falta, se reabre a mano.
               </div>
             )}
 

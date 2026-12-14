@@ -65,12 +65,13 @@ el mismo commit que cierra cada tarea.
 0b. 🧑 **(14-dic) Que ALVAREZ le confirme a RAMON (RLI25H) que ahora paga los lunes:** el lunes 14 son $234.000
    (su semana + los $39.000 de los 2 días del medio); desde el 21, $195.000 cada lunes.
 0c. 🧑 **(14-dic, D-111) El cliente de la RML54H viene a firmar el ruedo del tiempo guardado.** Ese día, en orden:
-   (1) el dueño corre el SQL de `docs/informes-nomina/2026-12-14 SQL de JOSE RML54H (dia de la firma).sql` (quita el
+   (1) el dueño corre el SQL de `Escritorio › Club Moteros - Documentos › 1 Nómina › 2026-12-14 JOSE RML54H - SQL
+   para el día de la firma` (quita el
    freno falso y la decisión «cobrar» del 9-nov, con copia en el historial); (2) la oficina, en Contratos → su ficha →
    «⏱️ Resolver tiempo guardado» → 03/09/2026 a 09/11/2026 → «Rodar 9 períodos al final» → firma y huella; (3) aplicar
    los $221.000 a favor. Debe quedar en $909.000 (al 12-dic; +$195.000 por cada lunes sin pagar). Avisarle antes por su
    supervisor (BRANDON): va a pasar de «al día» a deber y a entrar a Recolección. 💻 Después, medir y prueba espejo.
-   ⚠️ El SQL vive en la copia `quizzical-faraday-74f488` (fuera de git): si se borra la copia, moverlo antes.
+   El SQL no va en git porque lleva el nombre del cliente; el 14-dic se copió de la copia de trabajo al Escritorio.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?

@@ -8,7 +8,8 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111).
+- Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111;
+  la visita de la QBI80I marcada «no coincide» por error, corregida, D-112).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -30,6 +31,13 @@ el mismo commit que cierra cada tarea.
   préstamo: la RLZ98H ya quedó corregida (74 → 95 semanas exigidas; está suspendida y al 5-sep iba 80 de 80). La
   RML54H se corrige el día que el cliente venga a firmar (ver SIGUIENTE 0c). Prueba espejo de ZALA: 0 diferencias en
   363 contratos.
+- **14-dic: la visita de la QBI80I, marcada «✗ no coincide» por error, quedó en ✓** (D-112, SQL corrido por el
+  dueño a las 10:42 a. m.). CARLOS ALVAREZ oprimió el botón equivocado el 25-nov y la visita nunca se le había pagado.
+  Comprobado en la app: la QBI80I sale confirmada, la nómina de CARLOS del 14 al 20-dic pasa de $7.500 a $47.500 y la
+  ficha de la cliente muestra la nota de la corrección. La EYU83H (BRANDON) sigue en ✗ porque el dueño dice que esa
+  marca es verdad. 🔲 Dos textos dicen todavía que la visita se paga «en la semana en que se entrega la moto»
+  (`ReportesView.tsx` ~2237 y la ayuda de `EquipoReportes.tsx` ~169), pero desde D-094 se paga en la semana en que se
+  confirma. Solo cambia el texto; las cifras no.
 - **11-dic: publicada la entrega 2 de la evaluación de supervisores** (D-109, mig 241 corrida, commit 62b0870):
   transferencias que la foto del domingo no vio, en azul y sin cambiar el % oficial, y semanas seguidas sin recoger
   por placa. La semana 23-29 cuadra con el informe del 1-dic salvo 6 transferencias registradas después ($384.000).

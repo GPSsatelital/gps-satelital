@@ -2176,3 +2176,32 @@ número lo usó al mismo tiempo la sesión de la RLI25H; la decisión es esta, l
 frenos, ningún préstamo ni nota de más (la prueba no dejó rastro), prueba espejo de ZALA en 0 diferencias en 363
 contratos.
 **Reemplaza a:** nada; corrige la regla de la mig 129.
+
+### D-112 · 14-dic-2026 · Una marca «no coincide» puesta por error se corrige por SQL con rastro, y la visita se paga la semana de la corrección
+**De dónde sale:** el dueño, 14-dic: «una visita que se confirmó mal, se le dio en no coincide cuando sí coincide». Es
+la de la QBI80I (ERIKA), entregada el 21-nov.
+**Qué se encontró (medido el 14-dic):** CARLOS ALVAREZ hizo la visita el 20-nov y el 25-nov marcó «✗ no coincide» en
+«📍 Confirmar ubicación» (D-094). Como no documentó un sitio real, la visita quedó «por confirmar» y sus $40.000 nunca
+se pagaron (no hay semanas cerradas en la app). Desde la app la marca ya no se puede cambiar:
+`confirmar_ubicacion_visitador()` responde «Ya está confirmada». Desde el 19-nov se marcaron 36 entregas: 29 ✓ y 7 ✗.
+Es el primer error que se reporta.
+**Qué se decidió:**
+1. **Se corrige solo esta marca, por SQL, y no se hace un botón.** Si vuelve a pasar, se piensa un «Corregir» solo
+   para el ADMIN_PRINCIPAL que deje rastro.
+2. El porqué (dueño): CARLOS revisó el GPS y la moto sí duerme en la casa que se declaró, pero oprimió el botón
+   equivocado. Quién revisó y cuándo (CARLOS, 25-nov) quedan igual.
+3. **La visita se paga en la semana de la corrección** (14 al 20-dic). La fecha de confirmación la puso el disparador
+   de la mig 225 en el momento del SQL; no se saltó ningún candado.
+4. La EYU83H (BRANDON, ✗ el 23-nov sin sitio real) se queda como está: el dueño dice que esa marca sí es verdad.
+**Lo que no cambia:** la visita, la moto, la plata del contrato, ninguna otra marca y las reglas de la mig 225 (la fecha
+de confirmación, una vez puesta, sigue sin poder moverse).
+**Lo que se ve distinto:** en «📍 Confirmar ubicación» la QBI80I sale con ✓ y a CARLOS se le quita la tarea. Su nómina
+del 14 al 20-dic pasa de $7.500 a $47.500 («confirmó dónde duerme la moto el 14 de dic»). En el historial de la
+cliente, la revisión del 25-nov dice «coincide» y el 14-dic sale la nota de la corrección a nombre de FREDY.
+**Dónde vive:** SQL pegado en el chat y no migración, porque toca un solo contrato. Lleva candados: que el contrato
+esté como se midió, que el disparador de la 225 esté vivo, que solo cambien la marca y la fecha de confirmación, y que
+la visita caiga en la semana del 14 al 20-dic. Lo corrió el dueño el lunes 14-dic a las 10:42 a. m., en horario de
+cobro por decisión suya: el freno de horario lo había parado a las 10:36, y la corrección no toca plata de clientes.
+Deja rastro en `contratos_auditoria` («Dónde duerme la moto (confirmación de la visita)») y una nota tipo `otro` en
+`gestiones_cobro`. Comprobado en la app: el módulo, la nómina de la semana y el historial de la ficha.
+**Reemplaza a:** nada.

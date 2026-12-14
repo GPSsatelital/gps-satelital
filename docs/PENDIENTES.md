@@ -9,7 +9,8 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
 - Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111;
-  la visita de la QBI80I marcada «no coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada).
+  la visita de la QBI80I marcada «no coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada;
+  la de JORGE BELLO, revisada y bien).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -113,13 +114,23 @@ el mismo commit que cierra cada tarea.
    resto cuadra, salvo los dos casos viejos ya conocidos (RMY55H y la RML47H de DURIS).
 0e. 🧑 **(14-dic) Cosas de JOSE (RML54H) para hablar con BRANDON:** el arreglo del motor del 13 al 18-nov ($107.000:
    balinera, válvulas…) no se le cobró (no hay deuda; ¿se cobra o lo pone la empresa?). Además, no hay ni una gestión
-   de cobro anotada desde el 3-sep, y va a seguir en Recolección.
+   de cobro anotada desde el 3-sep. (Esto se escribió antes del ROD-0013: con él quedó en $0 y 0 días, así que ya no
+   está en Recolección.)
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
+   ✅ **(12-dic) La cuenta de JORGE BELLO se revisó a pedido del dueño (solo lectura, no se tocó nada) y está bien.**
+   Ese día pagó $120.000 en efectivo y quedó debiendo **$639.000**: 4 semanas sin completar ($780.000 que le tocaban
+   menos $141.000 abonados), con 25 días en mora. Sus deudas sueltas (la migración de $592.000, 2 multas y 2 lavadas)
+   están todas pagadas, y su acuerdo #1 ($682.000) también. Los $759.000 del 9-dic eran la misma cuenta antes de ese
+   pago. 🔲 Que CARLOS ALVAREZ se la explique (cada lunes que no pague suma $195.000).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
 3. ✅ **(11-dic) Borradas las copias de trabajo del 9-dic** (`ensayo`, `corte` y `dpu45i`), con permiso del dueño.
    Antes se comprobó que todo lo suyo estaba en `main` (la `dpu45i` con otros números de commit, mismo contenido) y que
    no tenían cambios sin guardar; se quitó primero cada enlace a `node_modules` (el principal sigue con sus 170).
+   ✅ **(14-dic) Borradas 4 copias más** (`brave-newton`, `quirky-easley`, `quizzical-faraday` y `vigilant-albattani`,
+   las de las sesiones ya cerradas). Antes se comprobó que no tenían nada sin publicar y que lo que guardaban aparte
+   ya estaba a salvo: los SQL de JOSE, idénticos en la carpeta de Nómina del Escritorio, y los informes del 13-nov,
+   idénticos en la principal. Quedan `clever-rhodes` y `wonderful-mayer` porque las usan sesiones abiertas.
 4. 🧑 **(3-dic) Otrosí No. 1 de MAURICIO POLO (MKI40H): imprimirlo, que lo firmen y subirlo.** Está en
    `Escritorio › Club Moteros - Documentos › 4 Cartera › 2026-12-03 Otrosí de Mauricio Polo (MKI40H)` (una hoja).
    Cambia en su contrato la RMY53H por la MKI40H y pone las 6 fotos de la entrega del 3-dic; lo demás queda igual

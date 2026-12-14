@@ -3,7 +3,7 @@
 --        Dueño: «el que ya firmó ya firmó, solo se devuelven las que se cierran sin firma».
 --
 -- EL PROBLEMA (medido el 14-dic):
---   · `cerrar_liquidacion()` (la viva = mig 115) da por pagadas las deudas, cumple los acuerdos, pone
+--   · cerrar_liquidacion() (la viva = mig 115) da por pagadas las deudas, cumple los acuerdos, pone
 --     el ahorro en cero, crea la deuda del faltante, cambia el contrato, el cliente y la lista negra.
 --     NO anota cómo estaba todo antes. Por eso no había ningún botón para volver atrás: no sabría
 --     qué devolver.
@@ -12,12 +12,12 @@
 --     después y no está de acuerdo con la cuenta, no había salida. Se reabrieron a mano tres:
 --     LIQ-0048 (17-sep), LIQ-0032 (mig 188) y LIQ-0178 (14-dic, SQL aparte).
 --
--- QUÉ HACE (no reescribe `cerrar_liquidacion()`):
---   1. Columna `liquidaciones.antes_del_cierre`: la foto de lo que el cierre va a cambiar.
---   2. Disparador BEFORE UPDATE en `liquidaciones`, al pasar a 'cerrada': toma esa foto. La función de
---      cierre actualiza `liquidaciones` ANTES que todo lo demás, así que el disparador ve el contrato,
+-- QUÉ HACE (no reescribe cerrar_liquidacion()):
+--   1. Columna liquidaciones.antes_del_cierre: la foto de lo que el cierre va a cambiar.
+--   2. Disparador BEFORE UPDATE en liquidaciones, al pasar a 'cerrada': toma esa foto. La función de
+--      cierre actualiza liquidaciones ANTES que todo lo demás, así que el disparador ve el contrato,
 --      las deudas, los acuerdos y el cliente todavía intactos.
---   3. `reabrir_liquidacion(id, motivo)`: solo ADMIN_PRINCIPAL, solo cerradas SIN firma, con motivo.
+--   3. reabrir_liquidacion(id, motivo): solo ADMIN_PRINCIPAL, solo cerradas SIN firma, con motivo.
 --      Devuelve la liquidación a 'calculada' (el paso donde se corrige la cuenta) y deja contrato,
 --      ahorro, deudas, acuerdos, cliente y lista negra como dice la foto. Borra la deuda del faltante
 --      (el borrado deja su rastro solo, mig 189). Si la moto ya es de otro cliente, al contrato le pone
@@ -28,13 +28,15 @@
 --      saldo ya pasó a un contrato nuevo · el cliente tiene otro contrato vivo · entraron pagos al
 --      contrato después del cierre · algo de lo que tocó el cierre cambió después · le abonaron a la
 --      deuda del faltante · el contrato volvería a 'Activo' con la moto en manos de otro.
---   4. Los rodados vuelven solos: `trg_rodado_liquidacion` (mig 198) ya maneja cerrada → otra.
+--   4. Los rodados vuelven solos: trg_rodado_liquidacion (mig 198) ya maneja cerrada → otra.
 --
 -- LA PRUEBA VA ADENTRO (y se deshace sola): toma una liquidación abierta de verdad, la cierra con
--- `cerrar_liquidacion()`, la reabre con `reabrir_liquidacion()` y exige que contrato, deudas, acuerdos y
+-- cerrar_liquidacion(), la reabre con reabrir_liquidacion() y exige que contrato, deudas, acuerdos y
 -- cliente queden exactamente como estaban. Después lo deshace todo. Si no cuadra, la migración entera
 -- se deshace. Probada en seco el 14-dic (todo deshecho al final): PRUEBA-OK con la LIQ-0103 — 2 deudas,
 -- 1 acuerdo y saldo −$655.000 (deuda del faltante y lista negra incluidas).
+-- La primera corrida de verdad (14-dic, 5:50 p. m.) se cayó al anotarse en registrar_migracion() y no
+-- dejó nada: faltaba devolver request.jwt.claims a '{}' después de la prueba (lo mismo que hace la 242).
 --
 -- CÓMO DESHACERLA:
 --   drop function if exists public.reabrir_liquidacion(uuid, text);
@@ -381,6 +383,9 @@ begin
   exception when others then
     v_res := sqlerrm;
   end;
+  -- Al deshacerse el bloque de arriba, request.jwt.claims queda en '' (no en vacío de verdad) y
+  -- registrar_migracion() lo lee como JSON: sin esta línea la 243 se cae al anotarse (14-dic, 5:50 p. m.).
+  perform set_config('request.jwt.claims', '{}', true);
 
   if v_res not like 'PRUEBA-OK%' then
     raise exception '243 ABORTADA: la prueba de ida y vuelta falló con %: %. NO se tocó nada.', v_l.numero, left(v_res, 300);

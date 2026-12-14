@@ -893,3 +893,17 @@ firmado. Una decisión de tiempo guardado vive en `acuerdos_tiempo_rodado`, no e
 para ese mismo tiempo (`acuerdos_tiempo_rodado`, `rodados_por_deuda`, convenios) y empezar la explicación por ahí.
 De paso: el número de decisión se mira en `origin/main` (con `git fetch`) justo antes de escribirlo; el 14-dic otra
 sesión subió la D-110 mientras yo escribía la mía, y en la base quedó «D-110» en vez de D-111.
+
+### 14-dic-2026 · Le dije al dueño que un segundo rodado para JOSE (RML54H) era «un cambio pequeño en la base», sin haber mirado quién lee los rodados
+**Lo que hice:** el dueño preguntó si se podía rodar también la deuda nueva de JOSE ($936.000), que ya tenía el
+ROD-0005. Le contesté que un segundo rodado era un cambio pequeño: quitar el freno de «uno por contrato».
+**Lo que era verdad:** tres funciones de la base (`rodado_pendiente_liquidacion`, `rodado_revisar_saldado`,
+`rodado_por_liquidacion`) y dos pantallas (Contratos y Reportes) toman UN solo rodado por contrato (`limit 1`,
+`.find`). Con dos, la liquidación le cobraría solo el último y se perderían las semanas del primero. Lo encontré
+después, al mapear, y se lo tuve que corregir. Al final se hizo lo que el dueño había propuesto: anular el ROD-0005
+y hacer un solo rodado nuevo con todo junto (ROD-0013), sin tocar código.
+**Por qué me equivoqué:** dimensioné el cambio por el freno que se veía (el índice único), no por todo lo que depende
+de esa regla. Es la REGLA DE MAPEO INTEGRAL, saltada en la respuesta, no en el trabajo.
+**Quién lo cazó:** yo, al mapear antes de escribir nada; no se tocó nada con la cuenta equivocada.
+**Qué lo evita ahora:** antes de decirle al dueño el tamaño de un cambio, buscar en la base (`pg_get_functiondef`,
+migraciones) y en `src/` todo lo que lee esa tabla o esa regla; el tamaño se dice después del mapa, no antes.

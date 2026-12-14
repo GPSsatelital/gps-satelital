@@ -95,6 +95,18 @@ el mismo commit que cierra cada tarea.
    12:31 p. m., y a las 12:33 el dueño aplicó los $289.000 a favor. **Medido: debe $936.000** (4 semanas vencidas,
    $741.000, más la de hoy, $195.000), 27 días en mora y saldo a favor $0. La pantalla y ZALA dicen lo mismo, y la
    prueba espejo dio 0 diferencias en 363 contratos. Todo lo de antes de guardarle la moto quedó pagado.
+   ✅ **Y DESPUÉS, LA ÚLTIMA OPORTUNIDAD (14-dic, 1:02 p. m.):** el dueño decidió rodarle también los $936.000
+   («vamos a rodarle y darle la oportunidad por última vez»). Como un contrato tiene un solo rodado (D-044, y la base lo
+   frena), se **anuló el ROD-0005** con un SQL que deshace exactamente lo que hizo el 9-nov (contrato 100 → 96 semanas,
+   el acuerdo #1 vuelve a activo, la migración vuelve adentro con $530.000), con un freno que hacía la cuenta de
+   «Rodar todo» antes de guardar. El SQL quedó en la misma carpeta del Escritorio. Después, con JOSE presente, el dueño
+   hizo en la app el **ROD-0013** («Rodar todo», con firma, huella y video): debía $1.466.000 (acuerdo $530.000 +
+   semanas $936.000), se rodaron 8 semanas y al final paga 10 (96 → 101 semanas, 9 → 14 exoneradas), con fin aprox.
+   el 8-may-2028. Son las mismas 10 semanas que si se hubieran hecho por separado. **Medido: debe $0, 0 días en
+   mora**; el lunes 21-dic paga $156.000 (sus $39.000 ya abonados pasan a esa semana) y desde el 28-dic paga $195.000. La
+   pantalla y ZALA dicen lo mismo, y la prueba espejo dio 0 diferencias en 363 contratos. **Ya no le queda ningún
+   rodado.** El documento y el video del ROD-0005 siguen guardados (el rodado quedó «anulado», no borrado). 🔲 Falta
+   que BRANDON le confirme a JOSE lo del lunes 21 y que este es el último rodado.
 0d. 🧑 **(14-dic) ¿Se le quitan a YONAIKER MONTAÑO (YAL60H, de Carlos Ariza) los $27.000 de la moto prestada RML58H?**
    Se la prestaron el 2-dic a las 11:12 a. m. y la devolvió a las 5:38 p. m. del mismo día (6 km). Es el mismo caso
    de JOSE, pero aquí la deuda (`22c2622b…`) sigue pendiente. Se encontró al revisar los 25 préstamos de la flota: el

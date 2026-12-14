@@ -10,7 +10,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
 - Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111;
   la visita de la QBI80I marcada «no coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada;
-  la de JORGE BELLO, revisada y bien).
+  la de JORGE BELLO, revisada y bien; reabrir una liquidación cerrada sin firma, D-113).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -40,6 +40,14 @@ el mismo commit que cierra cada tarea.
   entrega la moto» (la hoja «Visitas domiciliarias», la ayuda de «Cuánto vale cada cosa» y el encabezado del Excel de
   la nómina): desde D-094 se paga en la semana en que se confirma. Solo cambió el texto, ninguna cifra. Comprobado a
   375px (el del Excel, en el código y el build, sin descargar el archivo).
+- **14-dic: una liquidación cerrada SIN firma se puede reabrir para corregir la cuenta** (D-113, mig 243 corrida a
+  las 6:00 p. m.). Salió de la LIQ-0178 de RICHARD TARRA (NGY99I): cerrada sin firma el 12-dic, se reabrió por SQL
+  (lo corrió el dueño) y esa tarde ANGELA la corrigió y la cerró FIRMADA en $210.400 a favor. Desde la 243, cada
+  cierre guarda la foto de lo que cambia, y el ADMIN_PRINCIPAL tiene el botón «Reabrir para corregir la cuenta» en
+  las cerradas sin firma («el que ya firmó ya firmó»). La primera corrida (5:50 p. m.) se cayó por la trampa de los
+  claims, sin dejar nada (ver DERRAPES y P4). Medido después: la prueba de adentro no dejó rastro, 0 liquidaciones
+  con foto todavía (sale con el próximo cierre).
+  🔲 La primera vez que se cierre una sin firma, mirar que tenga su foto (`antes_del_cierre`).
 - **11-dic: publicada la entrega 2 de la evaluación de supervisores** (D-109, mig 241 corrida, commit 62b0870):
   transferencias que la foto del domingo no vio, en azul y sin cambiar el % oficial, y semanas seguidas sin recoger
   por placa. La semana 23-29 cuadra con el informe del 1-dic salvo 6 transferencias registradas después ($384.000).
@@ -2374,8 +2382,8 @@ el vehículo.)*
   (o borrar `memoria-claude/`, con permiso). Ojo: `docs/memoria/` NO se sube a GitHub (regla del dueño); por eso el
   cierre siempre marca «archivos sin commitear» y eso es esperado.
 
-- [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió cuatro migraciones
-  (226, 227, 231 y la 240 el 9-dic): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
+- [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió cinco migraciones
+  (226, 227, 231, la 240 el 9-dic y la 243 el 14-dic): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
   `aplicada_por` (mig 168) lo lee como json y revienta. Arreglo de una línea: leerlo con `nullif(…, '')` antes de
   pasarlo a json. No toca datos del negocio. Ver DERRAPES, 2-dic.
 

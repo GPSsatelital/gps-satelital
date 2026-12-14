@@ -2205,3 +2205,37 @@ cobro por decisión suya: el freno de horario lo había parado a las 10:36, y la
 Deja rastro en `contratos_auditoria` («Dónde duerme la moto (confirmación de la visita)») y una nota tipo `otro` en
 `gestiones_cobro`. Comprobado en la app: el módulo, la nómina de la semana y el historial de la ficha.
 **Reemplaza a:** nada.
+
+### D-113 · 14-dic-2026 · Una liquidación cerrada SIN firma se puede reabrir para corregir la cuenta; la firmada no
+**De dónde sale:** el dueño, 14-dic: «revisemos por qué a una liquidación no le sale el botón de devolverla cuando se
+cerró sin firma; ya el cliente viene a hacer las cuentas y no deja devolverla». Era la LIQ-0178 de RICHARD TARRA
+(NGY99I), cerrada sin firma el 12-dic para entregarle la moto a otro cliente ese mismo día.
+**Qué se encontró (medido el 14-dic):** `cerrar_liquidacion()` da por pagadas las deudas, cumple los acuerdos, pone el
+ahorro en cero, crea la deuda del faltante y cambia el contrato, el cliente y la lista negra, sin anotar cómo estaba
+todo antes. Por eso ningún botón podía devolverla. 76 de 139 cerradas estaban sin firma (19 en los últimos 30 días):
+la mig 222 no deja entregar la moto a otro con la liquidación abierta, y se cierran sin firma para no frenar la moto.
+Antes se habían reabierto a mano la LIQ-0048 y la LIQ-0032 (mig 188).
+**Qué se decidió:**
+1. Regla del dueño: **«el que ya firmó ya firmó, solo se devuelven las que se cierran sin firma»**.
+2. La LIQ-0178 se reabrió por SQL (lo corrió el dueño): volvió a «calculada» con su ahorro ($548.000) y sus deudas
+   ($45.000) como antes del cierre. La moto, que ya era de otro cliente, no se tocó, y al contrato se le paró el cobro
+   el 12-dic. Esa misma tarde ANGELA la corrigió y la cerró firmada (papel y pantalla) en $210.400 a favor.
+3. La raíz (mig 243): al cerrar, la base guarda la foto de lo que el cierre va a cambiar (`antes_del_cierre`). Con esa
+   foto, el botón «Reabrir para corregir la cuenta» (solo ADMIN_PRINCIPAL, con motivo) la devuelve a «calculada» y deja
+   contrato, ahorro, deudas, acuerdos, cliente y lista negra como estaban; borra la deuda del faltante. No toca la moto,
+   los pagos ni la orden de taller. Si la moto ya es de otro, al contrato le para el cobro el día de esa entrega.
+4. No reabre, y dice por qué, si: está firmada; se cerró antes de la 243 (sin foto: se hace a mano, como la LIQ-0178);
+   su saldo pasó a un contrato nuevo; el cliente tiene otro contrato; entraron pagos después del cierre; algo de lo que
+   tocó el cierre cambió después; le abonaron a la deuda del faltante.
+**Lo que no cambia:** el cierre (no se reescribió, solo se le agregó la foto), las firmadas, Anular, Cartera, el motor
+y ZALA (no hay estado ni cifra nueva).
+**Lo que se ve distinto:** solo para el ADMIN_PRINCIPAL. En una cerrada sin firma desde la 243, el bloque gris
+«Reabrir para corregir la cuenta» (pide motivo y confirmación, como Anular). En las cerradas sin firma de antes, una
+nota que dice que no tienen la foto y que se reabren a mano.
+**Dónde vive:** mig 243 (`antes_del_cierre`, `trg_liquidacion_foto_antes_del_cierre`,
+`liquidacion_lo_que_toca_el_cierre()`, `reabrir_liquidacion()`, con su prueba de ida y vuelta adentro);
+`puedeReabrirse` y `reabrirLiquidacion` en `useLiquidaciones.ts`; el bloque en `LiquidacionesView.tsx`; 8 pruebas en
+`src/utils/reabrirLiquidacion.test.ts`. El SQL de la LIQ-0178 está fuera del repo (Escritorio › 4 Cartera), porque
+lleva el nombre del cliente. La 243 la corrió Claude a las 6:00 p. m., por pedido del dueño («hazlo tú mismo»): la
+primera corrida, del dueño a las 5:50 p. m., se cayó al anotarse sin dejar nada (DERRAPES, 14-dic).
+**Reemplaza a:** nada. No choca con lo de ELKIN («siempre contrato nuevo»): ese cliente quería seguir con la empresa.

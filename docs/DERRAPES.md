@@ -907,3 +907,16 @@ de esa regla. Es la REGLA DE MAPEO INTEGRAL, saltada en la respuesta, no en el t
 **Quién lo cazó:** yo, al mapear antes de escribir nada; no se tocó nada con la cuenta equivocada.
 **Qué lo evita ahora:** antes de decirle al dueño el tamaño de un cambio, buscar en la base (`pg_get_functiondef`,
 migraciones) y en `src/` todo lo que lee esa tabla o esa regla; el tamaño se dice después del mapa, no antes.
+
+### 14-dic-2026 · La 243 se cayó al anotarse por la misma trampa de la 240, y yo la había dado por probada
+**Lo que dije:** que la 243 estaba probada en seco y lista para correr; la dejé cargada en el editor.
+**Lo que era verdad:** había ensayado la prueba interna (cerrar y reabrir la LIQ-0103), no la migración entera. Al
+correrla el dueño (5:50 p. m.) se cayó en `registrar_migracion` con «invalid input syntax for type json»: la prueba
+se hace pasar por el dueño dentro de un sub-bloque que se deshace, y deja `request.jwt.claims` en texto vacío. Es el
+derrape del 9-dic (la 240), y antes rompió la 226, la 227 y la 231. No dejó nada (medido).
+**Por qué me equivoqué:** no leí DERRAPES antes de escribir una migración que se hace pasar por otro usuario. Leí la
+242 para copiarle el formato y no vi la línea que la protegía (`set_config('request.jwt.claims', '{}', true)`).
+**Quién lo cazó:** el editor de Supabase, en la corrida del dueño.
+**Qué lo evita ahora:** las dos reglas del 9-dic, que esta vez no cumplí (la línea antes de anotarse y el ensayo de la
+migración ENTERA con el `commit` cambiado por un `raise`; así se ensayó la 243 corregida y pasó). Y como ya van
+cinco, se le vuelve a proponer al dueño la causa de fondo, de una línea: P4 «quitar la trampa de los claims».

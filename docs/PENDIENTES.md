@@ -120,6 +120,14 @@ el mismo commit que cierra cada tarea.
 3. ✅ **(11-dic) Borradas las copias de trabajo del 9-dic** (`ensayo`, `corte` y `dpu45i`), con permiso del dueño.
    Antes se comprobó que todo lo suyo estaba en `main` (la `dpu45i` con otros números de commit, mismo contenido) y que
    no tenían cambios sin guardar; se quitó primero cada enlace a `node_modules` (el principal sigue con sus 170).
+4. 🧑 **(3-dic) Otrosí No. 1 de MAURICIO POLO (MKI40H): imprimirlo, que lo firmen y subirlo.** Está en
+   `Escritorio › Club Moteros - Documentos › 4 Cartera › 2026-12-03 Otrosí de Mauricio Polo (MKI40H)` (una hoja).
+   Cambia en su contrato la RMY53H por la MKI40H y pone las 6 fotos de la entrega del 3-dic; lo demás queda igual
+   (canon $202.000, 20 meses, el pagaré sigue). Firman FREDY, MAURICIO y JULIA ISABEL VALENZUELA (los dos últimos, con
+   huella), y se escriben a mano la fecha y el km. Se sube en Contratos → su contrato → «📎 Documentos del contrato» →
+   **Acta de entrega**. Lo de fondo quedó hecho el 3-dic: la LIQ-0157 de BRYAN BOCANEGRA anulada (vuelve con su
+   RMY53H), MAURICIO en la MKI40H, las fotos de las dos entregas, la marca de «moto prestada» (e32dc2e) y el aviso del
+   candado de entrega con el nombre del cliente (mig 235, 804425b; comprobado en producción).
 
 Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
 7-nov), junto con la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0
@@ -1766,6 +1774,12 @@ Lo que está afectando cifras reales de clientes en este momento.
 
 ## P2 — Necesita gente, no código
 
+- [ ] 🧑 **(3-dic) Visto al arreglar a BRYAN y MAURICIO, sin tocar** (medido el 3-dic; volver a medir antes de tocar):
+  · BRYAN BOCANEGRA (RMY53H) tiene dos multas de recolección de $30.000 (11-nov y 13-nov) y una sola recogida
+    registrada (13-nov). ¿Sobra una?
+  · JORGE ELIECRE BONILLA URRUCHURTO: contrato Suspendido con un préstamo activo, y su RML43H figura «Recuperada».
+  · 💻 ZALA no tiene la cifra del alquiler de la moto prestada.
+
 - [ ] 🧑 **(1-dic) 14 EDICIONES VIEJAS DE DEUDAS QUE DEJARON MENOS ABONADO — revisarlas con el dueño.** Medido el
   7-nov: de 110 ediciones a mano, 15 dejaron menos abonado del que había ($1.521.500); la DPU50I fue pacto. Quedan
   14; la más grande es JAIRO (RLI14H, $380.000, ANGELA el 18-sep), que parece una corrección a propósito. De cada una
@@ -2335,6 +2349,11 @@ el vehículo.)*
 ---
 
 ## P4 — Limpieza y optimización
+
+- [ ] 💻 **(12-dic) `npm run cierre` dice «pruebas en verde» aunque haya archivos de prueba que no cargaron.** Solo lee
+  la línea «Tests N passed (N)». En una copia de trabajo sin `.env`, 16 de 82 archivos no cargaron («supabaseUrl is
+  required») y el cierre dijo «1130 pruebas en verde» (eran 1.336). Arreglo: leer también la línea «Test Files» y
+  marcar ❌ si alguno falló. Mientras tanto, en una copia de trabajo hay que copiar antes el `.env` de la principal.
 
 - [ ] 💻 **(11-dic) EL RESPALDO DE LA MEMORIA COPIA DE UNA CARPETA VIEJA** (sin aprobar). `npm run cierre` llama a
   `motogestion/scripts/respaldar-memoria.mjs`, que si existe la carpeta `memoria-claude/` (la del disco P:, quieta

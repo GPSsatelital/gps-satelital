@@ -8,7 +8,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **11-dic-2026** (CESAR ESCUDERO resuelto, D-108; entrega 2 de la evaluación publicada, D-109).
+- Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -19,6 +19,12 @@ el mismo commit que cierra cada tarea.
 **▶️ AHORA (una sola cosa)**
 - Nada a medias (cierre del 11-dic). **Para arrancar la próxima sesión:** el acta de entrega y recibo, junto con la
   parte 2 del taller de Johan (ver SIGUIENTE). Se lo propuse al dueño al cerrar y todavía no lo aprobó.
+- **12-dic: RAMON BARON (RLI25H) pasa a pagar los lunes** (D-110, pedido del dueño). Por SQL, solo su contrato: día
+  Lunes, arranque de las cajas 5-sep → 7-sep, fin 8-ene-2028 → 10-ene-2028 y una deuda de $39.000 (la tarifa del
+  sábado 12 y el domingo 13, sin ahorro). No se rodó nada; el candado del arranque sigue igual para los demás.
+  Medido el 14-dic: 1 sola deuda (la segunda corrida la frenó la guarda), debe hoy $234.000, al día, ZALA dice «los
+  lunes». Prueba espejo de ZALA: 0 diferencias en 363 contratos. El 14-dic se le dejó una nota en el Historial de
+  su ficha («CAMBIO DE DÍA DE PAGO 12/12/2026…»), comprobada en la app.
 - **11-dic: publicada la entrega 2 de la evaluación de supervisores** (D-109, mig 241 corrida, commit 62b0870):
   transferencias que la foto del domingo no vio, en azul y sin cambiar el % oficial, y semanas seguidas sin recoger
   por placa. La semana 23-29 cuadra con el informe del 1-dic salvo 6 transferencias registradas después ($384.000).
@@ -51,6 +57,8 @@ el mismo commit que cierra cada tarea.
 0. ✅ **(11-dic) A CESAR (ZHO34G) ya le avisaron** (lo dijo el dueño): desde el lunes 14-dic vuelve a pagar $195.000
    por semana hasta terminar los $1.075.000 (5 semanas de $195.000 y una de $100.000). **Queda:** 🧑 la tecnomecánica
    de ZHO34G (y la de ZHO35G) figura vencida desde el 16-may-2026: ver si se hizo y no se anotó.
+0b. 🧑 **(14-dic) Que ALVAREZ le confirme a RAMON (RLI25H) que ahora paga los lunes:** el lunes 14 son $234.000
+   (su semana + los $39.000 de los 2 días del medio); desde el 21, $195.000 cada lunes.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
@@ -65,7 +73,6 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 **⏳ ESPERANDO A FREDY**
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).
 - XAVIERJOSE: revisar su edad (entró 13 minutos antes del freno de los 22 años y ya tiene moto).
-- RAMON (RLI25H): falta su cédula.
 - claude-mem: anular los 3 permisos de más (el dueño dijo «esperemos»).
 - 🔴 Rotar la llave de ZALA (P0 desde el 23-sep).
 - Convenios: los dos huecos del motor (abajo) y XZN22H, que no cuadra.
@@ -945,7 +952,8 @@ Lo que está afectando cifras reales de clientes en este momento.
   *(Subida el 23-sep · riesgo T8 en `docs/RIESGOS.md`.)*
 
 - [ ] 🧑 **CESAR ESCUDERO (ZHO34G) y RAMON BARON (RLI25H) — falta rodarles el tiempo.** Los dos salieron de la
-  pausa del 21-sep (D-007, «dejalos quietos»): RAMON el 2-dic y CESAR el 11-dic. **Solo queda la cédula de RAMON.**
+  pausa del 21-sep (D-007, «dejalos quietos»): RAMON el 2-dic y CESAR el 11-dic. ✅ La cédula de RAMON ya está
+  cargada (medido el 12-dic). Lo de CESAR que queda: la tecnomecánica (ver el tablero).
   ✅ **CESAR: RESUELTO el 11-dic** (D-108). La migración del 29-ago le contó 118 semanas pagadas de 104 sin descontar
   las 9 de incapacidad, y le cargó $330.000 de saldo de apertura en vez de $2.475.000 (dato del dueño). La app lo daba
   por terminado y mandaba sus pagos a saldo a favor ($1.070.000). Por SQL (lo corrió el dueño): 9 semanas rodadas al
@@ -955,7 +963,8 @@ Lo que está afectando cifras reales de clientes en este momento.
   ⚠️ No usar «Rodar» con CESAR: `calcular_rodado_por_deuda` deja rodar con pagadas ≥ total (defecto abierto).
   ✅ **RAMON: RESUELTO el 2-dic**: historia corregida, 4 semanas sin recargo y el rodado ROD-0012 (21 semanas al
   final). Medido el 9-dic: ROD-0012 está en la base. Ese día salió el defecto de «Rodar todo» sin acuerdo, que arregló
-  la mig 232 (su archivo se perdió y se rescató de la base el 9-dic). A RAMON le falta solo la cédula.
+  la mig 232 (su archivo se perdió y se rescató de la base el 9-dic). ✅ Su cédula ya está cargada (12-dic). El
+  12-dic pasó a pagar los lunes (D-110).
 
 - [ ] 🧑💻 **ADOLFO GAMEZ (RLT70H) — $297.000 sin atribuir y ahorro congelado.**
   Contrato DIARIO. Desde el **25-ago** todos sus pagos se registran igual: $27.000 a tarifa y

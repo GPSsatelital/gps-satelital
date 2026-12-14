@@ -2096,3 +2096,42 @@ cada semana, y la fila azul dice por cuánto.
 guarda de huella; corrida el 11-dic con el visto bueno del dueño); `motogestion/src/hooks/useEvaluacionSemanal.ts`;
 `motogestion/src/components/reportes/EquipoEvaluacion.tsx`.
 **Reemplaza a:** nada; se suma a D-093.
+
+### D-110 · 12-dic-2026 · RAMON BARON (RLI25H) pasa a pagar los lunes: se cobran una vez los 2 días del medio ($39.000) y no se rueda nada
+**De dónde sale:** pedido del dueño el 12-dic (sábado), en la sesión principal: «rodar o hacer un prorrateo para que
+salga los lunes el contrato de la placa RLI25H». RAMON pagaba los sábados: su semana iba de sábado a viernes desde el
+arranque de las cajas (sáb 5-sep-2026). Medido ese día: 63 de 119 semanas, al día, le tocaba la semana 64 ($195.000)
+ese sábado; tarifas $26.000 L-S y $13.000 domingo, más $4.000 y $2.000 de ahorro.
+**Por qué no se rodó:** rodar corre el cobro de a semanas completas (7 días), así que siempre vuelve a caer en
+sábado; y de sábado a lunes son días sueltos («rodar 3 días de una semana descuadra muchas lógicas y cuentas», regla
+del dueño del 30-jul). Lo que se necesitaba era cobrar esos días una sola vez.
+**Qué se decidió (el dueño eligió la opción A de tres, con dibujo y números):**
+1. **Día de pago Lunes y arranque de las cajas corrido 2 días** (sáb 5-sep → lun 7-sep-2026). El motor cuenta las
+   cajas desde ese arranque, no desde el texto del día: por eso cambian los dos juntos.
+2. **Una deuda de $39.000** (`tarifa_atrasada`): la tarifa del sábado 12 ($26.000) y del domingo 13 ($13.000), los 2
+   días que quedan entre la semana 63 (hasta el viernes 11) y la 64 (desde el lunes 14). **Sin los $6.000 de ahorro**:
+   metidos en una deuda irían a la empresa, no al ahorro del cliente.
+3. **Fin del contrato corrido 2 días** (sáb 8-ene-2028 → lun 10-ene-2028). Siguen faltando 56 semanas; los 2 días de
+   más son justo los que paga con los $39.000.
+**Por qué deuda y no `prorrateo_total`:** probado sin guardar: con prorrateo, la app lo sacaba con 96 días en mora,
+porque en un contrato viejo el prorrateo pendiente se cuenta en mora desde el arranque. Con la deuda queda al día.
+**Las otras dos formas que se le mostraron:** B) correr el arranque al lunes anterior (31-ago): le cobraba dos veces
+del lunes 7 al viernes 11 ($150.000) y lo dejaba ese mismo día en mora de 5 días; C) dejarlo en sábado.
+**Excepción al candado del 29-ago** (`puedeMoverArranqueCajas`: el arranque de un contrato que ya viene cobrando no se
+mueve): **solo para este contrato y por SQL.** El candado sigue igual para todos: «Editar contrato» no deja cambiarle
+el día a nadie que ya viene cobrando, RAMON incluido.
+**Lo que no cambia:** sus pagos y semanas pagadas (63 de 119), las tarifas y la cuota de $195.000, las 10 semanas
+rodadas, la moto, el supervisor, ningún otro contrato, ningún código y la vitrina de ZALA (solo lee el contrato).
+**Lo que se ve distinto:** ZALA dice «paga los lunes». En Cartera aparece la deuda de $39.000. El lunes 14-dic debe
+$234.000 ($195.000 + $39.000) y desde el 21 paga $195.000 cada lunes. El estado de cuenta muestra sus semanas pasadas
+con fecha de lunes. En la nómina de ALVAREZ (semana 7-13 dic, abierta) la semana 63, pagada el martes 8, pasa de
+atrasada a tiempo: +$3.750 (calculado el 12-dic, sin volver a medir después del cambio).
+**Dónde vive:** un bloque SQL que el dueño corrió en el editor de Supabase el 12-dic a las 3:34 p. m., con guardas
+(si el contrato no estaba como se midió, no tocaba nada). Quedó en `contratos_auditoria`: 4 notas a nombre de FREDY
+(se ven en «Editar contrato», no en el Historial de la ficha). Por eso, a pedido del dueño, el 14-dic se le sumó una
+nota en `gestiones_cobro` (tipo `otro`, fecha 12-dic, a nombre de FREDY) que sí sale en la pestaña «🕘 Historial»
+como «Gestión registrada», con el cambio explicado en palabras; es interna y no sale en el papel del cliente.
+Se corrió una segunda vez y la guarda la frenó sin tocar nada: comprobado el 14-dic, hay **1** sola deuda del cambio
+de día y 4 notas. Medido el 14-dic en la app: debe hoy $234.000 (cuota $195.000 + deuda $39.000), al día, «los lunes»
+en ZALA, 64 semanas exigidas. Prueba espejo de ZALA: **0 diferencias en 363 contratos**.
+**Reemplaza a:** nada; es una excepción a la regla del arranque (29-ago) solo para RLI25H.

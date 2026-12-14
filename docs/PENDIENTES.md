@@ -2382,11 +2382,6 @@ el vehículo.)*
   (o borrar `memoria-claude/`, con permiso). Ojo: `docs/memoria/` NO se sube a GitHub (regla del dueño); por eso el
   cierre siempre marca «archivos sin commitear» y eso es esperado.
 
-- [ ] 💻 **(2-dic) QUITAR LA TRAMPA DE LOS CLAIMS DE `migraciones_aplicadas`** (sin aprobar). Ya rompió cinco migraciones
-  (226, 227, 231, la 240 el 9-dic y la 243 el 14-dic): una prueba que hace de usuario deja `request.jwt.claims` en `''`, y el valor por defecto de
-  `aplicada_por` (mig 168) lo lee como json y revienta. Arreglo de una línea: leerlo con `nullif(…, '')` antes de
-  pasarlo a json. No toca datos del negocio. Ver DERRAPES, 2-dic.
-
 - [ ] 💻 **Reportes › Entregas muestra fotos de otro cliente y baja las fotos completas** (visto el 8-oct al arreglar
   el portal del socio). Las fotos de la entrega viven en la MOTO: si se volvió a entregar, la entrega vieja sale con
   las fotos (y la cara) del cliente nuevo. En PRADERA eran 6 de 22. El portal del socio ya lo resuelve con
@@ -2445,6 +2440,13 @@ el vehículo.)*
 ---
 
 ## Cerrados recientemente
+
+- [x] **14-dic · La trampa de los claims, arreglada de raíz (mig 244, corrida a las 6:15 p. m.)** — aprobado por el
+  dueño ese día («Sí, arréglala»). Había tumbado cinco migraciones (226, 227, 231, 240 y 243): una prueba que se hace
+  pasar por un usuario deja `request.jwt.claims` en `''`, y el valor por defecto de `migraciones_aplicadas.aplicada_por`
+  lo convertía a json sin mirar. Ahora lo lee con `nullif(…, '')`. Medido antes: era el único lugar de la base con esa
+  trampa (funciones, valores por defecto y políticas revisados). La 244 se anotó con el dato vacío a propósito y quedó
+  a nombre de `postgres`. No tocó ninguna fila ni función.
 
 - [x] **1-dic · SAMIR LLAMAS (IGJ83I): quitada la lavada del 12-nov, que nunca se hizo** — SQL corrido por el dueño:
   el pago de $177.000 del 12-nov quedó en multa $30.000 + semana $132.000 + $15.000 a favor; la deuda de la lavada,

@@ -920,3 +920,5 @@ derrape del 9-dic (la 240), y antes rompió la 226, la 227 y la 231. No dejó na
 **Qué lo evita ahora:** las dos reglas del 9-dic, que esta vez no cumplí (la línea antes de anotarse y el ensayo de la
 migración ENTERA con el `commit` cambiado por un `raise`; así se ensayó la 243 corregida y pasó). Y como ya van
 cinco, se le vuelve a proponer al dueño la causa de fondo, de una línea: P4 «quitar la trampa de los claims».
+**✅ Arreglado de raíz el mismo día (mig 244, 6:15 p. m.):** `aplicada_por` lee el dato con `nullif(…, '')`. Ya no
+hace falta acordarse de la línea `'{}'`, aunque dejarla no hace daño.

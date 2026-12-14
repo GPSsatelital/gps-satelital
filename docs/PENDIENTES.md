@@ -9,7 +9,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
 - Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111;
-  la visita de la QBI80I marcada «no coincide» por error, corregida, D-112).
+  la visita de la QBI80I marcada «no coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -85,6 +85,23 @@ el mismo commit que cierra cada tarea.
    segunda corrida la frenó la guarda sin tocar nada («El freno ya no es el del 9-sep-2025»). Desde ahí la app le muestra
    $3.080.000 y 104 días (entra a Recolección) hasta que se firme el ruedo. Con el ruedo: $1.325.000; con los $221.000
    aplicados: **$1.104.000 y 34 días** (al 14-dic). 🔲 Faltan (2) y (3), medir y la prueba espejo.
+   ✅ **TODO HECHO el 14-dic al mediodía** (revisión completa de su cuenta, a pedido del dueño). El ROD-0005 del 9-nov
+   NO era este ruedo: solo pasó al final el acuerdo de agosto ($530.000 → 3 semanas + 1 de recargo). (2) Ruedo firmado
+   a las 11:52 a. m. (9 semanas, fin del contrato 24-ene-2028 → 27-mar-2028). Además, **se le devolvieron $68.000** del
+   alquiler de la moto prestada RLZ98H: se la prestaron el 13-nov a las 11:03 a. m. y la devolvió a las 12:06 p. m. del
+   mismo día (21 km). Se le cobró 1 día y el 18-nov SERGIO lo subió a 3; según D-085, no se cobra. El dueño los
+   mandó a saldo a favor con un SQL «sin freno» (12:33 p. m., guardado en la misma carpeta del Escritorio; deja el
+   rastro «Deuda ELIMINADA», 2 notas en el historial y 1 en Gestiones). ANGELA registró un abono de $100.000 a las
+   12:31 p. m., y a las 12:33 el dueño aplicó los $289.000 a favor. **Medido: debe $936.000** (4 semanas vencidas,
+   $741.000, más la de hoy, $195.000), 27 días en mora y saldo a favor $0. La pantalla y ZALA dicen lo mismo, y la
+   prueba espejo dio 0 diferencias en 363 contratos. Todo lo de antes de guardarle la moto quedó pagado.
+0d. 🧑 **(14-dic) ¿Se le quitan a YONAIKER MONTAÑO (YAL60H, de Carlos Ariza) los $27.000 de la moto prestada RML58H?**
+   Se la prestaron el 2-dic a las 11:12 a. m. y la devolvió a las 5:38 p. m. del mismo día (6 km). Es el mismo caso
+   de JOSE, pero aquí la deuda (`22c2622b…`) sigue pendiente. Se encontró al revisar los 25 préstamos de la flota: el
+   resto cuadra, salvo los dos casos viejos ya conocidos (RMY55H y la RML47H de DURIS).
+0e. 🧑 **(14-dic) Cosas de JOSE (RML54H) para hablar con BRANDON:** el arreglo del motor del 13 al 18-nov ($107.000:
+   balinera, válvulas…) no se le cobró (no hay deuda; ¿se cobra o lo pone la empresa?). Además, no hay ni una gestión
+   de cobro anotada desde el 3-sep, y va a seguir en Recolección.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
@@ -675,6 +692,17 @@ el celular, sirena y apagado reales.
 ## P0 — Plata mal contada HOY (y lo que está abierto de seguridad)
 
 Lo que está afectando cifras reales de clientes en este momento.
+
+- [ ] 💻 **(14-dic) La moto prestada que se devuelve el mismo día se sigue cobrando** (D-085, 11-nov: no se cobra).
+  La ventana «Devolver la moto prestada» cobra mínimo 1 día (`Math.max(1, …)` en `cuentaAlquiler`,
+  `InmovilizacionesView.tsx`) y tampoco pregunta el día real de la devolución. Pasó 3 veces: RAFAEL (RML54H, 26-oct,
+  corregido el 11-nov), JOSE (RLZ98H, 13-nov, $68.000 devueltos el 14-dic) y YONAIKER (RML58H, 2-dic, $27.000
+  pendientes, ver tablero 0d). 🔴 Además, **el texto de D-085 y D-086 no está en el DECISIONES de `main`**: quedó en
+  la rama `claude/quirky-easley-5e1d20` (commits 62c2ae2 y 4bf28fc), que nunca se juntó. Proponer el arreglo y
+  esperar el «sí» antes de tocar el código.
+- [ ] 💻 **(14-dic) El letrero «N cuotas vencidas» de Cartera cuenta también la semana que vence hoy.** JOSE tenía
+  5 vencidas y 1 que vencía hoy, y el letrero decía «6 cuotas vencidas»; el dueño lo leyó como si le cobraran una
+  semana de más. Los renglones sí dicen bien «vence hoy». Es solo el texto (`CobrosView.tsx`, `periodosDebe.length`).
 
 - [x] 🧑 **LIQ-0142 — LUIS ANGEL BERMUDEZ (XZI13H): le devolvería $1.430.000 de más** (medido el 28-nov; NO está firmada ni pagada).
   ✅ **9-dic: deja de ser urgente** (medido otra vez: `cerrada`, saldo $1.076.000). Lo que queda pasó a P1, al ítem

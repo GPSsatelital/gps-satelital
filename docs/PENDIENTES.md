@@ -72,6 +72,10 @@ el mismo commit que cierra cada tarea.
    los $221.000 a favor. Debe quedar en $909.000 (al 12-dic; +$195.000 por cada lunes sin pagar). Avisarle antes por su
    supervisor (BRANDON): va a pasar de «al día» a deber y a entrar a Recolección. 💻 Después, medir y prueba espejo.
    El SQL no va en git porque lleva el nombre del cliente; el 14-dic se copió de la copia de trabajo al Escritorio.
+   ✅ **(1) HECHO el 14-dic a las 10:35 a. m.** (medido: sin freno, decisión quitada, 2 notas a nombre de FREDY). Una
+   segunda corrida la frenó la guarda sin tocar nada («El freno ya no es el del 9-sep-2025»). Desde ahí la app le muestra
+   $3.080.000 y 104 días (entra a Recolección) hasta que se firme el ruedo. Con el ruedo: $1.325.000; con los $221.000
+   aplicados: **$1.104.000 y 34 días** (al 14-dic). 🔲 Faltan (2) y (3), medir y la prueba espejo.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?

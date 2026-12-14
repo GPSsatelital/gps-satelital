@@ -2135,3 +2135,44 @@ Se corrió una segunda vez y la guarda la frenó sin tocar nada: comprobado el 1
 de día y 4 notas. Medido el 14-dic en la app: debe hoy $234.000 (cuota $195.000 + deuda $39.000), al día, «los lunes»
 en ZALA, 64 semanas exigidas. Prueba espejo de ZALA: **0 diferencias en 363 contratos**.
 **Reemplaza a:** nada; es una excepción a la regla del arranque (29-ago) solo para RLI25H.
+
+### D-111 · 14-dic-2026 · Un préstamo de reemplazo ya no le frena el cobro al dueño de la moto; RLZ98H corregida y RML54H se corrige el día que firme el ruedo del tiempo guardado
+**De dónde sale:** el dueño revisó la nómina de la semana del 30-nov al 6-dic (foto con 14 placas que «no aparecen en
+la liquidación», 12-dic). Medidas una por una: 10 salían (9 de BRANDON, $75.000, y una de ARIZA), 3 estaban bien en
+$0, y en la RML54H el cobro estaba frenado desde el 9-sep-2025.
+**Qué se encontró (medido el 12 y el 14-dic):** la regla de la mig 129 (`contrato_activo_para_el_anterior`) frena el
+contrato anterior cuando la moto se le entrega a otro cliente, pero también saltaba con un PRÉSTAMO: prestar cambia el
+`moto_id` del contrato que la pide, y al dueño de la moto le ponía un freno con la fecha de entrega del que la pedía.
+De 57 frenos, 55 son entregas reales (IGC58I parece raro y también es real). Dos eran préstamos:
+- **RML54H** (prestada el 26-oct a un cliente con entrega del 9-sep-2025): semanas exigidas congeladas en 22. La app la
+  mostraba al día, y sus pagos se fueron a deudas y a saldo a favor ($221.000). Sin el freno debe 15 semanas
+  ($2.885.000 al 12-dic) y 102 días en mora. Además, el 9-nov se decidió «cobrar» el tiempo guardado (3-sep → 9-nov,
+  67 días) con la nota «los días ya estaban exigidos por el libro de cajas»; pero el freno ya los había borrado, así que
+  nunca se cobraron. Ese mismo día se firmó el ROD-0005 («Rodar todo»), que por el mismo freno dice «semanas que debe:
+  $0». El cliente no firmó nada sobre el tiempo guardado.
+- **RLZ98H** (contrato suspendido, LIQ-0039 sin calcular; prestada el 13-nov al contrato de la RML54H): 74 semanas
+  exigidas con 80 pagadas, o sea «6 semanas de más» que la liquidación podía devolver. Al 5-sep, cuando se recogió,
+  iba justo 80 de 80.
+**Qué se decidió:**
+1. **La regla no frena a nadie cuando el contrato que cambia de moto tiene un préstamo activo con esa moto** (la que
+   pide prestada, o la suya cuando la devuelve). Las entregas de verdad siguen frenando igual.
+2. **RLZ98H: se le quita el freno** (exigidas hoy 74 → 95). Su liquidación cuenta hasta el día en que se recogió.
+3. **RML54H** (el dueño, 14-dic: «cobrarlas ahora para poder ponerle a firmar el ruedo del tiempo»): el día que el
+   cliente venga a firmar se le quita el freno y la decisión «cobrar» del 9-nov, con copia completa en el historial (la
+   base no deja decidir dos veces las mismas fechas, mig 203). La oficina le firma con «⏱️ Resolver tiempo guardado» el
+   ruedo de las 9 semanas al final (firma + huella), y después se aplican los $221.000 a favor. Queda debiendo $909.000
+   al 12-dic (+$195.000 por cada lunes sin pagar): la semana de antes de guardarla ($155.000) y las 5 desde que la
+   recuperó. «Rodar por deuda» no sirve: es una vez por contrato y ya tiene el ROD-0005.
+**Lo que no cambia:** ningún pago ni deuda, el ROD-0005, los 4 frenos vivos de entregas reales (DQL71I, IGC57I,
+IGJ79I, IGJ80I), el motor de reparto, las pantallas.
+**Lo que se ve distinto:** la RLZ98H sale en Cartera con 15 semanas y 97 días en mora (está suspendida: no va a
+Recolección). Desde que se corra lo de la RML54H, esa moto pasa de «al día» a deber. La nómina no cambia lo pasado: la
+plata de la RML54H se fue a deudas que eran reales; desde ahí, cada semana que complete le cuenta a su supervisor.
+**Dónde vive:** `motogestion/supabase/242_prestamo_no_frena_el_cobro.sql` (copiada de la función viva con guarda y con
+la prueba adentro: un préstamo no frena, una entrega sí). La corrió el dueño el lunes 14-dic a las 9:00 a. m. (día de
+cobro; solo tocó un contrato suspendido). Nota en `contratos_auditoria` a nombre de FREDY. El SQL de la RML54H está en
+`docs/informes-nomina/` (fuera de git, lleva el nombre del cliente). **En la base y en la 242 dice «D-110»**: ese
+número lo usó al mismo tiempo la sesión de la RLI25H; la decisión es esta, la D-111. Medido después de correrla: 56
+frenos, ningún préstamo ni nota de más (la prueba no dejó rastro), prueba espejo de ZALA en 0 diferencias en 363
+contratos.
+**Reemplaza a:** nada; corrige la regla de la mig 129.

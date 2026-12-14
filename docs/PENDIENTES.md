@@ -8,7 +8,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110).
+- Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -25,6 +25,11 @@ el mismo commit que cierra cada tarea.
   Medido el 14-dic: 1 sola deuda (la segunda corrida la frenó la guarda), debe hoy $234.000, al día, ZALA dice «los
   lunes». Prueba espejo de ZALA: 0 diferencias en 363 contratos. El 14-dic se le dejó una nota en el Historial de
   su ficha («CAMBIO DE DÍA DE PAGO 12/12/2026…»), comprobada en la app.
+- **14-dic: un préstamo de reemplazo ya no le frena el cobro al dueño de la moto** (D-111, mig 242 corrida por el
+  dueño a las 9:00 a. m.). Salió de revisar la nómina del 30-nov al 6-dic. De 57 frenos, 2 los había puesto un
+  préstamo: la RLZ98H ya quedó corregida (74 → 95 semanas exigidas; está suspendida y al 5-sep iba 80 de 80). La
+  RML54H se corrige el día que el cliente venga a firmar (ver SIGUIENTE 0c). Prueba espejo de ZALA: 0 diferencias en
+  363 contratos.
 - **11-dic: publicada la entrega 2 de la evaluación de supervisores** (D-109, mig 241 corrida, commit 62b0870):
   transferencias que la foto del domingo no vio, en azul y sin cambiar el % oficial, y semanas seguidas sin recoger
   por placa. La semana 23-29 cuadra con el informe del 1-dic salvo 6 transferencias registradas después ($384.000).
@@ -59,6 +64,13 @@ el mismo commit que cierra cada tarea.
    de ZHO34G (y la de ZHO35G) figura vencida desde el 16-may-2026: ver si se hizo y no se anotó.
 0b. 🧑 **(14-dic) Que ALVAREZ le confirme a RAMON (RLI25H) que ahora paga los lunes:** el lunes 14 son $234.000
    (su semana + los $39.000 de los 2 días del medio); desde el 21, $195.000 cada lunes.
+0c. 🧑 **(14-dic, D-111) El cliente de la RML54H viene a firmar el ruedo del tiempo guardado.** Ese día, en orden:
+   (1) el dueño corre el SQL de `docs/informes-nomina/2026-12-14 SQL de JOSE RML54H (dia de la firma).sql` (quita el
+   freno falso y la decisión «cobrar» del 9-nov, con copia en el historial); (2) la oficina, en Contratos → su ficha →
+   «⏱️ Resolver tiempo guardado» → 03/09/2026 a 09/11/2026 → «Rodar 9 períodos al final» → firma y huella; (3) aplicar
+   los $221.000 a favor. Debe quedar en $909.000 (al 12-dic; +$195.000 por cada lunes sin pagar). Avisarle antes por su
+   supervisor (BRANDON): va a pasar de «al día» a deber y a entrar a Recolección. 💻 Después, medir y prueba espejo.
+   ⚠️ El SQL vive en la copia `quizzical-faraday-74f488` (fuera de git): si se borra la copia, moverlo antes.
 1. 🧑 **Avisarles a JORGE (RLT88H) y JESUS (RMU62H)** por su supervisor: con la corrección, JORGE debe $759.000
    (22 días en mora) y JESUS $2.958.000 (moto retenida).
 2. 🧑 **La oficina: LIQ-0170 (IGC59I)**: pagó $240.000 el 9-nov, después de que se recogiera la moto. ¿Se le devolvió?
@@ -144,7 +156,9 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 > - [ ] 💻 **9 motos con dos contratos vivos a la vez** (DQL71I, IGJ79I, RNG53H, XZN84H, IGC57I, IGJ80I, XZO72H,
 >   IGC52I, RMZ58H). El reverso de la nómina toma el primero que encuentra: puede dar el motivo del contrato equivocado.
 >   Revisar uno por uno cuál sobra.
-> - [ ] 💻 **RML54H tiene `fecha_fin_cobro` = 9-sep-2025** (un año antes de que existiera la app). Parece mal escrita.
+> - [x] 💻 **RML54H tiene `fecha_fin_cobro` = 9-sep-2025** (un año antes de que existiera la app). Parece mal escrita.
+>   ✅ (14-dic, D-111) No estaba mal escrita: la puso un préstamo (la regla de la mig 129). La regla ya está corregida
+>   (mig 242) y la RLZ98H también. La RML54H se corrige el día que firme (tablero → SIGUIENTE 0c).
 > - [ ] 🧑 **Cómo se pagaron las semanas de antes del 26-oct** (por fuera de la app): no se sabe. Las visitas repetidas
 >   de esas semanas ($280.000) no se descuentan, por decisión del dueño.
 > - [x] 💻 **3 abonos que no cuadran con lo que anotó el motor** (IEW87I, XZI01H, IGC49I): la nómina solo dice

@@ -879,3 +879,17 @@ con un ejemplo concreto, y si el dueño no entiende, el problema es la explicaci
 **Qué lo evita ahora:** el caso de un cliente se explica con una línea de tiempo de SUS fechas (entrega, incapacidad,
 migración, hoy) y con lo que va a pagar cada lunes; los nombres de campos no salen en la explicación. Eso fue lo que
 funcionó la segunda vez y lo que llevó a la decisión (D-108).
+
+### 12-dic-2026 · Le ofrecí al dueño «cobrar o rodar» el tiempo guardado de la RML54H sin mirar antes qué se había decidido y qué había firmado el cliente
+**Lo que hice:** encontré que el préstamo de la RML54H le había frenado el cobro (D-111) y le puse al dueño a elegir
+qué hacer con las 9 semanas en que la moto estuvo guardada: «A cobrar / B rodar», recomendando B. Dijo «me enredé».
+**Lo que era verdad:** el 9-nov ya se había decidido «cobrar» ese tiempo (`acuerdos_tiempo_rodado`), y lo que firmó
+el cliente (ROD-0005) no decía nada de ese tiempo. El dueño lo tuvo que preguntar dos veces («¿no se le cuadró ya ese
+tiempo?», «¿no firmó también…?»), y en el camino cambié la recomendación dos veces.
+**Por qué me equivoqué:** medí la plata (semanas, pagos, deudas) y no los PAPELES: las decisiones guardadas y lo
+firmado. Una decisión de tiempo guardado vive en `acuerdos_tiempo_rodado`, no en los pagos.
+**Quién lo cazó:** el dueño, con sus preguntas.
+**Qué lo evita ahora:** antes de ponerle al dueño a decidir algo sobre un cliente, leer qué se decidió y qué se firmó
+para ese mismo tiempo (`acuerdos_tiempo_rodado`, `rodados_por_deuda`, convenios) y empezar la explicación por ahí.
+De paso: el número de decisión se mira en `origin/main` (con `git fetch`) justo antes de escribirlo; el 14-dic otra
+sesión subió la D-110 mientras yo escribía la mía, y en la base quedó «D-110» en vez de D-111.

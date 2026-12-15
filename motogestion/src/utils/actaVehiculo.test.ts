@@ -4,7 +4,7 @@ import {
   LISTA_ACTA, MODALIDAD_ACTA, ultimaSalidaHaciaElCliente, ultimaEntradaALaEmpresa, diasDeTenencia, kmRodados,
   fechaLargaActa, horaActa, fechaCortaActa, diaColombia, textoDias, miles, numeroActaTexto,
   personaDeFirma, opcionesDeFirma, faltaParaGuardar, resumenLista, comparacionLista, textoActa, textoCopiaWhatsApp,
-  faltaEnActa, filaNuevaActa, tiqueteDelActa, idNuevoActa, BORRADOR_ACTA_VACIO, textoLlave, contratoDeLaVezAnterior,
+  faltaEnActa, filaNuevaActa, tiqueteDelActa, idNuevoActa, BORRADOR_ACTA_VACIO, textoLlave, contratoDeLaVezAnterior, etiquetaFirmaActa,
   type ActaPrevia, type BorradorActa, type DatosNuevaActa, type DatosTextoActa, type FilaActa, type ListaActa,
   type RecepcionParaActa,
 } from "./actaVehiculo";
@@ -465,6 +465,13 @@ describe("acta — la llave en el papel (D-070)", () => {
     expect(textoLlave(null, "recibe", "prestamo_devolucion")).toBe("No se preguntó");
     // Los demás recibos no cambian.
     expect(textoLlave(false, "recibe", "retencion_mora")).toBe("Se usó la copia de la empresa");
+  });
+  it("la lista de actas dice cómo terminó la firma, y la anulada primero (15-dic)", () => {
+    expect(etiquetaFirmaActa({ firmo: true, persona: "cliente", anulada_at: null })).toEqual({ texto: "Firmó", tono: "ok" });
+    expect(etiquetaFirmaActa({ firmo: false, persona: "cliente", anulada_at: null })).toEqual({ texto: "Se negó", tono: "warn" });
+    expect(etiquetaFirmaActa({ firmo: false, persona: "otra", anulada_at: null }).texto).toBe("Otra persona");
+    expect(etiquetaFirmaActa({ firmo: false, persona: "nadie", anulada_at: null }).texto).toBe("No había nadie");
+    expect(etiquetaFirmaActa({ firmo: true, persona: "cliente", anulada_at: "2026-12-15T10:00:00Z" })).toEqual({ texto: "Anulada", tono: "bad" });
   });
 });
 

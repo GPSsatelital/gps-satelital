@@ -61,7 +61,7 @@ type DatosActa = {
   actas: ActaPrevia[];
 };
 
-const COLUMNAS_ACTA =
+export const COLUMNAS_ACTA =
   "id, numero, codigo, created_at, sentido, motivo, persona, persona_nombre, firmo, firma_url, huella_url, "
   + "km, km_anterior, tenencia_desde, tenencia_hasta, ubicacion, anulada_at, motivo_anulacion, detalle, pdf_url";
 
@@ -105,6 +105,58 @@ async function buscarActa(id: string, recepcionId: string | null): Promise<ActaG
   const porRecepcion = await supabase.from("actas_vehiculo").select(COLUMNAS_ACTA)
     .eq("recepcion_id", recepcionId).is("anulada_at", null).maybeSingle();
   return (porRecepcion.data as unknown as ActaGuardada | null) ?? null;
+}
+
+/**
+ * El PDF sale de la fila guardada, con todas sus imágenes como dataURL (html2canvas pierde las que
+ * van por enlace). Si falta una que el acta dice tener (la firma, la huella o una foto), no se arma
+ * un PDF a medias: se avisa, y «Generar el PDF» lo vuelve a intentar.
+ *
+ * Fuera del hook para que la lista de actas (`ActasDelContrato`) arme el PDF de una que quedó sin él.
+ * `local` = la firma y las fotos que siguen en el teléfono; `huellaLista` = la huella ya traída.
+ */
+export async function armarYSubirPdfActa(
+  acta: ActaGuardada,
+  local: { firma: string | null; fotos: FotoActa[] } | null,
+  huellaLista: { url: string | null; dataUrl: string | null } | null = null,
+): Promise<{ acta: ActaGuardada; aviso: string | null }> {
+  if (acta.pdf_url) return { acta, aviso: null };
+  const sinPdf = (motivoTexto: string) => ({ acta, aviso: `El acta quedó guardada, pero el PDF no se armó: ${motivoTexto}` });
+
+  const firma = acta.firmo
+    ? (local?.firma ?? (acta.firma_url ? await urlADataUrl(acta.firma_url) : null))
+    : null;
+  if (acta.firmo && !firma) return sinPdf("no cargó la firma del cliente. Toque «Generar el PDF» cuando haya señal.");
+
+  let huella: string | null = null;
+  if (acta.firmo && acta.huella_url) {
+    huella = (huellaLista && acta.huella_url === huellaLista.url ? huellaLista.dataUrl : null) ?? await urlADataUrl(acta.huella_url);
+    if (!huella) return sinPdf("no cargó la huella del cliente. Toque «Generar el PDF» cuando haya señal.");
+  }
+
+  const fotos = await Promise.all(acta.detalle.fotos.map(async f => {
+    const delTelefono = local?.fotos.find(x => x.url === f.url)?.dataUrl ?? null;
+    const dataUrl = delTelefono ? await achicarFoto(delTelefono).catch(() => null) : null;
+    return { label: f.label, url: dataUrl ?? await fotoGuardada(f.url) };
+  }));
+  if (fotos.some(f => !f.url)) return sinPdf("no cargaron todas las fotos. Toque «Generar el PDF» cuando haya señal.");
+
+  const html = generarHTMLActaVehiculo({
+    ...acta, firma_url: firma, huella_url: huella,
+    detalle: { ...acta.detalle, fotos: fotos as { label: string; url: string }[] },
+  });
+  const blob = await htmlAPdfBlob(html, { cortesSeguros: true });
+  const subida = await subirArchivo(`actas/${acta.id}/${Date.now()}-acta.pdf`, blob, "application/pdf");
+  if (!subida.url) return sinPdf(`no se pudo subir (${subida.error}).`);
+
+  const upd = await supabase.from("actas_vehiculo").update({ pdf_url: subida.url }).eq("id", acta.id).select(COLUMNAS_ACTA).single();
+  if (upd.error) {
+    // «El PDF del acta ya quedó guardado»: otro intento llegó primero. Vale el que quedó.
+    const ya = await buscarActa(acta.id, null);
+    if (ya?.pdf_url) return { acta: ya, aviso: null };
+    return sinPdf(`no quedó amarrado al acta (${upd.error.message}).`);
+  }
+  return { acta: upd.data as unknown as ActaGuardada, aviso: null };
 }
 
 export function useActaVehiculo(ventana: VentanaActa | null) {
@@ -238,51 +290,10 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
   const folioContrato = contratoId ? contratoId.slice(0, 8).toUpperCase() : null;
   const funcionario = profile?.nombre ?? "";
 
-  /**
-   * El PDF sale de la fila guardada, con todas sus imágenes como dataURL (html2canvas pierde las que
-   * van por enlace). Si falta una que el acta dice tener (la firma, la huella o una foto), no se arma
-   * un PDF a medias: se avisa, y «Generar el PDF» lo vuelve a intentar.
-   */
-  const armarYSubirPdf = useCallback(async (acta: ActaGuardada, local: { firma: string | null; fotos: FotoActa[] } | null)
-    : Promise<{ acta: ActaGuardada; aviso: string | null }> => {
-    if (acta.pdf_url) return { acta, aviso: null };
-    const sinPdf = (motivoTexto: string) => ({ acta, aviso: `El acta quedó guardada, pero el PDF no se armó: ${motivoTexto}` });
-
-    const firma = acta.firmo
-      ? (local?.firma ?? (acta.firma_url ? await urlADataUrl(acta.firma_url) : null))
-      : null;
-    if (acta.firmo && !firma) return sinPdf("no cargó la firma del cliente. Toque «Generar el PDF» cuando haya señal.");
-
-    let huella: string | null = null;
-    if (acta.firmo && acta.huella_url) {
-      huella = (acta.huella_url === huellaUrl ? huellaDataUrl : null) ?? await urlADataUrl(acta.huella_url);
-      if (!huella) return sinPdf("no cargó la huella del cliente. Toque «Generar el PDF» cuando haya señal.");
-    }
-
-    const fotos = await Promise.all(acta.detalle.fotos.map(async f => {
-      const delTelefono = local?.fotos.find(x => x.url === f.url)?.dataUrl ?? null;
-      const dataUrl = delTelefono ? await achicarFoto(delTelefono).catch(() => null) : null;
-      return { label: f.label, url: dataUrl ?? await fotoGuardada(f.url) };
-    }));
-    if (fotos.some(f => !f.url)) return sinPdf("no cargaron todas las fotos. Toque «Generar el PDF» cuando haya señal.");
-
-    const html = generarHTMLActaVehiculo({
-      ...acta, firma_url: firma, huella_url: huella,
-      detalle: { ...acta.detalle, fotos: fotos as { label: string; url: string }[] },
-    });
-    const blob = await htmlAPdfBlob(html, { cortesSeguros: true });
-    const subida = await subirArchivo(`actas/${acta.id}/${Date.now()}-acta.pdf`, blob, "application/pdf");
-    if (!subida.url) return sinPdf(`no se pudo subir (${subida.error}).`);
-
-    const upd = await supabase.from("actas_vehiculo").update({ pdf_url: subida.url }).eq("id", acta.id).select(COLUMNAS_ACTA).single();
-    if (upd.error) {
-      // «El PDF del acta ya quedó guardado»: otro intento llegó primero. Vale el que quedó.
-      const ya = await buscarActa(acta.id, null);
-      if (ya?.pdf_url) return { acta: ya, aviso: null };
-      return sinPdf(`no quedó amarrado al acta (${upd.error.message}).`);
-    }
-    return { acta: upd.data as unknown as ActaGuardada, aviso: null };
-  }, [huellaUrl, huellaDataUrl]);
+  const armarYSubirPdf = useCallback(
+    (acta: ActaGuardada, local: { firma: string | null; fotos: FotoActa[] } | null) =>
+      armarYSubirPdfActa(acta, local, { url: huellaUrl, dataUrl: huellaDataUrl }),
+    [huellaUrl, huellaDataUrl]);
 
   const ejecutar = useCallback(async (p: PedidoActa): Promise<ActaGuardada | null> => {
     if (ocupado.current) return null;

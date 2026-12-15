@@ -343,6 +343,15 @@ export function personaDeFirma(forma: FormaFirma): { persona: PersonaActa; firmo
   }
 }
 
+/** Cómo terminó la firma, para la lista de actas de un contrato. Una anulada lo dice antes que nada. */
+export function etiquetaFirmaActa(f: Pick<FilaActa, "firmo" | "persona" | "anulada_at">): { texto: string; tono: "ok" | "warn" | "bad" | "neutro" } {
+  if (f.anulada_at) return { texto: "Anulada", tono: "bad" };
+  if (f.firmo) return { texto: "Firmó", tono: "ok" };
+  if (f.persona === "cliente") return { texto: "Se negó", tono: "warn" };
+  if (f.persona === "otra") return { texto: "Otra persona", tono: "neutro" };
+  return { texto: "No había nadie", tono: "neutro" };
+}
+
 /** Las opciones que ve el funcionario. «No había nadie» solo existe cuando la moto vuelve. */
 export function opcionesDeFirma(sentido: SentidoActa): { forma: FormaFirma; label: string }[] {
   const opciones: { forma: FormaFirma; label: string }[] = [
@@ -546,6 +555,7 @@ export type DetalleActa = {
     /**
      * En un recibo: `true` = el cliente entregó su llave · `false` = se usó la copia de la empresa · `null` = no se preguntó.
      * En una entrega: `true`/`false` = si devolvió la llave que se había quedado · `null` = se entrega con la llave (D-070).
+     * Al recibir la PRESTADA: `true`/`false` = si devolvió la llave de la prestada (15-dic).
      */
     llave: boolean | null;
     observaciones: string | null;

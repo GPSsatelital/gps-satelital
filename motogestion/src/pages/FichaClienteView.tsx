@@ -33,6 +33,7 @@ import { useBackGuard } from "../contexts/BackNav";
 import { ReciboBaseModal, buildTicketBaseInicial, type TicketData } from "../components/TicketTermico";
 import { usePrestadas } from "../hooks/usePrestadas";
 import { RecuadroPrestada } from "../components/MarcaPrestada";
+import ActasDelContrato from "../components/ActasDelContrato";
 
 function fmt(n: number) { return Math.round(n).toLocaleString("es-CO"); }
 function fmtFecha(s: string | null | undefined) {
@@ -1003,6 +1004,19 @@ export default function FichaClienteView({ clienteId, onNavigate, volver, tabIni
             );
           })}
         </div>
+
+        {/* Las actas de entrega y recibo, una lista por contrato (D-066, 15-dic). */}
+        {contratosCliente.map(c => (
+          <Card key={`actas-${c.id}`}>
+            <SectionTitle>
+              Actas de entrega y recibo
+              {contratosCliente.length > 1 && placaDeContrato(c.id) && (
+                <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)" }}>· contrato de la {placaDeContrato(c.id)}</span>
+              )}
+            </SectionTitle>
+            <ActasDelContrato contratoId={c.id} isMobile={isMobile} />
+          </Card>
+        ))}
 
         {(cliente.autorizacion_datos_firma_url || cliente.autorizacion_datos_huella_url) && (
           <Card>

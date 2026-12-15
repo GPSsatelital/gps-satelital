@@ -437,6 +437,9 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
   // Al guardar, la entrega voluntaria suspende el contrato y la de arriba se apaga: esta deja el acta
   // en pantalla hasta que se cierre la ventana.
   const [ventanaRecFija, setVentanaRecFija] = useState<VentanaActa | null>(null);
+  // La llave se pregunta si la moto venía de un cliente. Con acta también en «Otro motivo»: el papel
+  // no puede decir «No se preguntó» (15-dic).
+  const preguntaLlaveRec = formRec.motivo === "entrega_voluntaria" || formRec.motivo === "liquidacion" || !!ventanaRecViva;
   const actaRec = useActaVehiculo(ventanaRecFija ?? ventanaRecViva);
   // Lo que pasó al guardar, para mostrarlo junto a la copia del acta.
   const [recResultado, setRecResultado] = useState<string | null>(null);
@@ -545,7 +548,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     if (faltanFotos.length > 0) { setModalError(`Falta la foto: ${faltanFotos.map(a => a.label).join(", ")}.`); return; }
     // Misma regla que en recolección y liquidación (todas las puertas hacen lo mismo): si la moto
     // venía de un cliente, hay que decir cómo llegó la llave antes de guardar.
-    if ((formRec.motivo === "entrega_voluntaria" || formRec.motivo === "liquidacion") && formRec.llave_entregada == null) {
+    if (preguntaLlaveRec && formRec.llave_entregada == null) {
       setModalError("Indica cómo llegó la llave: ¿la entregó el cliente o hubo que ir con la copia?"); return;
     }
     if (!confirm(`¿Registrar la recepción de la moto ${selectedMoto.placa}? Esto puede suspender el contrato activo.`)) return;
@@ -1167,13 +1170,13 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                 </select>
               </Field>
               <Field label="Descripción de daños visibles"><textarea style={{ ...inputStyle, resize: "vertical" }} rows={2} placeholder="Describe los daños si aplica..." value={formRec.descripcion_danos} onChange={(e) => setFormRec((p) => ({ ...p, descripcion_danos: e.target.value }))} /></Field>
-              {/* Lavada y llave (2-sep). La llave solo se pregunta si la moto venía de un cliente
-                  (entrega voluntaria / liquidación); en un registro nuevo u "otro" no hay a quién. */}
+              {/* Lavada y llave (2-sep). La llave se pregunta si la moto venía de un cliente: entrega
+                  voluntaria, liquidación, o «Otro motivo» con acta (contrato activo, 15-dic). */}
               <PreguntasRecepcion
                 lavado={formRec.lavado} onLavado={v => setFormRec(p => ({ ...p, lavado: v }))}
                 llave={formRec.llave_entregada} onLlave={v => setFormRec(p => ({ ...p, llave_entregada: v }))}
                 hayAQuienCobrar={contratos.some(c => c.moto_id === selectedMoto.id && (c.estado === "Activo" || c.estado === "Suspendido"))}
-                preguntarLlave={formRec.motivo === "entrega_voluntaria" || formRec.motivo === "liquidacion"}
+                preguntarLlave={preguntaLlaveRec}
               />
               <Field label="Kilómetros actuales"><input type="number" style={inputStyle} placeholder="Ej: 12500" value={formRec.kilometros} onChange={(e) => setFormRec((p) => ({ ...p, kilometros: e.target.value }))} /></Field>
               <Field label="Ubicación donde queda almacenada">

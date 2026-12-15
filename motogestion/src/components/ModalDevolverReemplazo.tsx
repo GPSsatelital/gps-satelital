@@ -47,6 +47,9 @@ export default function ModalDevolverReemplazo({
   const [condicion, setCondicion] = useState<"buena" | "regular" | "mala">("buena");
   const [danos, setDanos] = useState("");
   const [observaciones, setObservaciones] = useState("");
+  // La llave de la prestada es de la empresa: el acta dice si la devolvió (15-dic). Solo va al acta;
+  // la recepción no la guarda, porque allá «false» quiere decir otra cosa (la copia de la moto propia).
+  const [llaveDevuelta, setLlaveDevuelta] = useState<boolean | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +108,7 @@ export default function ModalDevolverReemplazo({
     if (acta.falta) { setError(acta.falta); return; }
     const faltantes = ANGULOS_FOTO.filter(a => !fotos[a.key]);
     if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
+    if (llaveDevuelta == null) { setError("Indica si devolvió la llave de la moto prestada."); return; }
     if (recorrido != null && recorrido < 0 && !confirm(`El kilometraje de vuelta (${kmNum}) es MENOR que el de salida (${kmSalida}).\n\n¿Seguro que está bien escrito?`)) return;
     setGuardando(true); setError(null);
     try {
@@ -138,7 +142,7 @@ export default function ModalDevolverReemplazo({
       await acta.guardar({
         recepcionId: idRec,
         km: kmNum,
-        estado: { condicion, danos: danos.trim() || null, llave: null, observaciones: observaciones.trim() || null },
+        estado: { condicion, danos: danos.trim() || null, llave: llaveDevuelta, observaciones: observaciones.trim() || null },
         fotos: fotosActa,
       });
     } finally {
@@ -198,6 +202,25 @@ export default function ModalDevolverReemplazo({
           </div>
         )}
 
+        <div>
+          <label style={{ ...labelStyle, display: "block" }}>🔑 ¿Devolvió la llave de la moto prestada?</label>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {([[true, "Sí, la devolvió"], [false, "No la devolvió"]] as const).map(([v, txt]) => (
+              <button key={String(v)} type="button" onClick={() => setLlaveDevuelta(v)}
+                style={{
+                  flex: "1 1 140px", minWidth: 0, textAlign: "left", padding: "10px 12px", borderRadius: 10, cursor: "pointer",
+                  fontSize: 13, fontWeight: 700, color: "var(--text)",
+                  border: llaveDevuelta === v ? "2px solid var(--accent)" : "1px solid var(--line2)",
+                  background: llaveDevuelta === v ? "var(--accent-soft)" : "var(--card)",
+                }}>
+                {txt}
+              </button>
+            ))}
+          </div>
+          {llaveDevuelta == null && (
+            <div style={{ fontSize: 11.5, color: "var(--warn-ink)", marginTop: 6 }}>Sin responder — hay que elegir una para guardar.</div>
+          )}
+        </div>
         <div>
           <label style={{ ...labelStyle, display: "block" }}>Daños que trae (opcional)</label>
           <input value={danos} onChange={e => setDanos(e.target.value)} placeholder="Ej. espejo derecho roto" style={{ ...inputStyle, boxSizing: "border-box" }} />

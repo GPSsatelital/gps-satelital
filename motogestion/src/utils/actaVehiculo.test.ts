@@ -459,6 +459,12 @@ describe("acta — la llave en el papel (D-070)", () => {
     expect(textoLlave(null, "entrega")).toBe("Se entrega con la llave");
     expect(textoLlave(true, "entrega")).toBe("Devolvió la llave que se había quedado");
     expect(textoLlave(false, "entrega")).toBe("No devolvió la llave que se había quedado");
+    // Al recibir la prestada, la llave es de la empresa (15-dic).
+    expect(textoLlave(true, "recibe", "prestamo_devolucion")).toBe("Devolvió la llave de la moto prestada");
+    expect(textoLlave(false, "recibe", "prestamo_devolucion")).toBe("No devolvió la llave de la moto prestada");
+    expect(textoLlave(null, "recibe", "prestamo_devolucion")).toBe("No se preguntó");
+    // Los demás recibos no cambian.
+    expect(textoLlave(false, "recibe", "retencion_mora")).toBe("Se usó la copia de la empresa");
   });
 });
 

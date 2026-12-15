@@ -243,7 +243,7 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
 
         <div>
           <div style={labelStyle}>Kilometraje actual</div>
-          <MoneyInput label="" value={kilometros} onChange={setKilometros} />
+          <MoneyInput label="" value={kilometros} onChange={setKilometros} unidad="km" />
         </div>
 
         <div>

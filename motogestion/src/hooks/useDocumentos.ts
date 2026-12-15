@@ -1415,7 +1415,7 @@ export function generarHTMLActaVehiculo(f: FilaActa, opciones: { revision?: bool
       ${titulo("Estado de la moto")}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
         ${dato("Estado general", d.estado.condicion ? CONDICION_LABEL[d.estado.condicion] : "Sin dato")}
-        ${dato("Llave", textoLlave(d.estado.llave, f.sentido))}
+        ${dato("Llave", textoLlave(d.estado.llave, f.sentido, f.motivo))}
         ${dato("Daños", e(d.estado.danos?.trim() || "Ninguno anotado"))}
         ${recibe ? dato("Lo del cliente que quedó en la moto", e(d.pertenencias?.trim() || "Nada")) : ""}
       </div>

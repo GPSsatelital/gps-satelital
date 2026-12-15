@@ -600,8 +600,14 @@ export const FUENTE_VEZ_ANTERIOR: Record<VezAnterior["fuente"], string> = {
 
 export const CONDICION_LABEL: Record<CondicionVehiculo, string> = { buena: "Buena", regular: "Regular", mala: "Mala" };
 
-/** La llave como la dice el papel. En una entrega se habla de la llave que el cliente se había quedado (D-070). */
-export function textoLlave(llave: boolean | null | undefined, sentido: SentidoActa = "recibe"): string {
+/** La llave como la dice el papel. En una entrega se habla de la llave que el cliente se había quedado (D-070).
+ *  Al recibir la PRESTADA la llave es de la empresa: se pregunta si la devolvió (15-dic). */
+export function textoLlave(llave: boolean | null | undefined, sentido: SentidoActa = "recibe", motivo?: MotivoActa): string {
+  if (sentido === "recibe" && motivo === "prestamo_devolucion") {
+    return llave === true ? "Devolvió la llave de la moto prestada"
+      : llave === false ? "No devolvió la llave de la moto prestada"
+      : "No se preguntó";
+  }
   if (sentido === "entrega") {
     return llave === true ? "Devolvió la llave que se había quedado"
       : llave === false ? "No devolvió la llave que se había quedado"

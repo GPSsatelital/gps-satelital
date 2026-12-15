@@ -9,7 +9,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
 - Última revisión: **15-dic-2026** (informe de cómo van los supervisores desde el 1-dic; el acta de entrega y recibo
-  terminada en su rama, sin publicar, D-114; antes, el 14-dic: RAMON
+  publicada el 15-dic a pedido del dueño, D-114; antes, el 14-dic: RAMON
   BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111; la visita de la QBI80I marcada «no
   coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada; la de JORGE BELLO, revisada y bien;
   reabrir una liquidación cerrada sin firma, D-113).
@@ -21,16 +21,18 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
-- **15-dic: el acta de entrega y recibo quedó terminada en su rama, sin publicar** (D-114). Las 6 mejoras que eligió
+- **15-dic: el acta de entrega y recibo, PUBLICADA** (D-066 y D-114). El dueño eligió «Publicar ya», antes de que
+  la lea el abogado. Las 6 mejoras que eligió
   el dueño: (1) Motos → Registrar recepción ya no guarda si una foto no subió; (2) el kilometraje dice «km» y no «$»;
   (3) la llave se pregunta al recibir la prestada y con «Otro motivo»; (4) la lista de actas de cada contrato, en
   Contratos → «📎 Documentos del contrato» y en la ficha del cliente → Documentos; (5) la frase de la modalidad en el
-  acta de entrega del contrato; (6) muestras para el abogado. Rama `trabajo/acta-entrega-recibo` (46992b6, en GitHub,
-  ya junta con `main`). `tsc`, 1.430 pruebas y build en verde; vista a 375 px en las dos puertas (con actas inventadas
+  acta de entrega del contrato; (6) muestras para el abogado. Rama `trabajo/acta-entrega-recibo` (46992b6) juntada
+  con `main` el 15-dic. `tsc`, 1.430 pruebas y build en verde; vista a 375 px en las dos puertas (con actas inventadas
   solo en la pantalla: la base tiene 0). Las muestras (18 hojas, con 4 preguntas para el abogado) están en
   `Escritorio › Club Moteros - Documentos › 3 Formatos para clientes › 2026-12-15 Muestras de las actas para el
-  abogado`. 🔲 Espera al dueño: ¿se publica ya o después de que el abogado lea las muestras? 🔲 Después: anular y
-  hacer otra (sin botón), el manual de uso y la parte 2 del taller de Johan.
+  abogado`. 🔲 Mandarle al abogado las muestras; si pide cambios, el texto nuevo vale para las actas que se firmen de
+  ahí en adelante (las firmadas no se editan). 🔲 Mirar la primera acta real: que suban la firma y el PDF, y una hecha
+  por un SUBADMIN. 🔲 Después: anular y hacer otra (sin botón), el manual de uso y la parte 2 del taller de Johan.
 - **12-dic: RAMON BARON (RLI25H) pasa a pagar los lunes** (D-110, pedido del dueño). Por SQL, solo su contrato: día
   Lunes, arranque de las cajas 5-sep → 7-sep, fin 8-ene-2028 → 10-ene-2028 y una deuda de $39.000 (la tarifa del
   sábado 12 y el domingo 13, sin ahorro). No se rodó nada; el candado del arranque sigue igual para los demás.
@@ -176,12 +178,12 @@ el mismo commit que cierra cada tarea.
    `ImgPrivada` (`FichaClienteView.tsx`, «Autorización de datos»). Sin tocar todavía: falta el sí del dueño.
 
 Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo**: terminada en
-su rama el 15-dic (D-114), falta publicarla · la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0
+su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**
-- Acta de entrega y recibo (D-114): ¿se publica ya o después de que el abogado lea las muestras? Y mandarle al abogado
-  el PDF de muestras (`3 Formatos para clientes › 2026-12-15 Muestras de las actas para el abogado`).
+- Acta de entrega y recibo (D-114, publicada el 15-dic): mandarle al abogado el PDF de muestras (`3 Formatos para
+  clientes › 2026-12-15 Muestras de las actas para el abogado`).
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).
 - XAVIERJOSE: revisar su edad (entró 13 minutos antes del freno de los 22 años y ya tiene moto).
 - claude-mem: anular los 3 permisos de más (el dueño dijo «esperemos»).
@@ -349,7 +351,7 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 > - ✅ **15-dic (D-114): la fase 6 y las preguntas de arriba, resueltas en la rama.** La lista va en las dos pantallas
 >   («sí, dale en ambos»); la llave se pregunta al recibir la prestada y con «Otro motivo»; Motos ya no se salta la
 >   foto que no sube; la frase de la modalidad está en el acta del contrato; los km dicen «km». Todo en la rama
->   `trabajo/acta-entrega-recibo` (46992b6, en GitHub), sin publicar. Siguen abiertos: el taller sin acta (parte 2),
+>   `trabajo/acta-entrega-recibo` (46992b6), **publicada el 15-dic**. Siguen abiertos: el taller sin acta (parte 2),
 >   «anular y hacer otra» sin botón, el manual y el abogado (las muestras ya están hechas).
 > - **Candado de los botones de mensaje** (pedido del 7-nov, D-072): **hecho el 7-nov, sin publicar.** Mientras sale
 >   un mensaje, la ventana «Enviando mensaje… a {cliente}» tapa la pantalla, y el mismo mensaje pedido dos veces sale

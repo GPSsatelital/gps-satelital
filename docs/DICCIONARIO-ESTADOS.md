@@ -268,7 +268,7 @@ Una por cada vez que la moto cambia de manos fuera del asistente del contrato. C
 | `tenencia_desde` → `tenencia_hasta` | fecha y hora | El tiempo en que el cliente respondía por la moto. La hora del cambio de manos la pone la base, no el celular |
 | `anulada_at` | vacío / fecha | Anulada = tenía un error: sigue a la vista y se hizo otra. Solo ADMIN o ADMIN_PRINCIPAL, con motivo |
 | `codigo` | `XXXX-XXXX` | Código de verificación: sale de los datos del acta y va impreso en el papel y en el tiquete |
-| `detalle.estado.llave` | sí / no / vacío | Cuando la moto **vuelve**: sí = el cliente entregó su llave · no = se usó la copia de la empresa · vacío = no se preguntó. Cuando **sale** (D-070): vacío = se entrega con la llave · sí / no = devolvió o no la copia que se había quedado la vez anterior |
+| `detalle.estado.llave` | sí / no / vacío | Cuando la moto **vuelve**: sí = el cliente entregó su llave · no = se usó la copia de la empresa · vacío = no se preguntó. Cuando **sale** (D-070): vacío = se entrega con la llave · sí / no = devolvió o no la copia que se había quedado la vez anterior. Al recibir la **prestada** (`prestamo_devolucion`, D-114): sí / no = devolvió o no la llave de la moto prestada. Desde D-114 se pregunta siempre que hay acta: «vacío» solo queda en las de antes |
 
 Las seis ventanas que hacen el acta: la recolección por mora (`retencion_mora`), devolverle su moto
 (`devolucion_cliente`), prestar una moto (`prestamo_entrega`), recibir la prestada (`prestamo_devolucion`), iniciar

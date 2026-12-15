@@ -2277,3 +2277,5 @@ taller (parte 2 del taller de Johan) y el manual de uso.
 fuera del repo: Escritorio › Club Moteros - Documentos › 3 Formatos para clientes › 2026-12-15 Muestras de las actas
 para el abogado.
 **Falta:** que el dueño diga si se publica ya o después de que el abogado lea las muestras.
+**Publicada el 15-dic, en la tarde:** el dueño eligió «Publicar ya», antes de que la lea el abogado. Si el abogado pide
+cambios, el texto nuevo vale para las actas que se firmen de ahí en adelante: las ya firmadas no se editan.

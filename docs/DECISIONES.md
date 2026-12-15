@@ -2239,3 +2239,41 @@ nota que dice que no tienen la foto y que se reabren a mano.
 lleva el nombre del cliente. La 243 la corrió Claude a las 6:00 p. m., por pedido del dueño («hazlo tú mismo»): la
 primera corrida, del dueño a las 5:50 p. m., se cayó al anotarse sin dejar nada (DERRAPES, 14-dic).
 **Reemplaza a:** nada. No choca con lo de ELKIN («siempre contrato nuevo»): ese cliente quería seguir con la empresa.
+
+### D-114 · 15-dic-2026 · El acta de entrega y recibo, terminada antes de publicarse: la lista en las dos pantallas y la llave siempre
+**De dónde sale:** el dueño, 15-dic: «¿qué es lo del acta de entrega?» y después «¿qué podemos mejorar? hagámoslo».
+Eligió las 6 mejoras propuestas («Las 6»). Para la lista no entendió la primera pregunta («como así, no entendí»); se le
+explicó con la XYZ47H y un dibujo, pidió recomendación y contestó «sí, dale en ambos».
+**Qué se decidió:**
+1. Motos → Registrar recepción ya no guarda si una de las 6 fotos no subió: antes se la saltaba sin avisar. Las otras
+   cinco ventanas del acta ya frenaban.
+2. El kilometraje se escribe «14.775 km» y no «$ 14.775» (Recolección, Iniciar liquidación, Entregar la moto).
+3. La llave se pregunta siempre que hay acta. Al recibir la moto prestada: «¿Devolvió la llave de la moto prestada?», y
+   el papel dice «Devolvió / No devolvió la llave de la moto prestada». Esa respuesta va solo al acta: la recepción no
+   la guarda, porque allá «no» quiere decir «se usó la copia» de la moto propia. En Motos, también con «Otro motivo»
+   cuando la moto tiene contrato activo. Responde la pregunta abierta del 7-nov.
+4. La lista de actas de cada contrato va en las dos pantallas: Contratos → «📎 Documentos del contrato» y la ficha del
+   cliente → Documentos (un recuadro por contrato). Es un solo componente. Cada acta dice placa, número, qué pasó y
+   cuándo y cómo terminó la firma (Firmó / Se negó / Otra persona / No había nadie / Anulada), con Ver y Descargar.
+   Las anuladas siguen a la vista con su motivo. Si un acta quedó sin PDF, «Generar el PDF» lo arma. Lo que cada quien
+   ve lo pone la base (mig 216): el SUBADMIN, solo las de sus motos.
+5. La frase de D-066 punto 5 entra en el acta de entrega del contrato, junto al párrafo de la firma: «Se entrega en
+   arrendamiento con opción de adquisición. Desde este momento y hasta que la devuelva, la moto queda bajo su tenencia y
+   su responsabilidad.» Solo en los contratos que se firmen de ahí en adelante; las 10 condiciones no cambian.
+6. Muestras con datos inventados de las 8 clases de acta más la del contrato, para que el abogado lea el texto antes
+   del primer uso, con 4 preguntas: la opción de adquisición que el contrato no menciona, la huella del registro, el
+   acta sin firma y el apartado de responsabilidad.
+**Lo que no cambia:** los candados de la base (mig 216), el texto del acta (versión 1), la copia del cliente, el cierre
+del préstamo y el cobro del alquiler de la prestada, las 10 condiciones del acta del contrato y las actas de contratos ya
+firmados.
+**Lo que se ve distinto (cuando se publique):** la pregunta de la llave en «Devolver la moto prestada» y en Motos con
+«Otro motivo»; «km» en tres campos; el aviso «No se pudieron subir N foto(s)» en Motos; la sección «Actas de entrega y
+recibo» en las dos pantallas; la frase nueva en el acta de entrega de los contratos nuevos.
+**Quedó por fuera:** «anular y hacer otra» (la base ya deja anular, pero no hay botón), el acta al entrar y salir del
+taller (parte 2 del taller de Johan) y el manual de uso.
+**Dónde vive:** rama `trabajo/acta-entrega-recibo` (46992b6, en GitHub), ya junta con `main`. `ActasDelContrato.tsx`;
+`armarYSubirPdfActa()` en `useActaVehiculo.ts` (sacada del hook sin cambios); `etiquetaFirmaActa()` y
+`textoLlave(…, motivo)` en `actaVehiculo.ts`, con sus pruebas; `MoneyInput` con `unidad="km"`. Las muestras están
+fuera del repo: Escritorio › Club Moteros - Documentos › 3 Formatos para clientes › 2026-12-15 Muestras de las actas
+para el abogado.
+**Falta:** que el dueño diga si se publica ya o después de que el abogado lea las muestras.

@@ -8,9 +8,10 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **14-dic-2026** (RAMON BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111;
-  la visita de la QBI80I marcada «no coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada;
-  la de JORGE BELLO, revisada y bien; reabrir una liquidación cerrada sin firma, D-113).
+- Última revisión: **15-dic-2026** (informe de cómo van los supervisores desde el 1-dic; antes, el 14-dic: RAMON
+  BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111; la visita de la QBI80I marcada «no
+  coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada; la de JORGE BELLO, revisada y bien;
+  reabrir una liquidación cerrada sin firma, D-113).
 
 ## 🧭 TABLERO — lo primero que se mira (método «un solo carril», aprobado el 9-dic-2026)
 
@@ -40,6 +41,11 @@ el mismo commit que cierra cada tarea.
   entrega la moto» (la hoja «Visitas domiciliarias», la ayuda de «Cuánto vale cada cosa» y el encabezado del Excel de
   la nómina): desde D-094 se paga en la semana en que se confirma. Solo cambió el texto, ninguna cifra. Comprobado a
   375px (el del Excel, en el código y el build, sin descargar el archivo).
+- **15-dic: informe de cómo van los supervisores desde el 1-dic** (solo lectura, no se tocó la app ni la base). PDF de
+  12 hojas con las semanas del 30-nov al 6-dic y del 7 al 13-dic, un aproximado de la semana del 14 al 20, y el
+  formato en blanco ya con las 6 columnas (entra ALFONSO). Está en `Escritorio › Club Moteros - Documentos ›
+  2 Supervisores › 2026-12-15 Resumen evaluacion de cartera`. El equipo va en 64 → 67 → 67 % (meta 90). Detalle en la
+  memoria `resumen-evaluacion-supervisores-18nov`.
 - **14-dic: una liquidación cerrada SIN firma se puede reabrir para corregir la cuenta** (D-113, mig 243 corrida a
   las 6:00 p. m.). Salió de la LIQ-0178 de RICHARD TARRA (NGY99I): cerrada sin firma el 12-dic, se reabrió por SQL
   (lo corrió el dueño) y esa tarde ANGELA la corrigió y la cerró FIRMADA en $210.400 a favor. Desde la 243, cada
@@ -147,6 +153,13 @@ el mismo commit que cierra cada tarea.
    **Acta de entrega**. Lo de fondo quedó hecho el 3-dic: la LIQ-0157 de BRYAN BOCANEGRA anulada (vuelve con su
    RMY53H), MAURICIO en la MKI40H, las fotos de las dos entregas, la marca de «moto prestada» (e32dc2e) y el aviso del
    candado de entrega con el nombre del cliente (mig 235, 804425b; comprobado en producción).
+
+5. 🧑 **(15-dic) Del informe de los supervisores, para la oficina:** (a) la placa **«TQG57»** está escrita con 5
+   caracteres en Motos (entró el 10-dic, referido de ARIZA, a cargo de ALFONSO): revisar los papeles y corregirla;
+   (b) un cobro en campo de la **IGC55I** (ARIZA, $22.000, del 6-dic) sigue sin confirmar 9 días después;
+   (c) del 7 al 13-dic había 120 motos para recoger y **se recogieron 5** (BRANDON tenía 28 y no recogió ninguna);
+   (d) 27 de las 85 que no se recogieron ya habían pagado todo con una transferencia del fin de semana que el domingo
+   en la noche todavía no estaba en el sistema: la foto las marca «para recoger» sin deber.
 
 Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo** (rama `trabajo/acta-entrega-recibo`; la mig 216 ya está corrida desde el
 7-nov), junto con la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0

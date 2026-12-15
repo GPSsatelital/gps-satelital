@@ -293,11 +293,18 @@ export function ultimaCuotaConvenio(contrato: ContratoCiclo, primeraISO: string,
 }
 
 export function proximaCuotaConvenio(
-  convenio: { cuota_por_periodo?: number | null; created_at?: string | null; cubre_periodo_hasta?: string | null; fecha_primera_cuota?: string | null } | null | undefined,
+  convenio: { cuota_por_periodo?: number | null; deuda_total?: number | null; created_at?: string | null; cubre_periodo_hasta?: string | null; fecha_primera_cuota?: string | null; periodos_exonerados?: number | null } | null | undefined,
   contrato: ContratoCiclo,
   hoy: Date,
 ): string | null {
-  if (!convenio || (convenio.cuota_por_periodo ?? 0) <= 0) return null;
+  const cuota = convenio?.cuota_por_periodo ?? 0;
+  if (!convenio || cuota <= 0) return null;
+  // Si ya se le exigió TODO lo pactado, no queda ninguna cuota por venir: lo que falte es de las
+  // que ya vencieron, y eso lo cobra `loQueDebe` hoy. Antes se anunciaba igual el día de pago
+  // siguiente: NORIS (DPU45I, 7-nov-2026) tenía sus 8 cuotas exigidas y la pantalla le decía
+  // «Próxima cuota 9-nov». Sin `deuda_total` (la ventana del acuerdo, al proponer la primera
+  // cuota) no hay tope que mirar. Espejo: `zala.proxima_cuota_convenio` (mig 219).
+  if (convenio.deuda_total != null && periodosConvenioExigidos(convenio, contrato, hoy) * cuota >= convenio.deuda_total) return null;
   let d = proximoDiaPago(contrato, hoy);
   // 8 períodos de margen: cubre el prorrateo y hasta 2 semanas financiadas con holgura.
   for (let i = 0; i < 8; i++) {
@@ -587,6 +594,35 @@ export function faltaDelAcuerdo(
     falta: Math.max(exigido - abonado, 0),
     cuotaDelPeriodo: cuotaConvenioDelPeriodo(convenio, contrato, hoy),
   };
+}
+
+/**
+ * Lo del ACUERDO que se suma a su próximo pago (`fechaISO`), una vez se ponga al día con lo de hoy.
+ *
+ * Es la misma cuenta del arrastre (`faltaDelAcuerdo`) corrida a esa fecha: lo que para entonces se le
+ * habrá exigido, menos lo que ya tiene cubierto. Y lo cubierto es lo abonado, o lo exigido hasta hoy
+ * si debe algo, porque ese pedazo se cobra hoy y no se vuelve a anunciar.
+ *
+ * POR QUÉ (7-nov-2026): Cartera anunciaba «próximo pago = semana + la cuota pactada completa», la
+ * hubiera o no. NORIS (DPU45I) tenía las 8 cuotas de su acuerdo ya exigidas y la pantalla le sumaba
+ * $40.000 más; RMZ64H tenía por delante su última cuota, de $28.000, y le anunciaba $35.000. Medido
+ * ese día: el anuncio sobraba en 44 contratos activos ($2.189.000 en total) y en 14 suspendidos, y en
+ * ninguno faltaba. Lo que se cobra nunca estuvo mal.
+ * Espejo: `zala.cuota_acuerdo_en_fecha` (mig 219).
+ */
+export function cuotaAcuerdoEnFecha(
+  convenio: { cuota_por_periodo?: number | null; deuda_total?: number | null; created_at?: string | null; cubre_periodo_hasta?: string | null; fecha_primera_cuota?: string | null; periodos_exonerados?: number | null } | null | undefined,
+  contrato: ContratoCiclo,
+  pagosConfirmados: Array<{ aplicado_convenio?: number | null; created_at?: string | null; fecha?: string | null }>,
+  hoy: Date,
+  fechaISO: string | null | undefined,
+): number {
+  if (!convenio || !fechaISO) return 0;
+  const ahora = faltaDelAcuerdo(convenio, contrato, pagosConfirmados, hoy);
+  const entonces = faltaDelAcuerdo(convenio, contrato, pagosConfirmados, new Date(fechaISO.slice(0, 10) + "T12:00:00"));
+  if (!ahora || !entonces) return 0;
+  const cubierto = Math.max(abonadoDesdeLaFirma(convenio, pagosConfirmados), ahora.toca);
+  return Math.max(entonces.toca - cubierto, 0);
 }
 
 /**
@@ -1299,6 +1335,31 @@ export function desgloseExigible(contrato: ContratoCiclo, hoy: Date): DesgloseEx
   }
   const totalCuotas = prorrateoPendiente + periodos.reduce((s, p) => s + p.monto, 0);
   return { prorrateoPendiente, periodos, proximaFecha, proximoMonto, totalCuotas };
+}
+
+/**
+ * La fecha que se le dice al cliente como su PRÓXIMO PAGO, a partir de la próxima caja
+ * (`desgloseExigible().proximaFecha`), con las dos correcciones que Cartera ya le hacía:
+ *  1. Si el acuerdo cubre semanas hasta una fecha que no ha pasado, esas cajas no se exigen y el
+ *     próximo pago es esa fecha (MARTHA, RLT68H, ago-2026).
+ *  2. Una fecha que ya pasó no es «próximo»: es el próximo día de pago del calendario. Pasa con las
+ *     cajas corridas y con los contratos suspendidos, que tienen la cuenta parada (JUAN CARLOS,
+ *     YAL68H, 24-ago-2026).
+ * Vivía dentro de Cartera; se mudó acá (7-nov-2026) para que la prueba espejo de ZALA compare con
+ * la MISMA función y no con una copia. Espejo: `zala.cuenta_contrato` (mig 219).
+ */
+export function fechaProximoPago(contrato: ContratoCiclo, convenio: { cubre_periodo_hasta?: string | null } | null | undefined, fechaCaja: string, hoy: Date): string;
+export function fechaProximoPago(contrato: ContratoCiclo, convenio: { cubre_periodo_hasta?: string | null } | null | undefined, fechaCaja: string | null | undefined, hoy: Date): string | null;
+export function fechaProximoPago(
+  contrato: ContratoCiclo,
+  convenio: { cubre_periodo_hasta?: string | null } | null | undefined,
+  fechaCaja: string | null | undefined,
+  hoy: Date,
+): string | null {
+  const hoyISO = fechaAISO(hoy);
+  const cubre = convenio?.cubre_periodo_hasta ?? null;
+  const cruda = cubre && cubre >= hoyISO ? cubre : (fechaCaja ?? null);
+  return cruda && cruda < hoyISO ? fechaAISO(proximoDiaPago(contrato, hoy)) : cruda;
 }
 
 // Días desde que se exigió la caja MÁS VIEJA que sigue sin llenar (0 = hoy mismo).

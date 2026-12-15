@@ -1,4 +1,8 @@
 # DOC MAESTRO — MotoGestión SaaS
+
+> ⚠️ **Documento viejo (junio de 2026), se deja como historia.** Las reglas vigentes están en
+> `CLAUDE.md`; cómo está montado el sistema y cómo se vuelve a montar, en `docs/COMO-SE-MONTA.md`.
+
 **GPS Satelital Cartagena**
 **Última actualización:** 19 de junio de 2026 — v1.9
 **Estado del proyecto:** En desarrollo activo

@@ -1,5 +1,8 @@
 # Arranque en el otro PC — para continuar como si fuera aquí
 
+> ⚠️ **Documento viejo (julio de 2026).** Habla de Syncthing, que se dejó de usar porque falló.
+> Para montar el proyecto en un PC nuevo, ver `docs/COMO-SE-MONTA.md`.
+
 Guía para retomar el trabajo en el otro computador sin perder el hilo. Léela como archivo (viaja por git) antes de abrir Claude.
 
 ---

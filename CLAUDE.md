@@ -585,6 +585,13 @@ Si el scope cambia algún día, se edita **una sola función**, no cada polític
 | `gestiones_cobro`, `visitas` | Todo | Todo | Solo lo suyo | Sin acceso | Sin acceso |
 | `liquidaciones`, `caja_diaria`, `historial_ubicaciones`, `recepciones_vehiculo`, `acuerdos_tiempo_rodado` | Todo | Todo | Sin acceso | Sin acceso | Sin acceso |
 
+### Deudas: se crean, no se editan ni se borran (D-106, mig 240)
+- Crear deudas: como dice la matriz (y en pantalla, con el permiso «Registrar deudas», llave `editar_deuda`).
+- **Editarlas o borrarlas: solo el `ADMIN_PRINCIPAL`**, en la pantalla y en la base. Borrar o editar hacía perder lo
+  que el cliente ya había abonado.
+- Las funciones automáticas (motor de pagos, acuerdos, rodar, cerrar liquidación) las siguen bajando: corren con
+  llave propia. **Toda función nueva que cambie deudas tiene que ser `security definer`**, o la base no la deja.
+
 ### Auxiliar administrativo (D-095, migs 226 y 234)
 - **Toda tabla nueva de `public` lleva la política restrictiva `auxiliar_fuera`** (copiarla de la 226). Sin ella,
   el auxiliar la puede leer.

@@ -40,6 +40,29 @@ export function cambiosDeFirma(p: {
   return cambios;
 }
 
+/**
+ * ¿SE PUEDE REABRIR esta liquidación cerrada? (D-113, mig 243)
+ *
+ * Regla del dueño (14-dic-2026): «el que ya firmó ya firmó, solo se devuelven las que se cierran sin
+ * firma». Sin firma el cliente nunca aceptó la cuenta; se cerró para poder entregarle la moto a otro.
+ * Solo el ADMIN_PRINCIPAL.
+ *
+ * "sin_foto" = cerrada antes de la mig 243: la base no guardó cómo estaba todo antes del cierre y el
+ * botón no sabría qué devolver. Se dice en pantalla en vez de esconderlo, para que nadie crea que falta.
+ * La base vuelve a revisar todo esto y más (pagos después del cierre, deudas tocadas…): esto solo decide
+ * qué se muestra.
+ */
+export function puedeReabrirse(
+  l: Pick<Liquidacion, "estado" | "documento_firmado_url" | "firma_cliente_url" | "contrato_destino_id" | "antes_del_cierre">,
+  rol: string,
+): "si" | "sin_foto" | "no" {
+  if (rol !== "ADMIN_PRINCIPAL") return "no";
+  if (l.estado !== "cerrada") return "no";
+  if (l.documento_firmado_url || l.firma_cliente_url) return "no";
+  if (l.contrato_destino_id) return "no";
+  return l.antes_del_cierre ? "si" : "sin_foto";
+}
+
 export type DetalleDano = { concepto: string; monto: number };
 /**
  * Un renglón de lo que se le descuenta al cliente.
@@ -93,7 +116,15 @@ export type Liquidacion = {
   saldo_para_nueva: number | null;
   /** El contrato nuevo que ya reclamó ese saldo — lleno = no se reclama dos veces. */
   contrato_destino_id: string | null;
+  /** Lo que el cierre cambió, tal como estaba justo antes (mig 243). null = cerrada antes del 14-dic-2026. */
+  antes_del_cierre?: Record<string, unknown> | null;
   taller_id: string | null;
+  /**
+   * Hasta qué día se le cobró: la fecha con la que se CALCULÓ (mig 238, 9-dic). null en las calculadas
+   * antes de esa fecha. Al volver a abrir la liquidación se propone esta y no la de las recepciones,
+   * y sale impresa en el documento.
+   */
+  fecha_corte?: string | null;
   iniciada_por: string | null;
   cerrada_por: string | null;
   created_at: string;
@@ -280,10 +311,12 @@ export function useLiquidaciones() {
     detalleDanos: DetalleDano[],
     costoDanos: number,
     detalleDeudas: DetalleDeuda[],
-    totalDeudas: number
+    totalDeudas: number,
+    fechaCorte?: string,
   ) {
     const saldoFinal = 0; // se calcula aparte
     const { error } = await supabase.from("liquidaciones").update({
+      ...(fechaCorte ? { fecha_corte: fechaCorte } : {}),
       estado: "calculada",
       observaciones_taller: observaciones,
       detalle_danos: detalleDanos,
@@ -536,6 +569,33 @@ export function useLiquidaciones() {
     return { error: null };
   }
 
+  /**
+   * REABRIR una liquidación CERRADA SIN FIRMA (D-113, mig 243). Solo ADMIN_PRINCIPAL.
+   *
+   * Todo lo hace la base en una sola función: vuelve la liquidación al paso del cálculo y deja el
+   * contrato, el ahorro, las deudas, los acuerdos y el cliente como estaban justo antes del cierre.
+   * La moto NO se toca. Si algo cambió después del cierre (un pago, una deuda tocada), la base no
+   * reabre y dice qué fue.
+   */
+  async function reabrirLiquidacion(liquidacionId: string, motivo: string) {
+    if (!motivo.trim()) return { error: "Escribe por qué se reabre: queda en el historial del contrato." };
+    const { data, error } = await supabase.rpc("reabrir_liquidacion", {
+      p_liquidacion_id: liquidacionId,
+      p_motivo: motivo.trim(),
+    });
+    if (error) return { error: error.message };
+    await fetchLiquidaciones();
+    const r = (data ?? {}) as { faltante_borrado?: number; moto_de_otro?: string | null };
+    const avisos: string[] = [];
+    if ((r.faltante_borrado ?? 0) > 0) {
+      avisos.push(`Se quitó la deuda de $${Math.round(r.faltante_borrado ?? 0).toLocaleString("es-CO")} que había dejado el cierre.`);
+    }
+    if (r.moto_de_otro) {
+      avisos.push(`La moto ${r.moto_de_otro} ya la tiene otro cliente: sigue con él.`);
+    }
+    return { error: null, aviso: avisos.length > 0 ? avisos.join(" ") : null };
+  }
+
   async function devolverAPendienteDeFirma(liquidacionId: string, quien: string, motivo: string) {
     const liq = liquidaciones.find(l => l.id === liquidacionId);
 
@@ -646,6 +706,7 @@ export function useLiquidaciones() {
     subirDocumentoFirmado,
     devolverAPendienteDeFirma,
     anularLiquidacion,
+    reabrirLiquidacion,
     adjuntarFirmaACerrada,
     firmarDigital,
     confirmarCierre,

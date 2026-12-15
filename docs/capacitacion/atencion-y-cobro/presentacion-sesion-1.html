@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atender como profesionales · Sesión 1 · Club Moteros Cartagena</title>
+<meta name="description" content="Capacitación de supervisores, sesión 1: atención al cliente, lo básico.">
+<style>
+:root {
+  --ink: #0f172a;
+  --ink-2: #1e293b;
+  --on-ink: #f8fafc;
+  --on-ink-2: #cbd5e1;
+  --paper: #f1f5f9;
+  --card: #ffffff;
+  --line: #e2e8f0;
+  --line-strong: #64748b;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #475569;
+  --blue: #0369a1;
+  --blue-hover: #075985;
+  --blue-active: #0c4a6e;
+  --blue-tint: #e0f2fe;
+  --cyan: #38bdf8;
+  --plate: #FFD100;
+  --plate-ink: #111111;
+  --ok: #166534;
+  --ok-bg: #dcfce7;
+  --bad: #991b1b;
+  --bad-bg: #fee2e2;
+  --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r-sm: .375rem;
+  --r-md: .625rem;
+  --r-lg: 1rem;
+  --dur: 200ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* Escala para el celular (modo documento). En pantalla grande se reemplaza abajo. */
+  --fs-display: 2.25rem;
+  --fs-h1: 2rem;
+  --fs-h2: 1.55rem;
+  --fs-lg: 1.2rem;
+  --fs-md: 1.06rem;
+  --fs-sm: .95rem;
+  --fs-xs: .85rem;
+  --gap: 1rem;
+}
+
+/* Pantalla grande: todo se mide contra el lado más corto, así cada diapositiva cabe
+   igual en un televisor de 1920, en un portátil de 1366 o en un proyector 4:3. */
+html.is-stage {
+  font-size: clamp(14px, min(1.6vw, 2.85vh), 46px);
+  --fs-display: 3.4rem;
+  --fs-h1: 3rem;
+  --fs-h2: 2.1rem;
+  --fs-lg: 1.42rem;
+  --fs-md: 1.16rem;
+  --fs-sm: 1rem;
+  --fs-xs: .82rem;
+  --gap: 1.2rem;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3, p, ul, ol, blockquote, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--blue); }
+button { font: inherit; color: inherit; }
+svg.i { width: 1.15em; height: 1.15em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.solo-pantalla { display: none; }
+.is-stage .solo-pantalla { display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Diapositivas ---------- */
+.slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 2.5rem 1.25rem 2.75rem;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.slide--ink { background: var(--ink); color: var(--on-ink); border-bottom-color: var(--ink-2); }
+.slide--ink :focus-visible { outline-color: var(--cyan); }
+.slide--center { justify-content: center; justify-content: safe center; }
+
+.is-stage body { overflow: hidden; }
+.is-stage .slide {
+  position: fixed;
+  inset: 0;
+  padding: 2.4rem 3.2rem 4.4rem;
+  border: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.is-stage .slide.is-current { animation: entra var(--dur) var(--ease-out); }
+@keyframes entra { from { opacity: 0; transform: translateY(.35rem); } to { opacity: 1; transform: none; } }
+
+.h-display { font-size: var(--fs-display); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
+.h1 { font-size: var(--fs-h1); line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+.h2 { font-size: var(--fs-h2); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.h3 { font-size: var(--fs-lg); line-height: 1.3; font-weight: 600; }
+.lead { font-size: var(--fs-lg); line-height: 1.45; color: var(--text-2); max-width: 46em; }
+.slide--ink .lead { color: var(--on-ink-2); }
+.small { font-size: var(--fs-sm); color: var(--muted); }
+.slide--ink .small { color: var(--on-ink-2); }
+.fuente { font-size: var(--fs-xs); color: var(--muted); }
+.slide--ink .fuente { color: var(--on-ink-2); }
+.grow { flex: 1 1 auto; min-height: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: var(--gap); min-width: 0; }
+.row > * { min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+.is-stage .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.is-stage .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.is-stage .cols-5-7 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.1rem 1.2rem;
+  min-width: 0;
+}
+.card--ink { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.card__head { display: flex; align-items: center; gap: .55em; font-size: var(--fs-lg); font-weight: 600; margin-bottom: .55em; }
+.card__head .i { color: var(--blue); }
+.card--ink .card__head .i { color: var(--cyan); }
+.dots { display: flex; flex-direction: column; gap: .5em; }
+.dots li { position: relative; padding-left: 1.05em; }
+.dots li::before { content: ""; position: absolute; left: 0; top: .62em; width: .42em; height: .42em; border-radius: 50%; background: var(--blue); }
+.card--ink .dots li::before { background: var(--cyan); }
+
+.dice { font-weight: 600; color: var(--text); }
+.ph {
+  display: inline-block;
+  padding: 0 .35em;
+  border-radius: var(--r-sm);
+  background: var(--blue-tint);
+  color: var(--blue-active);
+  border: 1px dashed var(--blue);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------- La placa: la firma de la casa ---------- */
+.plate {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--plate);
+  color: var(--plate-ink);
+  border: .12em solid var(--plate-ink);
+  border-radius: .2em;
+  padding: .14em .5em .12em;
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 -.08em 0 rgba(0, 0, 0, .22);
+  font-variant-numeric: tabular-nums;
+}
+.plate__city { font-size: .24em; letter-spacing: .32em; margin-top: .5em; font-weight: 700; }
+.plate--xl { font-size: clamp(2.2rem, 12vw, 3.8rem); }
+.plate--lg { font-size: clamp(1.9rem, 10vw, 3.4rem); }
+.portada > .plate { align-self: flex-start; }
+.plate--num { font-size: 1em; min-width: 1.9em; padding: .12em .32em .1em; letter-spacing: 0; border-width: .1em; }
+
+/* ---------- Portada ---------- */
+.portada { gap: 1.25rem; }
+.portada .h-display { max-width: 12em; }
+.portada__meta { display: flex; flex-direction: column; gap: .35rem; font-size: var(--fs-lg); color: var(--on-ink-2); }
+.portada__fecha { color: var(--cyan); font-weight: 600; }
+.hint { font-size: var(--fs-xs); color: var(--on-ink-2); }
+.hint kbd {
+  font: inherit; font-weight: 600; color: var(--on-ink);
+  border: 1px solid var(--on-ink-2); border-radius: var(--r-sm); padding: 0 .35em;
+}
+
+/* ---------- Agenda: la hora en una sola línea de tiempo ---------- */
+.agenda { display: flex; flex-direction: column; gap: .75rem; }
+.agenda__row, .agenda__ticks {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  grid-template-areas: "n t m" "n h h" "n b b";
+  align-items: center;
+  column-gap: .8rem;
+  row-gap: .25rem;
+}
+.agenda__n { grid-area: n; justify-self: start; align-self: start; }
+.agenda__t { grid-area: t; font-weight: 600; }
+.agenda__h { grid-area: h; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+.agenda__m { grid-area: m; text-align: right; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.agenda__bar {
+  grid-area: b;
+  position: relative;
+  height: .75rem;
+  border-radius: 99px;
+  background:
+    linear-gradient(90deg, transparent calc(25% - 1px), var(--line) calc(25% - 1px), var(--line) 25%, transparent 25%,
+      transparent calc(50% - 1px), var(--line) calc(50% - 1px), var(--line) 50%, transparent 50%,
+      transparent calc(75% - 1px), var(--line) calc(75% - 1px), var(--line) 75%, transparent 75%),
+    var(--card);
+  border: 1px solid var(--line);
+}
+.agenda__bar i {
+  position: absolute; top: -1px; bottom: -1px;
+  left: calc(var(--start) / 60 * 100%);
+  width: calc(var(--len) / 60 * 100%);
+  background: var(--blue);
+  border-radius: 99px;
+}
+.agenda__ticks { display: none; }
+.agenda__escala { grid-area: b; position: relative; height: 1.4em; font-size: var(--fs-xs); color: var(--muted); }
+.agenda__escala b { position: absolute; top: 0; transform: translateX(-50%); font-weight: 600; }
+.agenda__escala b:first-child { transform: none; }
+.agenda__escala b:last-child { transform: translateX(-100%); }
+.is-stage .agenda { gap: .6rem; }
+.is-stage .agenda__row, .is-stage .agenda__ticks {
+  grid-template-columns: 2.6rem 17.5rem 6.6rem minmax(0, 1fr) 4.4rem;
+  grid-template-areas: "n t h b m";
+}
+.is-stage .agenda__n { align-self: center; }
+.is-stage .agenda__ticks { display: grid; }
+
+/* ---------- Separador de cada parte ---------- */
+.parte { gap: 1.4rem; }
+.parte__top { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; }
+.parte__cuando { display: flex; align-items: center; gap: .45em; font-size: var(--fs-lg); color: var(--cyan); font-weight: 600; }
+.parte .lead { max-width: 30em; }
+.road { display: flex; gap: .3rem; height: .55rem; margin-top: .6rem; max-width: 40rem; }
+.road i { flex: 1 1 0; border-radius: 99px; background: var(--ink-2); border: 1px solid #475569; }
+.road i.is-past { background: #0c4a6e; border-color: #0c4a6e; }
+.road i.is-on { background: var(--plate); border-color: var(--plate); }
+
+/* ---------- Pregunta grande ---------- */
+.pregunta { display: flex; gap: 1.2rem; align-items: flex-start; }
+.pregunta .i { width: 2.6rem; height: 2.6rem; color: var(--blue); margin-top: .3rem; }
+.pregunta .h1 { max-width: 16em; }
+
+/* ---------- Citas ---------- */
+.cita { font-size: var(--fs-h2); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+.cita-de { font-size: var(--fs-sm); color: var(--muted); margin-top: .5rem; }
+.lema { border-left: .35rem solid var(--plate); padding: .2rem 0 .2rem 1.1rem; }
+
+/* ---------- Curva: lo que el cliente recuerda ---------- */
+.curva { width: 100%; height: auto; max-height: 15rem; display: block; color: var(--muted); }
+.curva__linea { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.curva__base { stroke: var(--line-strong); stroke-width: 2; }
+.curva__punto { fill: var(--plate); stroke: var(--plate-ink); stroke-width: 3; }
+.curva__txt { font: 600 21px var(--font); fill: var(--text); }
+.curva__eje { font: 400 17px var(--font); fill: var(--muted); }
+
+/* ---------- La frase de presentación, desarmada ---------- */
+.formula { display: flex; flex-wrap: wrap; gap: 1rem .5rem; align-items: flex-start; }
+.pieza { display: inline-flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.pieza__txt {
+  font-size: var(--fs-h2); font-weight: 600; line-height: 1.2;
+  padding-bottom: .3rem; border-bottom: .25rem solid var(--blue);
+}
+.pieza__que { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
+.pieza__txt .ph { font-size: .82em; }
+
+.canal__ej { font-size: var(--fs-md); font-weight: 600; line-height: 1.4; }
+.canal__tip { font-size: var(--fs-sm); color: var(--text-2); margin-top: .7em; }
+
+.checks { display: flex; flex-wrap: wrap; gap: .5rem .6rem; }
+.checks li {
+  display: inline-flex; align-items: center; gap: .4em;
+  border: 2px solid var(--line-strong); border-radius: 99px; padding: .2em .8em;
+  font-weight: 600; background: var(--card);
+}
+.checks .i { color: var(--blue); }
+
+/* ---------- Tablas «en vez de / diga» ---------- */
+.tabla { width: 100%; border-collapse: separate; border-spacing: 0 .45rem; }
+.tabla caption { text-align: left; }
+.tabla th { text-align: left; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; padding: 0 .7rem; }
+.tabla td { background: var(--card); padding: .55rem .7rem; vertical-align: top; overflow-wrap: anywhere; }
+.is-stage .tabla th { padding: 0 1rem; }
+.is-stage .tabla td { padding: .55rem 1rem; }
+.tabla td:first-child { border-radius: var(--r-md) 0 0 var(--r-md); border-left: .3rem solid var(--bad); color: var(--text-2); width: 44%; }
+.tabla td:last-child { border-radius: 0 var(--r-md) var(--r-md) 0; font-weight: 600; }
+
+/* ---------- Juego «Cámbiela» ---------- */
+.swaps { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+.is-stage .swaps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.swap-card {
+  background: var(--card);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  min-width: 0;
+}
+.swap {
+  display: flex; flex-direction: column; gap: .3rem; width: 100%;
+  text-align: left; background: transparent; border: 0; cursor: pointer;
+  padding: .9rem 1rem; min-height: 44px;
+}
+.swap:hover { background: var(--blue-tint); }
+.swap:active { background: #bae6fd; }
+.swap:focus-visible { outline-offset: -4px; }
+.swap__label { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.swap__bad { font-size: var(--fs-md); font-weight: 600; }
+.swap__hint { display: inline-flex; align-items: center; gap: .3em; font-size: var(--fs-xs); color: var(--blue); font-weight: 600; margin-top: .2rem; }
+.swap[aria-expanded="true"] .swap__hint { display: none; }
+.swap__good { padding: .75rem 1rem .9rem; background: var(--ok-bg); border-top: 2px solid var(--ok); }
+.swap__good .swap__label { color: var(--ok); }
+.swap__ok { display: block; font-weight: 600; margin-top: .2rem; }
+.is-stage .swap { display: block; padding: .6rem .85rem; }
+.is-stage .swap__label, .is-stage .swap__bad, .is-stage .swap__ok { display: inline; margin: 0; }
+.is-stage .swap__bad, .is-stage .swap__ok { font-size: 1.06rem; line-height: 1.4; }
+.is-stage .swap__hint { display: none; }
+.is-stage .swap__good { padding: .55rem .85rem .65rem; }
+.swap__good:not([hidden]) { animation: aparece 180ms var(--ease-out); }
+
+/* ---------- Pasos numerados ---------- */
+.pasos { display: flex; flex-direction: column; gap: .7rem; counter-reset: paso; }
+.pasos li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: .9rem; align-items: start; }
+.pasos .plate { margin-top: .1em; }
+.pasos strong { display: block; font-size: var(--fs-lg); line-height: 1.3; }
+.pasos span.d { display: block; color: var(--text-2); margin-top: .1em; }
+.is-stage .pasos { gap: .5rem; }
+.is-stage .pasos strong { font-size: 1.28rem; }
+.is-stage .pasos span.d { font-size: var(--fs-sm); }
+.is-stage .aviso { padding: .6rem .9rem; font-size: var(--fs-sm); }
+
+.aviso {
+  display: flex; gap: .7rem; align-items: flex-start;
+  background: var(--bad-bg); color: var(--bad); border-radius: var(--r-md);
+  padding: .8rem 1rem; font-weight: 600;
+}
+.aviso .i { margin-top: .15em; }
+.aviso p { color: var(--text); font-weight: 400; }
+.aviso strong { color: var(--bad); }
+
+/* ---------- Videos ---------- */
+.video { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.is-stage .video { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem; }
+.video__play { width: 3.4rem; height: 3.4rem; color: var(--blue); stroke-width: 1.6; }
+.video__kicker { display: flex; align-items: center; gap: .5em; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.video__by { font-size: var(--fs-lg); color: var(--text-2); }
+.video__nota { font-size: var(--fs-sm); color: var(--muted); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  min-height: 44px; padding: .7em 1.3em; border-radius: var(--r-md);
+  font-weight: 600; font-size: var(--fs-md); text-decoration: none; cursor: pointer;
+  border: 2px solid transparent;
+}
+.btn--primary { background: var(--blue); color: #ffffff; }
+.btn--primary:hover { background: var(--blue-hover); }
+.btn--primary:active { background: var(--blue-active); }
+
+/* ---------- Casos ---------- */
+.case { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.is-stage .case { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.2rem; }
+.case__label { display: flex; align-items: center; gap: .6em; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.case__sit { font-size: var(--fs-md); color: var(--text-2); }
+.case__quote {
+  font-size: var(--fs-lg); font-weight: 600; line-height: 1.35;
+  background: var(--card); border-radius: var(--r-lg); padding: 1rem 1.1rem;
+  border: 1px solid var(--line); border-left: .35rem solid var(--plate);
+}
+.case__ask { font-size: var(--fs-h2); font-weight: 700; line-height: 1.2; }
+.opts { display: flex; flex-direction: column; gap: .6rem; }
+.opt {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .8rem; align-items: start;
+  width: 100%; text-align: left; cursor: pointer; min-height: 44px;
+  background: var(--card); border: 2px solid var(--line-strong); border-radius: var(--r-md);
+  padding: .7rem .9rem; font-size: var(--fs-md); line-height: 1.38;
+}
+.opt:hover { border-color: var(--blue); background: #f0f9ff; }
+.opt:active { background: var(--blue-tint); }
+.opt__letter {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.8em; height: 1.8em; border-radius: 50%;
+  background: var(--ink); color: var(--on-ink); font-weight: 700; font-size: .95em;
+}
+.opt__mark { visibility: hidden; width: 1.5em; height: 1.5em; margin-top: .1em; }
+.opt.is-ok, .opt.is-ok:hover { background: var(--ok-bg); border-color: var(--ok); }
+.opt.is-ok .opt__letter { background: var(--ok); color: #ffffff; }
+.opt.is-ok .opt__mark { visibility: visible; color: var(--ok); }
+.opt.is-bad, .opt.is-bad:hover { background: var(--bad-bg); border-color: var(--bad); }
+.opt.is-bad .opt__letter { background: var(--bad); color: #ffffff; }
+.opt.is-bad .opt__mark { visibility: visible; color: var(--bad); }
+.opt__why {
+  margin: .4rem 0 .2rem 0; padding: .7rem .9rem; border-radius: var(--r-md);
+  background: var(--card); border: 1px solid var(--line); font-size: var(--fs-sm); line-height: 1.45; color: var(--text-2);
+}
+.opt__why strong { color: var(--text); }
+.opt__why:not([hidden]) { animation: aparece 180ms var(--ease-out); }
+@keyframes aparece { from { opacity: 0; transform: translateY(-.2rem); } to { opacity: 1; transform: none; } }
+
+/* ---------- Barra de abajo (solo pantalla grande) ---------- */
+.bar { display: none; }
+.is-stage .bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: .6rem 3.2rem .8rem; font-size: var(--fs-xs); color: var(--muted);
+}
+.is-stage[data-tone="ink"] .bar { color: var(--on-ink-2); }
+.bar__where { display: flex; gap: .6em; align-items: baseline; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar__part { font-weight: 700; color: var(--text); }
+.is-stage[data-tone="ink"] .bar__part { color: var(--on-ink); }
+.bar__ctrl { display: flex; align-items: center; gap: .5rem; flex: none; }
+.bar__count { min-width: 5.2em; text-align: right; font-weight: 600; }
+.iconbtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.1rem; height: 2.1rem; min-width: 44px; min-height: 44px;
+  border-radius: var(--r-md); border: 1px solid var(--line-strong);
+  background: transparent; color: var(--text-2); cursor: pointer;
+}
+.iconbtn:hover { background: var(--card); color: var(--text); }
+.iconbtn:active { background: var(--blue-tint); }
+.iconbtn:disabled { opacity: .5; cursor: default; }
+.iconbtn:disabled:hover { background: transparent; color: var(--text-2); }
+.is-stage[data-tone="ink"] .iconbtn { color: var(--on-ink-2); border-color: #475569; }
+.is-stage[data-tone="ink"] .iconbtn:hover { background: var(--ink-2); color: var(--on-ink); }
+.is-stage[data-tone="ink"] .iconbtn:disabled:hover { background: transparent; color: var(--on-ink-2); }
+.is-stage[data-tone="ink"] .bar :focus-visible { outline-color: var(--cyan); }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-stage .slide.is-current, .opt__why:not([hidden]), .swap__good:not([hidden]) { animation: none; }
+}
+
+@media print {
+  html.is-stage { font-size: 12pt; }
+  .is-stage body { overflow: visible; }
+  .slide, .is-stage .slide { position: static; display: flex !important; overflow: visible; break-after: page; padding: 1.2rem; }
+  .bar { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-office" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<main id="deck">
+
+<!-- ================= PORTADA ================= -->
+<section class="slide slide--ink slide--center portada" data-tone="ink" aria-label="Portada">
+  <div class="plate plate--xl" role="img" aria-label="Sesión 1">
+    <span>SESIÓN 1</span>
+    <span class="plate__city">CARTAGENA</span>
+  </div>
+  <h1 class="h-display">Atender como profesionales</h1>
+  <div class="portada__meta">
+    <p>Capacitación de supervisores · Atención al cliente: lo básico</p>
+    <p class="portada__fecha">Miércoles 4 de noviembre de 2026 · 7:00 a 8:00&nbsp;a.&nbsp;m.</p>
+    <p>Club Moteros Cartagena</p>
+  </div>
+  <p class="hint solo-pantalla"><kbd>Flechas</kbd> para avanzar o volver · <kbd>F</kbd> pantalla completa</p>
+</section>
+
+<!-- ================= AGENDA ================= -->
+<section class="slide" data-part="0" aria-label="Así va la hora">
+  <h2 class="h2">Así va la hora</h2>
+  <div class="agenda" role="list">
+    <div class="agenda__ticks" aria-hidden="true"><span class="agenda__escala"><b style="left:0%">7:00</b><b style="left:25%">7:15</b><b style="left:50%">7:30</b><b style="left:75%">7:45</b><b style="left:100%">8:00</b></span></div>
+    <div class="agenda__row" role="listitem" style="--start:0;--len:5">
+      <span class="agenda__n plate plate--num">1</span>
+      <span class="agenda__t">Por qué importa</span>
+      <span class="agenda__h">7:00 a 7:05</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">5 min</span>
+    </div>
+    <div class="agenda__row" role="listitem" style="--start:5;--len:10">
+      <span class="agenda__n plate plate--num">2</span>
+      <span class="agenda__t">Cómo presentarse</span>
+      <span class="agenda__h">7:05 a 7:15</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">10 min</span>
+    </div>
+    <div class="agenda__row" role="listitem" style="--start:15;--len:8">
+      <span class="agenda__n plate plate--num">3</span>
+      <span class="agenda__t">Cómo dirigirse al cliente</span>
+      <span class="agenda__h">7:15 a 7:23</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">8 min</span>
+    </div>
+    <div class="agenda__row" role="listitem" style="--start:23;--len:10">
+      <span class="agenda__n plate plate--num">4</span>
+      <span class="agenda__t">Qué palabras usar</span>
+      <span class="agenda__h">7:23 a 7:33</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">10 min</span>
+    </div>
+    <div class="agenda__row" role="listitem" style="--start:33;--len:7">
+      <span class="agenda__n plate plate--num">5</span>
+      <span class="agenda__t">Situaciones difíciles</span>
+      <span class="agenda__h">7:33 a 7:40</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">7 min</span>
+    </div>
+    <div class="agenda__row" role="listitem" style="--start:40;--len:15">
+      <span class="agenda__n plate plate--num">6</span>
+      <span class="agenda__t">¿Qué le respondería usted?</span>
+      <span class="agenda__h">7:40 a 7:55</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">15 min</span>
+    </div>
+    <div class="agenda__row" role="listitem" style="--start:55;--len:5">
+      <span class="agenda__n plate plate--num">7</span>
+      <span class="agenda__t">Cierre y compromiso</span>
+      <span class="agenda__h">7:55 a 8:00</span>
+      <span class="agenda__bar" aria-hidden="true"><i></i></span>
+      <span class="agenda__m">5 min</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTE 1 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="1" aria-label="Parte 1: Por qué importa">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 1"><span>PARTE 1</span><span class="plate__city">5 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:00 a 7:05&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">Por qué importa</h2>
+  <p class="lead">Para entender qué se lleva el cliente de cada conversación con nosotros.</p>
+  <div class="road" data-on="1" aria-hidden="true"></div>
+</section>
+
+<section class="slide slide--center" data-part="1" aria-label="Pregunta al grupo">
+  <div class="pregunta">
+    <svg class="i" aria-hidden="true"><use href="#i-users"/></svg>
+    <div class="stack">
+      <p class="small">Pregunta para el grupo</p>
+      <h2 class="h1">¿Cuál es la mejor atención que usted ha recibido? ¿Qué hizo esa persona?</h2>
+      <p class="lead">En un banco, una tienda, un hospital, donde sea. Piense en una sola vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="1" aria-label="Somos funcionarios de una empresa">
+  <div class="cols cols-2" style="align-items:center">
+    <div>
+      <p class="small">El lema de los hoteles Ritz-Carlton, famosos por su servicio:</p>
+      <blockquote class="cita" style="margin-top:.6rem">«Somos damas y caballeros al servicio de damas y caballeros.»</blockquote>
+    </div>
+    <div class="card card--ink">
+      <p class="card__head" style="font-size:var(--fs-sm);color:var(--on-ink-2);font-weight:600">El nuestro</p>
+      <p class="cita lema">«Somos funcionarios de una empresa: hablamos y nos comportamos como tal.»</p>
+    </div>
+  </div>
+  <p class="lead">El cliente no está hablando con un amigo: está hablando con Club Moteros Cartagena. Cada llamada, cada mensaje y cada saludo en la oficina es la empresa hablando.</p>
+</section>
+
+<section class="slide" data-part="1" aria-label="Lo que el cliente recuerda">
+  <h2 class="h2">De una conversación, el cliente recuerda sobre todo dos momentos</h2>
+  <div class="cols cols-5-7 grow" style="align-items:center">
+    <div class="stack">
+      <p class="lead"><strong>El más difícil</strong> y <strong>el final</strong>. Lo demás se le olvida.</p>
+      <p class="lead">Por eso: cuide el momento tenso y <strong>cierre siempre bien</strong>: resuma lo acordado, agradezca y despídase por el nombre.</p>
+      <p class="fuente">Lo midió el psicólogo Daniel Kahneman, premio Nobel, en un estudio de 1993.</p>
+    </div>
+    <svg class="curva" viewBox="0 0 520 250" role="img" aria-labelledby="curva-t">
+      <title id="curva-t">Dibujo: la tensión de una llamada sube hasta el momento más difícil y después baja hasta el final. Esos dos puntos son los que el cliente recuerda.</title>
+      <line class="curva__base" x1="20" y1="214" x2="500" y2="214"/>
+      <path class="curva__linea" d="M20 176 C 90 170, 130 122, 190 106 S 255 42, 285 46 S 340 150, 395 170 S 470 190, 492 192"/>
+      <circle class="curva__punto" cx="285" cy="46" r="13"/>
+      <circle class="curva__punto" cx="492" cy="192" r="13"/>
+      <text class="curva__txt" x="285" y="22" text-anchor="middle">El momento más difícil</text>
+      <text class="curva__txt" x="492" y="160" text-anchor="end">El final</text>
+      <text class="curva__eje" x="20" y="242">Empieza la llamada</text>
+      <text class="curva__eje" x="500" y="242" text-anchor="end">Termina</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ================= PARTE 2 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="2" aria-label="Parte 2: Cómo presentarse">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 2"><span>PARTE 2</span><span class="plate__city">10 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:05 a 7:15&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">Cómo presentarse</h2>
+  <p class="lead">Para que el cliente sepa, desde la primera frase, con quién está hablando.</p>
+  <div class="road" data-on="2" aria-hidden="true"></div>
+</section>
+
+<section class="slide slide--center" data-part="2" aria-label="Cinco cosas en la primera frase">
+  <h2 class="h2">Cinco cosas en la primera frase</h2>
+  <p class="formula">
+    <span class="pieza"><span class="pieza__txt">Buenos días.</span><span class="pieza__que">Saludo</span></span>
+    <span class="pieza"><span class="pieza__txt">Le habla <span class="ph">su nombre</span>,</span><span class="pieza__que">Su nombre</span></span>
+    <span class="pieza"><span class="pieza__txt">supervisor</span><span class="pieza__que">Su cargo</span></span>
+    <span class="pieza"><span class="pieza__txt">de Club Moteros Cartagena.</span><span class="pieza__que">La empresa</span></span>
+    <span class="pieza"><span class="pieza__txt">¿Hablo con el señor Ramiro?</span><span class="pieza__que">Con quién habla</span></span>
+  </p>
+  <p class="lead">Las cinco, en ese orden, sin afán. Y espere la respuesta antes de seguir.</p>
+</section>
+
+<section class="slide slide--center" data-part="2" aria-label="En cada canal">
+  <h2 class="h2">La misma presentación, en cada canal</h2>
+  <div class="cols cols-3">
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Por teléfono</p>
+      <p class="canal__ej">«Buenos días. Le habla <span class="ph">su nombre</span>, supervisor de Club Moteros Cartagena. ¿Hablo con el señor Ramiro?»</p>
+      <p class="canal__tip">Hable despacio y claro: el cliente no lo está viendo.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Por WhatsApp</p>
+      <p class="canal__ej">«Buenos días, señor Ramiro. Le escribe <span class="ph">su nombre</span>, supervisor de Club Moteros Cartagena.»</p>
+      <p class="canal__tip">Preséntese en el primer mensaje, aunque el número sea de la empresa.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-office"/></svg>En la oficina</p>
+      <p class="canal__ej">«Buenos días, bienvenido. Soy <span class="ph">su nombre</span>, supervisor. ¿En qué le puedo ayudar?»</p>
+      <p class="canal__tip">Salude apenas llegue el cliente y mírelo a los ojos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="2" aria-label="Si contesta otra persona">
+  <h2 class="h2">Si contesta otra persona</h2>
+  <div class="cols cols-5-7" style="align-items:center">
+    <p class="lead">Usted dice <strong>quién es</strong> y <strong>de qué empresa</strong>. El <strong>motivo</strong> de la llamada solo se lo dice al cliente.</p>
+    <div class="card">
+      <p class="canal__ej">«Buenos días. Le habla <span class="ph">su nombre</span>, de Club Moteros Cartagena. Necesito hablar con el señor Ramiro. ¿A qué hora lo puedo encontrar?»</p>
+    </div>
+  </div>
+  <p class="lead">Lo que un cliente debe es un asunto suyo y privado. Ni la esposa, ni el hijo, ni el vecino tienen por qué saberlo.</p>
+</section>
+
+<section class="slide slide--center" data-part="2" aria-label="Video 1">
+  <div class="video">
+    <div class="stack">
+      <p class="video__kicker"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Video 1 de 3 · dura 2:48</p>
+      <h2 class="h2">«5 tips para hablar por teléfono profesionalmente»</h2>
+      <p class="video__by">LearnFree en Español (GCF)</p>
+      <p><a class="btn btn--primary" href="https://www.youtube.com/watch?v=Cg-0OjwDKt4" target="_blank" rel="noopener noreferrer">Abrir el video en YouTube<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+      <p class="video__nota">Se abre en otra pestaña. Al terminar, ciérrela y vuelva aquí.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Fíjese en</p>
+      <ul class="dots">
+        <li>Cómo pide que le repitan sin sonar brusco: «Lo siento, no escuché bien lo que dijo. ¿Podría repetirlo?»</li>
+        <li>Qué hace para no perder la calma con alguien molesto.</li>
+        <li>Para qué sirve anotar mientras habla.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="2" aria-label="Ahora usted">
+  <p class="small">Ejercicio · cada uno, en voz alta</p>
+  <h2 class="h2">Ahora usted: llame al señor Ramiro</h2>
+  <p class="cita">«Buenos días. Le habla ________, supervisor de Club Moteros Cartagena. ¿Hablo con el señor Ramiro?»</p>
+  <p class="lead">El grupo escucha y revisa que estén las cinco:</p>
+  <ul class="checks">
+    <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Saludo</li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Su nombre</li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Su cargo</li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>La empresa</li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Con quién habla</li>
+  </ul>
+</section>
+
+<!-- ================= PARTE 3 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="3" aria-label="Parte 3: Cómo dirigirse al cliente">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 3"><span>PARTE 3</span><span class="plate__city">8 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:15 a 7:23&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">Cómo dirigirse al cliente</h2>
+  <p class="lead">Para que el cliente se sienta respetado, aunque la conversación sea difícil.</p>
+  <div class="road" data-on="3" aria-hidden="true"></div>
+</section>
+
+<section class="slide slide--center" data-part="3" aria-label="Siempre de usted">
+  <h2 class="h1">Al cliente, siempre de «usted»</h2>
+  <p class="lead">«Señor» o «señora», más el nombre que el cliente usa: <strong>«señor Ramiro»</strong>, <strong>«señora Luz»</strong>.</p>
+  <div class="cols cols-2">
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Aunque él lo tutee</p>
+      <p>Si el cliente le dice «tú» o «mi llave», usted sigue con «usted». No hace falta corregirlo: el tono lo pone usted.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Si no sabe qué nombre usa</p>
+      <p>Pregúntele una sola vez: «¿Cómo prefiere que le diga?». Y desde ahí, siempre ese.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="3" aria-label="La voz y el cuerpo también hablan">
+  <h2 class="h2">La voz y el cuerpo también hablan</h2>
+  <div class="cols cols-3">
+    <div class="card">
+      <p class="h3">Sonría al hablar</p>
+      <p style="margin-top:.5em">La sonrisa se oye en la voz, aunque el cliente no lo vea. Está medido: la gente la reconoce solo con escucharla.</p>
+      <p class="fuente" style="margin-top:.6em">Universidad de Portsmouth, 2008.</p>
+    </div>
+    <div class="card">
+      <p class="h3">Siéntese derecho</p>
+      <p style="margin-top:.5em">Se respira mejor y la voz sale más clara y segura. Echado en la silla, la voz también suena echada.</p>
+    </div>
+    <div class="card">
+      <p class="h3">Haga una sola cosa</p>
+      <p style="margin-top:.5em">Mientras atiende, nada de teclear otra cosa, comer o hablar con otra persona. El cliente lo nota.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="3" aria-label="Video 2">
+  <div class="video">
+    <div class="stack">
+      <p class="video__kicker"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Video 2 de 3 · dura 2:10</p>
+      <h2 class="h2">«Ideas para hablar bien por teléfono»</h2>
+      <p class="video__by">Andrea Vilallonga, para La Vanguardia</p>
+      <p><a class="btn btn--primary" href="https://www.youtube.com/watch?v=He7-L-fPGc0" target="_blank" rel="noopener noreferrer">Abrir el video en YouTube<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+      <p class="video__nota">Es de España: el acento cambia, la idea es la misma.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Fíjese en</p>
+      <ul class="dots">
+        <li>La prueba de la sonrisa: cómo cambia la voz.</li>
+        <li>La postura mientras habla.</li>
+        <li>Qué le pasa a la llamada cuando uno hace otra cosa al mismo tiempo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="3" aria-label="La llamada de principio a fin">
+  <h2 class="h2">La llamada, de principio a fin</h2>
+  <div class="cols cols-3">
+    <div class="card">
+      <p class="h3">Antes</p>
+      <ul class="dots" style="margin-top:.6em">
+        <li>Tenga a mano la cuenta del cliente.</li>
+        <li>Deje el celular y las otras tareas.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="h3">Durante</p>
+      <ul class="dots" style="margin-top:.6em">
+        <li>Hable concreto: cifra, fecha y hora.</li>
+        <li>Prometa solo lo que puede cumplir.</li>
+        <li>Si lo pone en espera, diga por qué y cuánto tiempo. Al volver, agradezca.</li>
+        <li>No tome el enojo como algo personal: se queja de la situación, no de usted.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="h3">Al final</p>
+      <ul class="dots" style="margin-top:.6em">
+        <li>Resuma lo acordado.</li>
+        <li>Pregunte: «¿Hay algo más en lo que le pueda ayudar?»</li>
+        <li>Despídase por el nombre y deje que el cliente cuelgue primero.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide--center" data-part="3" aria-label="Por escrito y en persona">
+  <h2 class="h2">Por escrito y en persona</h2>
+  <div class="cols cols-2">
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Por WhatsApp</p>
+      <ul class="dots">
+        <li>Mayúscula al empezar, tildes y punto final.</li>
+        <li>Palabras completas: nada de «q» ni «xq».</li>
+        <li>Un mensaje claro y completo, no diez sueltos.</li>
+        <li>Sin emoji, o máximo uno.</li>
+        <li>Para hablar de pagos: lunes a viernes de 7&nbsp;a.&nbsp;m. a 7&nbsp;p.&nbsp;m. y sábados de 8&nbsp;a.&nbsp;m. a 3&nbsp;p.&nbsp;m. Nunca domingos ni festivos.</li>
+      </ul>
+      <p class="fuente" style="margin-top:.6em">El horario lo fija la Ley 2300 de 2023, artículo 3.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-office"/></svg>En la oficina</p>
+      <ul class="dots">
+        <li>Salude de inmediato, aunque esté ocupado.</li>
+        <li>Mire a los ojos.</li>
+        <li>No coma frente al cliente.</li>
+        <li>Puesto ordenado: es la cara de la empresa.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTE 4 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="4" aria-label="Parte 4: Qué palabras usar">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 4"><span>PARTE 4</span><span class="plate__city">10 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:23 a 7:33&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">Qué palabras usar</h2>
+  <p class="lead">Para que cada frase suene a empresa seria.</p>
+  <div class="road" data-on="4" aria-hidden="true"></div>
+</section>
+
+<section class="slide" data-part="4" aria-label="Confianzas que no van">
+  <h2 class="h2">Confianzas que no van</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">En vez de</th><th scope="col">Diga</th></tr></thead>
+    <tbody>
+      <tr><td>mi amor, corazón, mami, papi, reina, mi rey</td><td>«señora Luz», «señor Ramiro»</td></tr>
+      <tr><td>manito, mi llave, hermano, parce, compa, amigo, mi seño</td><td>«señor Ramiro»</td></tr>
+      <tr><td>¿Quiubo? ¿Qué más pues?</td><td>«Buenos días, señor Ramiro. ¿Cómo está?»</td></tr>
+      <tr><td>dale, listo, de una, ok</td><td>«De acuerdo», «Con mucho gusto»</td></tr>
+      <tr><td>porfa</td><td>«Por favor»</td></tr>
+      <tr><td>chance</td><td>«oportunidad»</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide" data-part="4" aria-label="Respuestas que cierran la puerta">
+  <h2 class="h2">Respuestas que le cierran la puerta al cliente</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">En vez de</th><th scope="col">Diga</th></tr></thead>
+    <tbody>
+      <tr><td>No sé.</td><td>«Permítame verificarlo y le confirmo hoy a las 3.»</td></tr>
+      <tr><td>Eso no me toca.</td><td>«Eso lo maneja el área de caja; yo le ayudo a que lo atiendan hoy.»</td></tr>
+      <tr><td>Vuelva mañana.</td><td>Una hora concreta: «Lo atiendo mañana a las 9 de la mañana.»</td></tr>
+      <tr><td>Ahorita le mando.</td><td>«Se lo envío antes de las 11.»</td></tr>
+      <tr><td>«Sí» o «No», secos.</td><td>Una frase completa: «Sí, señor Ramiro, ya quedó registrado.»</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide" data-part="4" aria-label="Frases que encienden el enojo">
+  <h2 class="h2">Frases que encienden el enojo</h2>
+  <table class="tabla">
+    <thead><tr><th scope="col">En vez de</th><th scope="col">Diga</th></tr></thead>
+    <tbody>
+      <tr><td>Cálmese.</td><td>«Entiendo que esto le molesta. Cuénteme qué pasó.»</td></tr>
+      <tr><td>No se preocupe.</td><td>«Entiendo su preocupación. Lo voy a revisar ahora mismo.»</td></tr>
+      <tr><td>Usted está equivocado.</td><td>«Revisemos juntos lo que tenemos registrado.»</td></tr>
+      <tr><td>Es que el sistema…</td><td>«Le explico lo que aparece en su cuenta.»</td></tr>
+      <tr><td>Le toca… / Tiene que…</td><td>«El paso siguiente es…»</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide slide--center" data-part="4" aria-label="Quién habla en cada frase">
+  <h2 class="h2">Quién habla en cada frase</h2>
+  <div class="cols cols-2">
+    <div class="card">
+      <p class="h3">Las reglas: en nombre de la empresa</p>
+      <p class="cita" style="margin-top:.5em">«La política de la empresa es…»</p>
+      <p style="margin-top:.6em">La regla no es un capricho suyo. Así el cliente no lo toma como algo personal.</p>
+    </div>
+    <div class="card">
+      <p class="h3">Sus compromisos: en primera persona</p>
+      <p class="cita" style="margin-top:.5em">«Yo le confirmo a las 3.»</p>
+      <p style="margin-top:.6em">El compromiso sí es suyo. Decir «yo» le da confianza al cliente: sabe quién responde.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-part="4" aria-label="Juego Cámbiela">
+  <div class="row" style="align-items:baseline;column-gap:1.4rem;row-gap:.3rem">
+    <h2 class="h2">Juego: «Cámbiela»</h2>
+    <p class="small">Alguien del grupo la dice como debe ser; luego toque la tarjeta para comparar.</p>
+  </div>
+  <ul class="swaps">
+    <li class="swap-card">
+      <button class="swap" type="button" aria-expanded="false"><span class="swap__label">En vez de</span> <span class="swap__bad">«Quiubo, mi rey, ¿qué más?»</span><span class="swap__hint">Tocar para ver la respuesta</span></button>
+      <div class="swap__good" hidden><span class="swap__label">Mejor así:</span> <span class="swap__ok">«Buenos días, señor Ramiro. ¿Cómo está?»</span></div>
+    </li>
+    <li class="swap-card">
+      <button class="swap" type="button" aria-expanded="false"><span class="swap__label">En vez de</span> <span class="swap__bad">«Porfa, mándeme el comprobante.»</span><span class="swap__hint">Tocar para ver la respuesta</span></button>
+      <div class="swap__good" hidden><span class="swap__label">Mejor así:</span> <span class="swap__ok">«Por favor, envíeme la foto del comprobante.»</span></div>
+    </li>
+    <li class="swap-card">
+      <button class="swap" type="button" aria-expanded="false"><span class="swap__label">En vez de</span> <span class="swap__bad">«No sé, eso no me toca.»</span><span class="swap__hint">Tocar para ver la respuesta</span></button>
+      <div class="swap__good" hidden><span class="swap__label">Mejor así:</span> <span class="swap__ok">«Permítame verificarlo con caja y le confirmo hoy a las 3.»</span></div>
+    </li>
+    <li class="swap-card">
+      <button class="swap" type="button" aria-expanded="false"><span class="swap__label">En vez de</span> <span class="swap__bad">«Dale, ahorita le mando eso.»</span><span class="swap__hint">Tocar para ver la respuesta</span></button>
+      <div class="swap__good" hidden><span class="swap__label">Mejor así:</span> <span class="swap__ok">«De acuerdo. Se lo envío antes de las 11.»</span></div>
+    </li>
+    <li class="swap-card">
+      <button class="swap" type="button" aria-expanded="false"><span class="swap__label">En vez de</span> <span class="swap__bad">«Cálmese, que usted está equivocado.»</span><span class="swap__hint">Tocar para ver la respuesta</span></button>
+      <div class="swap__good" hidden><span class="swap__label">Mejor así:</span> <span class="swap__ok">«Entiendo que esto le molesta. Revisemos juntos lo que tenemos registrado.»</span></div>
+    </li>
+    <li class="swap-card">
+      <button class="swap" type="button" aria-expanded="false"><span class="swap__label">En vez de</span> <span class="swap__bad">«Le toca pagar hoy, mami.»</span><span class="swap__hint">Tocar para ver la respuesta</span></button>
+      <div class="swap__good" hidden><span class="swap__label">Mejor así:</span> <span class="swap__ok">«Señora Luz, le recuerdo que su pago es hoy.»</span></div>
+    </li>
+  </ul>
+</section>
+
+<!-- ================= PARTE 5 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="5" aria-label="Parte 5: Situaciones difíciles">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 5"><span>PARTE 5</span><span class="plate__city">7 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:33 a 7:40&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">Situaciones difíciles</h2>
+  <p class="lead">Para atender al cliente molesto sin pelear y sin aflojar.</p>
+  <div class="road" data-on="5" aria-hidden="true"></div>
+</section>
+
+<section class="slide" data-part="5" aria-label="Cinco pasos cuando el cliente está molesto">
+  <h2 class="h2">Cinco pasos cuando el cliente está molesto</h2>
+  <ol class="pasos">
+    <li><span class="plate plate--num" aria-hidden="true">1</span><div><strong>Escuche sin interrumpir.</strong><span class="d">Deje que se desahogue. No discuta mientras habla.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">2</span><div><strong>Reconozca lo que siente.</strong><span class="d">«Entiendo que esto le molesta.» Reconocer no es darle la razón.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">3</span><div><strong>Explique con calma y en concreto.</strong><span class="d">Qué pasó, con cifras y fechas, sin echarle la culpa a nadie.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">4</span><div><strong>Ofrezca primero lo que sí se puede.</strong><span class="d">Después, con tranquilidad, lo que no se puede.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">5</span><div><strong>Cierre con un compromiso y despídase por el nombre.</strong><span class="d">Qué va a pasar, quién lo hace y a qué hora.</span></div></li>
+  </ol>
+  <div class="aviso"><svg class="i" aria-hidden="true"><use href="#i-ban"/></svg><p><strong>Nunca diga «cálmese» ni «no se preocupe»:</strong> le dicen al cliente que lo que siente no cuenta.</p></div>
+</section>
+
+<section class="slide slide--center" data-part="5" aria-label="Si el cliente insulta">
+  <h2 class="h2">Si el cliente insulta</h2>
+  <ol class="pasos">
+    <li><span class="plate plate--num" aria-hidden="true">1</span><div><strong>Pida respeto, con cortesía.</strong><span class="d">«Señor Ramiro, quiero ayudarle, y para eso le pido que hablemos con respeto.»</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">2</span><div><strong>Si sigue, avise a su jefe para que le ayude.</strong><span class="d">«Señor Ramiro, voy a pasarle su caso a mi jefe para que lo atienda.»</span></div></li>
+  </ol>
+  <p class="lead">Nunca responda el insulto. Si usted conserva la calma, lo más probable es que el cliente también se calme.</p>
+  <p class="fuente">Así lo pide el protocolo oficial de atención al ciudadano de Función Pública.</p>
+</section>
+
+<section class="slide slide--center" data-part="5" aria-label="Video 3">
+  <div class="video">
+    <div class="stack">
+      <p class="video__kicker"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Video 3 de 3 · dura 5:47</p>
+      <h2 class="h2">«Técnicas para la atención de clientes molestos»</h2>
+      <p class="video__by">FormaciónGCC</p>
+      <p><a class="btn btn--primary" href="https://www.youtube.com/watch?v=rI_JtGc24AU" target="_blank" rel="noopener noreferrer">Abrir el video en YouTube<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+      <p class="video__nota">Se abre en otra pestaña. Al terminar, ciérrela y vuelva aquí.</p>
+    </div>
+    <div class="card">
+      <p class="card__head"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Fíjese en</p>
+      <ul class="dots">
+        <li>El cliente que dice: «Otra vez me llamaron para cobrarme y ya está pagado».</li>
+        <li>Qué pasa cuando le contestan «no se preocupe».</li>
+        <li>Cómo usa el nombre del cliente y cómo dice qué va a hacer y cuándo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTE 6 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="6" aria-label="Parte 6: ¿Qué le respondería usted?">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 6"><span>PARTE 6</span><span class="plate__city">15 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:40 a 7:55&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">¿Qué le respondería usted?</h2>
+  <p class="lead">Para practicar aquí lo que hoy mismo le va a pasar al teléfono.</p>
+  <div class="road" data-on="6" aria-hidden="true"></div>
+</section>
+
+<section class="slide slide--center" data-part="6" aria-label="Cómo jugamos">
+  <h2 class="h2">Cómo jugamos</h2>
+  <ol class="pasos">
+    <li><span class="plate plate--num" aria-hidden="true">1</span><div><strong>Leemos el caso en voz alta.</strong></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">2</span><div><strong>Cada uno piensa qué respondería.</strong><span class="d">Antes de mirar las opciones.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">3</span><div><strong>Votamos A, B o C, levantando la mano.</strong></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">4</span><div><strong>Tocamos cada opción y vemos por qué sirve o no sirve.</strong></div></li>
+  </ol>
+  <p class="small solo-pantalla">En el teclado, las letras A, B y C también abren cada opción.</p>
+</section>
+
+<!-- Caso 1: correcta B -->
+<section class="slide" data-part="6" aria-label="Caso 1 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 1 de 8 · Cliente molesto</p>
+      <p class="case__sit">Usted llama al señor Ramiro y él contesta gritando:</p>
+      <blockquote class="case__quote">«¡Ustedes son unos ladrones, siempre me están cobrando de más!»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="no" aria-expanded="false"><span class="opt__letter">A</span><span>«Cálmese, señor, que así no podemos hablar.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Pedirle que se calme lo enoja más: siente que su molestia no cuenta. El protocolo oficial de atención pide no calificar el ánimo del cliente ni pedirle que se calme.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="si" aria-expanded="false"><span class="opt__letter">B</span><span>«Señor Ramiro, entiendo que esto le molesta. Cuénteme qué cobro no le cuadra y lo reviso con usted ahora mismo.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> Escucha, nombra lo que el cliente siente sin darle la razón, y ofrece algo concreto: revisar el cobro con él, ahora.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="no" aria-expanded="false"><span class="opt__letter">C</span><span>«Tranquilo, manito, no se preocupe, eso se arregla.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> «Manito» es una confianza que no corresponde, «no se preocupe» le resta importancia a lo que siente y «eso se arregla» promete algo que todavía no sabe.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 2: correcta C -->
+<section class="slide" data-part="6" aria-label="Caso 2 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 2 de 8 · «Yo ya pagué»</p>
+      <p class="case__sit">La señora Luz le escribe por WhatsApp. Usted revisa y el pago no aparece en el sistema.</p>
+      <blockquote class="case__quote">«Yo ya pagué desde el lunes y ustedes me siguen cobrando. Revisen bien.»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="no" aria-expanded="false"><span class="opt__letter">A</span><span>«Señora, en el sistema no aparece ningún pago. Usted no ha pagado.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Puede que el pago todavía no esté registrado o esté esperando confirmación. Contradecirla sin revisar la pone a la defensiva, y si el pago sí está, usted quedó mal.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="no" aria-expanded="false"><span class="opt__letter">B</span><span>«Ay, mami, entonces no le pare bolas al mensaje. Fresca.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> «Mami» y «fresca» son confianzas que no corresponden, y decirle que ignore el cobro sin revisar es prometer algo que no sabe. Si el pago no entró, mañana el problema es más grande.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="si" aria-expanded="false"><span class="opt__letter">C</span><span>«Señora Luz, gracias por avisarme. Para revisarlo, ¿me envía por favor la foto del comprobante o del recibo? Lo verifico con caja y le confirmo hoy antes de las 12.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> Agradece, no discute quién tiene la razón, pide la prueba con cortesía y se compromete con una hora concreta. Con el comprobante en la mano, la respuesta sale clara para los dos.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 3: correcta A -->
+<section class="slide" data-part="6" aria-label="Caso 3 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 3 de 8 · Pide algo que no se permite</p>
+      <p class="case__sit">El señor Ramiro le pide un permiso por teléfono:</p>
+      <blockquote class="case__quote">«Este fin de semana me voy a Barranquilla a visitar a mi familia. ¿Me deja llevarme la moto?»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="si" aria-expanded="false"><span class="opt__letter">A</span><span>«Señor Ramiro, entiendo que quiera ver a su familia. La política de la empresa es que la moto se mueve solo en Cartagena y sus corregimientos, así que no puedo autorizar ese viaje.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> Reconoce lo que el cliente quiere, habla en nombre de la empresa y dice que no con claridad, sin regaños ni rodeos.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="no" aria-expanded="false"><span class="opt__letter">B</span><span>«¿Usted no leyó el contrato? Eso está prohibido. Si se va, se atiene a las consecuencias.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Regaña y amenaza. Aunque la regla sea clara, se explica con respeto: «¿usted no leyó?» lo humilla, y una amenaza en el aire daña la relación.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="no" aria-expanded="false"><span class="opt__letter">C</span><span>«Bueno, vaya pues, pero que nadie se entere.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Usted no puede autorizar lo que la empresa no permite, y «que nadie se entere» lo vuelve cómplice. Si algo pasa en la carretera, el problema es de los dos.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 4: correcta C -->
+<section class="slide" data-part="6" aria-label="Caso 4 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 4 de 8 · Le habla con confianzas</p>
+      <p class="case__sit">Un cliente llega a la oficina, le da la mano y le dice:</p>
+      <blockquote class="case__quote">«¡Quiubo, mi llave! ¿Qué más pues? Vengo por lo de la moto.»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="no" aria-expanded="false"><span class="opt__letter">A</span><span>«Señor, aquí no se habla así. Respete, que esto es una empresa.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Lo regaña por ser amable a su manera y lo hace sentir mal desde el saludo. La formalidad se enseña con el ejemplo, no con un regaño.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="no" aria-expanded="false"><span class="opt__letter">B</span><span>«¡Quiubo, mi llave! Todo bien, ¿y usted qué? Cuénteme.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Si usted le sigue el tono, deja de ser el funcionario de la empresa y pasa a ser «el amigo». Después es más difícil hablarle con firmeza cuando se atrase.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="si" aria-expanded="false"><span class="opt__letter">C</span><span>«Buenos días, señor Ramiro. Muy bien, gracias. Siga, por favor. ¿En qué le puedo ayudar?»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> Responde con calidez sin bajar al «mi llave». No hace falta corregirlo: usted mantiene el «señor» y el «usted», y el cliente se acomoda a ese tono.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 5: correcta A -->
+<section class="slide" data-part="6" aria-label="Caso 5 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 5 de 8 · Un problema personal grave</p>
+      <p class="case__sit">Usted llama a la señora Luz por su pago y ella le contesta llorando:</p>
+      <blockquote class="case__quote">«Mi hijo está hospitalizado desde el sábado. No he podido trabajar.»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="si" aria-expanded="false"><span class="opt__letter">A</span><span>«Señora Luz, lamento mucho lo de su hijo. Espero que se recupere pronto. No le quito más tiempo hoy: ¿le parece si la llamo mañana a las 10 para mirar juntos cómo organizamos el pago?»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> Primero la persona, después el pago. Respeta lo que está viviendo sin olvidar el pago: deja una cita concreta para hablarlo.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="no" aria-expanded="false"><span class="opt__letter">B</span><span>«Señora, eso es problema suyo. El pago es el pago, y vence hoy.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Puede que el pago siga pendiente, pero ignorar el dolor de una madre rompe la confianza. Sin confianza, ese cliente deja de contestarle.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="no" aria-expanded="false"><span class="opt__letter">C</span><span>«Ay, mi reina, tranquila. Olvídese de eso, que cuando pueda paga.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> «Mi reina» es una confianza que no corresponde, y «cuando pueda paga» es prometer algo que usted no puede autorizar. Ser amable no es renunciar al pago.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 6: correcta B -->
+<section class="slide" data-part="6" aria-label="Caso 6 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 6 de 8 · Contesta otra persona</p>
+      <p class="case__sit">Usted llama al número del señor Ramiro y contesta una mujer:</p>
+      <blockquote class="case__quote">«¿De parte de quién? ¿Para qué es?»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="no" aria-expanded="false"><span class="opt__letter">A</span><span>«Dígale que es de la empresa de las motos, que está atrasado con el pago y que nos llame ya.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Lo que debe un cliente es un asunto privado: no se le cuenta a nadie más. Y presionar a quien contestó la pone en una situación que no le corresponde.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="si" aria-expanded="false"><span class="opt__letter">B</span><span>«Buenos días. Le habla <span class="ph">su nombre</span>, de Club Moteros Cartagena. Es un asunto personal con el señor Ramiro. ¿A qué hora lo puedo encontrar?»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> Se presenta con nombre y empresa, pero el motivo se lo dice solo al cliente. Y deja una forma concreta de volver a encontrarlo.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="no" aria-expanded="false"><span class="opt__letter">C</span><span>«Quiubo, ¿usted es la esposa? Dígale que lo llamó el de las motos, que me timbre.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> No se presenta con nombre ni empresa, supone quién es ella, y «que me timbre» suena a llamada entre amigos, no de una empresa.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 7: correcta C -->
+<section class="slide" data-part="6" aria-label="Caso 7 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 7 de 8 · Pregunta algo que usted no sabe</p>
+      <p class="case__sit">En la oficina, el señor Ramiro le pregunta algo y usted no tiene el dato a mano:</p>
+      <blockquote class="case__quote">«¿Cuántas semanas me faltan para terminar de pagar la moto?»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="no" aria-expanded="false"><span class="opt__letter">A</span><span>«Eso no me toca a mí. Pregunte en caja.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Lo manda a otra parte sin ayudarlo. Para el cliente, usted es la empresa: si no sabe, se encarga de averiguarlo.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="no" aria-expanded="false"><span class="opt__letter">B</span><span>«Uy, como unas veinte, más o menos, hermano.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> «Hermano» no corresponde, y un dato inventado es peor que no tener dato: si se equivoca, el cliente va a recordar esa cifra y va a sentir que lo engañaron.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="si" aria-expanded="false"><span class="opt__letter">C</span><span>«Buena pregunta, señor Ramiro. Quiero darle el dato exacto: permítame verificarlo y le confirmo hoy antes de las 3.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> No dice «no sé» ni inventa. Se compromete con un dato exacto y una hora concreta. Y después, cumple.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Caso 8: correcta A -->
+<section class="slide" data-part="6" aria-label="Caso 8 de 8">
+  <div class="case">
+    <div class="stack">
+      <p class="case__label">Caso 8 de 8 · Amenaza con denunciar</p>
+      <p class="case__sit">La señora Luz está muy molesta y le dice:</p>
+      <blockquote class="case__quote">«Si no me solucionan hoy, voy a publicar en Facebook que ustedes son unos estafadores, y los voy a denunciar.»</blockquote>
+      <p class="case__ask">¿Qué le respondería usted?</p>
+    </div>
+    <ol class="opts">
+      <li><button class="opt" type="button" data-letra="A" data-ok="si" aria-expanded="false"><span class="opt__letter">A</span><span>«Señora Luz, usted tiene todo el derecho de poner su queja donde lo considere. Yo quiero resolverle el problema: cuénteme exactamente qué pasó y antes de las 4 le doy una respuesta.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-ok"/></svg></button>
+        <div class="opt__why" hidden><p><strong>Esta es.</strong> No se asusta ni contraataca. Reconoce su derecho a quejarse y lleva la conversación al problema real, con un compromiso concreto.</p></div></li>
+      <li><button class="opt" type="button" data-letra="B" data-ok="no" aria-expanded="false"><span class="opt__letter">B</span><span>«Haga lo que quiera. Si publica mentiras, la demandamos nosotros a usted.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> Responder una amenaza con otra sube el pleito. Y una amenaza dicha por un funcionario sí puede terminar publicada.</p></div></li>
+      <li><button class="opt" type="button" data-letra="C" data-ok="no" aria-expanded="false"><span class="opt__letter">C</span><span>«No, no, señora, no haga eso, por favor. Dígame qué quiere y se lo arreglo.»</span><svg class="i opt__mark" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div class="opt__why" hidden><p><strong>No sirve.</strong> El miedo lo lleva a prometer cualquier cosa. El cliente aprende que amenazar funciona, y usted promete lo que no sabe si puede cumplir.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= PARTE 7 ================= -->
+<section class="slide slide--ink slide--center parte" data-tone="ink" data-part="7" aria-label="Parte 7: Cierre y compromiso">
+  <div class="parte__top">
+    <div class="plate plate--lg" role="img" aria-label="Parte 7"><span>PARTE 7</span><span class="plate__city">5 MINUTOS</span></div>
+    <p class="parte__cuando"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7:55 a 8:00&nbsp;a.&nbsp;m.</p>
+  </div>
+  <h2 class="h1">Cierre y compromiso</h2>
+  <p class="lead">Para llevarse lo esencial y un compromiso propio.</p>
+  <div class="road" data-on="7" aria-hidden="true"></div>
+</section>
+
+<section class="slide slide--center" data-part="7" aria-label="Lo que nos llevamos">
+  <h2 class="h2">Lo que nos llevamos hoy</h2>
+  <ol class="pasos">
+    <li><span class="plate plate--num" aria-hidden="true">1</span><div><strong>Preséntese siempre:</strong><span class="d">saludo, nombre, cargo, empresa y con quién habla.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">2</span><div><strong>Al cliente, de usted y por su nombre:</strong><span class="d">«señor Ramiro», «señora Luz».</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">3</span><div><strong>Palabras de funcionario:</strong><span class="d">nada de «mi llave», «mami» ni «ahorita».</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">4</span><div><strong>Si está molesto:</strong><span class="d">escuche, reconozca, explique, ofrezca y cierre.</span></div></li>
+    <li><span class="plate plate--num" aria-hidden="true">5</span><div><strong>Prometa solo lo que puede cumplir, con hora.</strong><span class="d">Y cumpla.</span></div></li>
+  </ol>
+</section>
+
+<section class="slide slide--center" data-part="7" aria-label="Mi compromiso">
+  <p class="small">Cada uno, en voz alta</p>
+  <h2 class="h1">«A partir de hoy, yo voy a ________.»</h2>
+  <p class="lead">Una sola cosa, concreta. Por ejemplo: «...dejar de decir “ahorita” y dar siempre una hora».</p>
+  <p class="lead">Lleve la <strong>hoja de bolsillo</strong> y léala antes de su primera llamada del día.</p>
+</section>
+
+<section class="slide slide--ink slide--center portada" data-tone="ink" data-part="7" aria-label="Cierre">
+  <p class="cita lema">«Somos funcionarios de una empresa: hablamos y nos comportamos como tal.»</p>
+  <div class="stack" style="gap:.5rem">
+    <p class="small">En las próximas sesiones, punto por punto:</p>
+    <p class="lead">El cobro paso a paso · Las reglas que se le explican al cliente · Clientes difíciles, a fondo · Lo que dice la ley de cobranza · WhatsApp</p>
+  </div>
+  <p class="portada__fecha">Gracias.</p>
+</section>
+
+</main>
+
+<nav class="bar" aria-label="Navegación de la presentación">
+  <p class="bar__where"><span class="bar__part"></span><span class="bar__title"></span></p>
+  <div class="bar__ctrl">
+    <span class="bar__count"></span>
+    <button class="iconbtn" type="button" data-go="prev" aria-label="Diapositiva anterior"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+    <button class="iconbtn" type="button" data-go="next" aria-label="Diapositiva siguiente"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+    <button class="iconbtn" type="button" data-go="full" aria-label="Pantalla completa (tecla F)"><svg class="i" aria-hidden="true"><use href="#i-full"/></svg></button>
+  </div>
+</nav>
+<p id="anuncio" class="sr" aria-live="polite"></p>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var PARTES = { 1: 'Por qué importa', 2: 'Cómo presentarse', 3: 'Cómo dirigirse al cliente', 4: 'Qué palabras usar', 5: 'Situaciones difíciles', 6: '¿Qué le respondería usted?', 7: 'Cierre y compromiso' };
+  var MINUTOS = [5, 10, 8, 10, 7, 15, 5];
+  var pantalla = window.matchMedia('(min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1)');
+  var bar = document.querySelector('.bar');
+  var elParte = bar.querySelector('.bar__part');
+  var elTitulo = bar.querySelector('.bar__title');
+  var elCuenta = bar.querySelector('.bar__count');
+  var btnPrev = bar.querySelector('[data-go="prev"]');
+  var btnNext = bar.querySelector('[data-go="next"]');
+  var anuncio = document.getElementById('anuncio');
+  var idx = 0;
+
+  document.querySelectorAll('.road').forEach(function (r) {
+    var on = Number(r.getAttribute('data-on'));
+    MINUTOS.forEach(function (m, i) {
+      var seg = document.createElement('i');
+      seg.style.flexGrow = m;
+      if (i + 1 < on) seg.className = 'is-past';
+      if (i + 1 === on) seg.className = 'is-on';
+      r.appendChild(seg);
+    });
+  });
+
+  document.querySelectorAll('.opt, .swap').forEach(function (b, i) {
+    var panel = b.nextElementSibling;
+    if (!panel.id) panel.id = 'panel-' + i;
+    b.setAttribute('aria-controls', panel.id);
+  });
+
+  function desdeHash() {
+    var n = parseInt(String(location.hash).replace('#', ''), 10);
+    return n >= 1 && n <= total ? n - 1 : 0;
+  }
+
+  function pintar(avisar) {
+    var grande = pantalla.matches;
+    root.classList.toggle('is-stage', grande);
+    slides.forEach(function (s, i) {
+      s.hidden = grande && i !== idx;
+      s.classList.toggle('is-current', i === idx);
+    });
+    var s = slides[idx];
+    var parte = Number(s.getAttribute('data-part'));
+    root.setAttribute('data-tone', s.getAttribute('data-tone') || 'paper');
+    elParte.textContent = parte ? 'Parte ' + parte : 'Club Moteros Cartagena';
+    elTitulo.textContent = parte ? PARTES[parte] : 'Sesión 1 · Atender como profesionales';
+    elCuenta.textContent = (idx + 1) + ' de ' + total;
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === total - 1;
+    if (avisar && grande) {
+      anuncio.textContent = 'Diapositiva ' + (idx + 1) + ' de ' + total + ': ' + (s.getAttribute('aria-label') || '');
+    }
+  }
+
+  function ir(i) {
+    idx = Math.max(0, Math.min(total - 1, i));
+    var h = '#' + (idx + 1);
+    if (location.hash !== h) history.replaceState(null, '', h);
+    pintar(true);
+  }
+
+  function pantallaCompleta() {
+    if (!document.fullscreenElement) {
+      if (root.requestFullscreen) root.requestFullscreen().catch(function () {});
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+
+  function abrirOpcion(opt) {
+    var lista = opt.closest('.opts');
+    lista.querySelectorAll('.opt').forEach(function (o) {
+      if (o !== opt) {
+        o.setAttribute('aria-expanded', 'false');
+        document.getElementById(o.getAttribute('aria-controls')).hidden = true;
+      }
+    });
+    var abrir = opt.getAttribute('aria-expanded') !== 'true';
+    opt.setAttribute('aria-expanded', String(abrir));
+    opt.classList.add(opt.getAttribute('data-ok') === 'si' ? 'is-ok' : 'is-bad');
+    document.getElementById(opt.getAttribute('aria-controls')).hidden = !abrir;
+  }
+
+  function voltear(card) {
+    var abrir = card.getAttribute('aria-expanded') !== 'true';
+    card.setAttribute('aria-expanded', String(abrir));
+    document.getElementById(card.getAttribute('aria-controls')).hidden = !abrir;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var opt = t.closest('.opt');
+    if (opt) { abrirOpcion(opt); return; }
+    var card = t.closest('.swap');
+    if (card) { voltear(card); return; }
+    var go = t.closest('[data-go]');
+    if (!go) return;
+    var accion = go.getAttribute('data-go');
+    if (accion === 'prev') ir(idx - 1);
+    if (accion === 'next') ir(idx + 1);
+    if (accion === 'full') pantallaCompleta();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!pantalla.matches || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    var enControl = e.target.closest && e.target.closest('button, a, input, textarea, select');
+    if (k === 'ArrowRight' || k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !enControl)) {
+      e.preventDefault(); ir(idx + 1);
+    } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') {
+      e.preventDefault(); ir(idx - 1);
+    } else if (k === 'Home') {
+      e.preventDefault(); ir(0);
+    } else if (k === 'End') {
+      e.preventDefault(); ir(total - 1);
+    } else if (k === 'f' || k === 'F') {
+      pantallaCompleta();
+    } else if (/^[abc]$/i.test(k)) {
+      var opt = slides[idx].querySelector('.opt[data-letra="' + k.toUpperCase() + '"]');
+      if (opt) { e.preventDefault(); abrirOpcion(opt); }
+    }
+  });
+
+  var x0 = null, y0 = null;
+  window.addEventListener('touchstart', function (e) {
+    if (!pantalla.matches) return;
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (!pantalla.matches || x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(idx + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, { passive: true });
+
+  window.addEventListener('hashchange', function () { idx = desdeHash(); pintar(true); });
+  if (pantalla.addEventListener) pantalla.addEventListener('change', function () { pintar(false); });
+  else pantalla.addListener(function () { pintar(false); });
+
+  idx = desdeHash();
+  pintar(false);
+})();
+</script>
+</body>
+</html>

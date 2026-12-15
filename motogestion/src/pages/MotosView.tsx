@@ -29,6 +29,7 @@ import { calcularEstadoCartera, cuotaConvenioDelPeriodo } from "../utils/cicloPa
 import { elegirConvenioPorCobrar } from "../utils/convenioPorCobrar";
 import { razonParaInmovilizar, motivoNoInmovilizable, RAZON_INMOVILIZAR_LABEL, MULTA_RECOLECCION, VALOR_LAVADA } from "../utils/inmovilizacion";
 import PreguntasRecepcion from "../components/PreguntasRecepcion";
+import { contratoParaRecepcion } from "../utils/recepcionDelContrato";
 import ModalResolverTiempoFueraServicio from "../components/ModalResolverTiempoFueraServicio";
 import Placa from "../components/Placa";
 import ModalRecoleccion from "../components/ModalRecoleccion";
@@ -504,10 +505,11 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
   }
 
   // Sube las fotos capturadas (dataURLs) a Storage y devuelve sus URLs públicas (y las del acta).
-  async function subirFotosRecepcion(motoId: string): Promise<{ urls: string[]; fotosActa: FotoActa[] }> {
+  async function subirFotosRecepcion(motoId: string): Promise<{ urls: string[]; fotosActa: FotoActa[]; fallidas: number }> {
     const { supabase } = await import("../lib/supabase");
     const urls: string[] = [];
     const fotosActa: FotoActa[] = [];
+    let fallidas = 0;
     for (const { key, label } of ANGULOS_FOTO) {
       const dataUrl = fotosRec[key];
       if (!dataUrl) continue;
@@ -518,9 +520,11 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
         const { data } = supabase.storage.from("documentos").getPublicUrl(path);
         urls.push(data.publicUrl);
         fotosActa.push({ label, url: data.publicUrl, dataUrl });
+      } else {
+        fallidas++;
       }
     }
-    return { urls, fotosActa };
+    return { urls, fotosActa, fallidas };
   }
 
   // Cerrar la recepción después de guardarla (con acta): deja la ventana lista para la próxima.
@@ -546,9 +550,15 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     }
     if (!confirm(`¿Registrar la recepción de la moto ${selectedMoto.placa}? Esto puede suspender el contrato activo.`)) return;
     setGuardando(true);
-    const { urls: fotosUrls, fotosActa } = await subirFotosRecepcion(selectedMoto.id);
+    const { urls: fotosUrls, fotosActa, fallidas } = await subirFotosRecepcion(selectedMoto.id);
+    // Igual que en las otras ventanas que reciben o entregan la moto: sin las 6 fotos no se guarda.
+    // Antes la que no subía se saltaba callada y la recepción (y su acta) quedaban con menos fotos.
+    if (fallidas > 0) { setGuardando(false); setModalError(`No se pudieron subir ${fallidas} foto(s). Revisa la conexión e intenta de nuevo: la recepción necesita las 6 fotos como respaldo.`); return; }
+    const duenoRec = contratoParaRecepcion(selectedMoto.id, contratos);
     const { error, aviso, id: idRec } = await registrarRecepcion({
       moto_id: selectedMoto.id,
+      contrato_id: duenoRec?.id,
+      cliente_id: duenoRec?.cliente_id,
       motivo: formRec.motivo,
       condicion_general: formRec.condicion_general,
       descripcion_danos: formRec.descripcion_danos || undefined,

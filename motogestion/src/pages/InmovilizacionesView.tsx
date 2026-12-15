@@ -38,7 +38,7 @@ import ModalDevolverReemplazo from "../components/ModalDevolverReemplazo";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { usePrestamos } from "../hooks/usePrestamos";
 import { Chip } from "../components/atomos";
-import { recepcionDelContrato } from "../utils/recepcionDelContrato";
+import { recepcionDelContrato, entradaVigente, diaDeLaRecepcion } from "../utils/recepcionDelContrato";
 import { cuentaAlquiler as cuentaAlquilerPrestamo } from "../utils/prestamoReemplazo";
 import { useLiquidaciones } from "../hooks/useLiquidaciones";
 import Placa from "../components/Placa";
@@ -391,7 +391,10 @@ export default function InmovilizacionesView({ onNavigate }: { onNavigate?: (vie
         // esta pantalla, que buscaba por contrato, decía "sin fecha registrada" aunque la fecha
         // existiera con sus 6 fotos. Caso real: ANTONIO MONTERROZA (IEW65I), recibida el 30-jul.
         const recepcionC = recepcionDelContrato(recepciones, c, contratos.filter(x => x.moto_id === c.moto_id));
-        const recepcionFecha = recoleccionG ? null : (recepcionC?.created_at.slice(0, 10) ?? null);
+        // Desde cuándo está guardada: la MISMA fecha que propone la liquidación (9-dic). La llave, de
+        // la última recepción como siempre.
+        const entradaC = entradaVigente(recepciones, c, contratos.filter(x => x.moto_id === c.moto_id));
+        const recepcionFecha = recoleccionG ? null : (entradaC ? diaDeLaRecepcion(entradaC) : null);
         // Llave (mig 122): solo cuenta un `false` explícito. Las recepciones viejas traen null
         // ("no se preguntó") y a esas no se les inventa una llave pendiente.
         const seFueConCopia = recepcionC?.llave_entregada === false;

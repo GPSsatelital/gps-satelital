@@ -718,3 +718,207 @@ resolvía en una línea (regla 4 de CLAUDE.md: antes de culpar, verificar con fe
 **Qué lo evita ahora:** (1) ante un «no está como se esperaba», mirar primero `migraciones_aplicadas` y la hora del
 cambio; (2) la guarda de una migración revisa primero si ya está anotada y lo dice con todas las letras: «ya se corrió
 el …, no hace falta volver a correrla». La 228 ya lo hace.
+
+### 27-nov-2026 · Puse como prueba en una nota permanente un kilometraje que no había cruzado con nada
+**Lo que hice:** en la primera versión del SQL de WILSON, la nota que queda para siempre en su ficha decía que la
+RLZ98H «tiene sus 6 fotos y 14.775 km del 26-nov», como prueba de cómo se recibió.
+**Lo que era verdad:** el 13-nov esa misma moto tenía 33.221 km. Los 14.775 casi seguro están mal escritos, y la nota
+los habría dejado como un hecho comprobado.
+**Por qué me equivoqué:** copié el dato de la recepción sin mirar el historial de la moto. Lo traté como evidencia
+porque estaba en un formulario.
+**Quién lo cazó:** yo, antes de que el dueño lo corriera, al medir las recepciones de la RLZ98H por otra razón (la
+pregunta del dueño sobre la deuda del taller).
+**Qué lo evita ahora:** ninguna cifra entra a una nota de corrección sin compararla con el registro anterior de esa
+misma moto o ese mismo contrato. Si no cuadra, la nota la nombra como dato por revisar, no como prueba.
+
+### 27-nov-2026 · Le ofrecí al dueño cómo cobrar la retención de WILSON antes de preguntarle si la retención era correcta
+**Lo que hice:** al retomar el caso le pregunté cómo resolver la retención (pagar todo, o multa más convenio), y él
+contestó «multa + convenio».
+**Lo que era verdad:** la recolección había sido un error de botón; tocaba recibirle la prestada y devolverle su moto.
+El dueño lo tuvo que aclarar después («esa moto se marcó como retenida y lo que había que hacer era…»), y su primera
+respuesta hubo que descartarla.
+**Por qué me equivoqué:** pregunté el CÓMO antes del QUÉ. La opción «fue un error» estaba en mi lista, pero en el
+último lugar, como si fuera la rara.
+**Quién lo cazó:** el dueño.
+**Qué lo evita ahora:** en un caso que alguien reporta como «confusión», la primera pregunta es si lo registrado
+estuvo bien o fue un error. Recién después se pregunta cómo se cobra (regla «preguntar el POR QUÉ, no solo el qué»).
+
+### 28-nov-2026 · Le respondí a CARLOS ALVAREZ que la XZI13H estaba «guardada desde el 22-sep» sin cruzarlo con los pagos
+**Lo que dije:** el 13-nov, en la respuesta a su reporte de nómina: «La moto está guardada desde el martes 22 de septiembre.
+El cliente sigue abonando por pedazos».
+**Lo que era verdad:** LUIS ANGEL BERMUDEZ tuvo la moto hasta el 20-nov (lo confirmó el dueño el 28-nov). Después de la
+retención del 22-sep se la devolvieron sin registrarlo, y él pagó su semana 7 semanas seguidas. El mismo dato falso hizo que
+la LIQ-0142 le devolviera $1.430.000 de más.
+**Por qué me equivoqué:** tomé el estado del sistema (contrato «Suspendido», moto «Recuperada») como la verdad, y cuando los
+pagos lo contradecían los expliqué como «abonos por pedazos» en vez de preguntar. El supervisor reclamaba justo eso.
+**Quién lo cazó:** el dueño, al pedir revisar la LIQ-0142; apareció al rehacer la cuenta.
+**Qué lo evita ahora:** antes de afirmar que una moto estuvo guardada, se miran los pagos posteriores a la retención: si pagó
+semanas completas, la moto estaba en la calle y se pregunta. Falta el aviso en la pantalla de liquidación (PENDIENTES P0,
+LIQ-0142).
+
+### 28-nov-2026 · Di una cifra de pagos sin sumarla
+**Lo que dije:** que después del 22-sep LUIS pagó «unos $1.239.000 en 20 pagos».
+**Lo que era verdad:** $1.260.000 en 18 transferencias (del 1-oct al 19-nov), más $200.000 el mismo 22-sep.
+**Por qué me equivoqué:** la calculé leyendo la lista a ojo en vez de sumarla con la consulta.
+**Quién lo cazó:** yo, minutos después, al medir la flota con la consulta; lo corregí en el mismo mensaje del diagnóstico.
+**Qué lo evita ahora:** ninguna cifra de plata sale al chat sin haberla sumado con código.
+
+### 28-nov-2026 · Dejé la LIQ-0142 en «calculada», con la trampa a la vista, y dije que quedaba lista
+**Lo que hice:** la corregí a $1.076.000 y la dejé en el paso «calculada». Ahí sigue a la vista el botón «Registrar revisión
+y calcular», y la fecha vuelve sola al 22-09. Le dije al dueño que la tarea estaba terminada y le avisé de la trampa por
+escrito.
+**Lo que pasó:** 4 minutos después alguien le dio ese botón y quedó en $2.506.000. No se sabe quién. A esa hora la LIQ-0142
+también estaba abierta en el navegador de mi sesión, con ese botón a la vista.
+**Por qué me equivoqué:** dejar una trampa anotada no la cierra. El paso siguiente, «documento generado», quita ese botón,
+y no lo propuse. Tampoco cerré la liquidación abierta en mi navegador antes de irme.
+**Quién lo cazó:** el dueño («parece que dañaron la liquidación»).
+**Qué lo evita ahora:** cuando una pantalla tiene una trampa que sigue viva, se deja el registro en el paso donde la trampa
+ya no aparece (o se pregunta si llevarlo allí), y no se dejan pantallas abiertas con botones de plata al terminar.
+
+### 28-nov-2026 · Le di al dueño un paso a paso que la base iba a rechazar
+**Lo que dije:** para rodarle a YERLIS (XZN23H) 2 semanas ya decididas como «cobrar», le pasé 4 pasos en la app y le
+aseguré que la ventana de Contratos «no frena por haber ya una decisión de cobrar en esas fechas».
+**Lo que era verdad:** la pantalla no frena, pero la base sí (candado de la mig 203: una decisión por cada tiempo
+guardado). El paso 3 habría fallado con la cliente sentada esperando firmar.
+**Por qué me equivoqué:** revisé el componente y di por hecho que lo que la pantalla deja, la base lo deja; no busqué
+los triggers de la tabla.
+**Quién lo cazó:** el dueño, al preguntar «¿no importa si sale como cobradas y después como rodadas?».
+**Qué lo evita ahora:** antes de darle al dueño un paso a paso que guarda en una tabla, se buscan en `supabase/` los
+`create trigger … on <tabla>` y sus políticas, y se dice qué puede rechazar la base.
+
+### 2-dic-2026 · La 231 falló al anotarse por la trampa de los claims: tercera vez
+**Lo que dije:** que la 231 (noticas de deudas) estaba lista para correr.
+**Lo que era verdad:** la prueba pasó entera, pero `registrar_migracion` dio `22P02 invalid input syntax for type
+json`. Es la misma trampa de la 226 y la 227: la prueba hace de CARLOS ARIZA con `set_config('request.jwt.claims', …)`,
+al deshacerse la deja en `''`, y `migraciones_aplicadas.aplicada_por` la lee como json. Como todo iba en
+`begin … commit`, no quedó nada (medido desde la app: ni la columna `deuda_id` ni `nombres_equipo` existían). Se
+corrigió anotando la migración ANTES de la prueba, y la segunda corrida dio `true · 2 · true · 0`.
+**Por qué me equivoqué:** escribí una migración con prueba de usuario sin buscar en DERRAPES ni en la memoria
+«claims» o «registrar_migracion». Las dos entradas del 24-nov decían qué hacer, y no las leí.
+**Quién lo cazó:** el editor de Supabase, en la primera corrida del dueño.
+**Qué lo evita ahora:** una regla que hay que recordar ya falló tres veces, así que el arreglo de verdad es quitar la
+trampa: que `aplicada_por` lea los claims con `nullif(…, '')` antes de pasarlos a json (propuesto el 2-dic en
+PENDIENTES › P4, sin aprobar). Mientras no se haga, toda migración con prueba de usuario se anota antes de la prueba,
+o termina con `perform set_config('request.jwt.claims', '{}', true);`.
+
+### 3-dic-2026 · El aviso de la edad mandaba al funcionario a un botón «Editar» que no existe
+**Lo que dije:** el aviso del contrato y de la cesión decía «Llénela en Clientes, con Editar».
+**Lo que era verdad:** en el panel del cliente no hay ningún botón «Editar»: el que abre el formulario se llama
+«Actualizar datos / documentos». La secretaria habría buscado un botón que no está. Se corrigió antes de publicar.
+**Por qué me equivoqué:** escribí el texto de memoria, por cómo suelen llamarse esos botones, sin abrir la pantalla
+real que el funcionario tiene delante.
+**Quién lo cazó:** yo, en la revisión a 375 px, al ir a apretar el botón que mi propio aviso nombraba.
+**Qué lo evita ahora:** todo texto que mande al funcionario a otra pantalla («vaya a…», «con el botón…») se escribe
+copiando el nombre del botón de la pantalla real (o con `grep` del texto del botón en `src/`), nunca de memoria.
+
+### 3-dic-2026 · Después del resumen automático volví a pensar y avisar en inglés
+**Lo que dije:** los avisos cortos entre paso y paso de la publicación de la edad mínima («The wizard closed without
+saving…», «Published on main…», «Production is…»), en inglés; el razonamiento también.
+**Lo que era verdad:** la regla de idioma (arriba del CLAUDE.md) pide español en TODO lo que el dueño ve, también cada
+aviso corto y el razonamiento. Solo los mensajes largos salieron en español.
+**Por qué me equivoqué:** la conversación se resumió sola a mitad de trabajo; el resumen llega en inglés y el
+recordatorio automático de idioma solo viene con cada mensaje del dueño, así que lo primero que leí al retomar fue
+inglés y seguí en inglés. Es la misma causa del 2-nov.
+**Quién lo cazó:** el dueño: «¿por qué no usas la regla de siempre hablar y pensar en español?».
+**Qué lo evita ahora:** al retomar después de un resumen, la primera línea del razonamiento y de cada aviso se revisa
+antes de enviarla. Y desde el 3-dic (el dueño: «Sí, ponlo») hay un aviso automático justo después de cada resumen
+(`SessionStart` con `"matcher": "compact"` en `~/.claude/settings.json`) que recuerda retomar todo en español, para
+que el hueco no dependa de mi memoria.
+
+### 9-dic-2026 · Le di la 237 «revisada y lista» y falló por un CASE dentro de un IF
+**Lo que dije:** que la 237 estaba revisada contra la base viva y lista para correr.
+**Lo que era verdad:** en la línea 445 había un `CASE … THEN … END` sin paréntesis dentro de la condición de un
+`IF … THEN`. PL/pgSQL lee la condición hasta el primer `THEN` que encuentra, así que la cortó a la mitad («syntax error
+at end of input»). La transacción se deshizo sola y no se guardó nada. Con el paréntesis corrió bien a la segunda.
+**Por qué me equivoqué:** revisé nombres de columnas, frenos y la cuenta de la plata, pero no la gramática de PL/pgSQL.
+Y acá no hay dónde compilar una función antes de pasársela al dueño.
+**Quién lo cazó:** el editor de Supabase, en la primera corrida del dueño.
+**Qué lo evita ahora:** un `CASE` dentro de la condición de un `IF`, `ELSIF`, `WHILE` o `EXIT WHEN` va **siempre entre
+paréntesis**. Antes de entregar una migración se buscan esas condiciones con un script; el que encontró esta tarda un
+segundo.
+
+### 9-dic-2026 · Le reenvié la 237 con «dale Run» un miércoles antes de las 6 p. m.
+**Lo que hice:** después del error de la línea 445 le pegué el bloque corregido con «pega todo el bloque y dale Run».
+No le recordé que ese día era de pago. Lo corrió a las 11:50 a. m.
+**Lo que era verdad:** la regla de despliegue (CLAUDE.md) dice que lo que toca cartera no se corre lunes ni miércoles
+antes de las 6 p. m. El dueño había elegido «después de las 6», y la cabecera de la 237 lo decía. Pero un aviso dentro
+de 600 líneas de SQL no lo lee nadie.
+**Por qué me equivoqué:** estaba pendiente del error y di por hecho que la hora ya estaba acordada. No miré el reloj.
+**Quién lo cazó:** yo, a las 12 m., al ver en `migraciones_aplicadas` la hora en que quedó anotada. No hizo daño: los
+pagos siguieron entrando y el único con plata al acuerdo (NHT24I) quedó bien.
+**Qué lo evita ahora:** antes de pegar un bloque que toca plata, miro la fecha y la hora (`date`). Si es lunes o
+miércoles antes de las 6, el bloque no se pega todavía: se dice que está listo y a qué hora se puede correr.
+O el bloque trae su propia guarda de hora al principio: si se corre lunes o miércoles antes de las 6, se detiene
+sin tocar nada. La corrección de la flota del 9-dic ya la trae.
+
+### 9-dic-2026 · La 240 se frenó al anotarse: la prueba de «hacerse pasar» dejó vacío el dato del usuario
+**Lo que dije:** que la 240 estaba ensayada contra la base viva (la prueba de antes corrió bien, con rollback).
+**Lo que era verdad:** ensayé solo la prueba de antes, no la migración entera. Esa prueba se hace pasar por otras
+personas con `set_config('request.jwt.claims', …, true)` dentro de un sub-bloque que se deshace; al deshacerse, el
+dato queda como texto vacío (no como «sin dato»). La columna `migraciones_aplicadas.aplicada_por` tiene por defecto
+`current_setting('request.jwt.claims', true)::json ->> 'email'` sin `nullif`, y un texto vacío no es json: «invalid
+input syntax for type json» en `registrar_migracion`. Todo iba en una sola transacción: no se guardó nada.
+**Por qué me equivoqué:** di por bueno el ensayo de una parte como si fuera el de todo el bloque. Y la trampa ya era
+conocida: está en PENDIENTES desde el 2-dic («quitar la trampa de los claims», rompió la 226, la 227 y la 231). No la
+busqué antes de escribir una migración que se hace pasar por otros usuarios.
+**Quién lo cazó:** el editor de Supabase, en la primera corrida; la causa salió corriendo la misma 240 terminada en
+`rollback` (el error dice la función y la línea).
+**Qué lo evita ahora:** (1) toda migración que se hace pasar por otro usuario deja `set_config('request.jwt.claims',
+'{}', true)` antes de anotarse, como la 240; (2) el ensayo es la migración ENTERA con `commit` cambiado por `rollback`,
+no un pedazo. La columna frágil sigue en PENDIENTES (P4, «quitar la trampa de los claims», sin aprobar); no se
+cambió de paso.
+
+### 11-dic-2026 · Le confirmé el caso de CESAR (ZHO34G) en el idioma de la base y tuvo que pedir «EXPLICALO MEJOR»
+**Lo que hice:** el dueño me dio los datos de CESAR (entrega, 9 semanas de incapacidad, $2.475.000 al 31-ago) y me
+preguntó si había entendido. Le contesté con lo que yo había medido: semanas previas, pagadas contra el total,
+exoneradas.
+**Lo que era verdad:** la regla 1 de «no romper lo que ya funciona» (CLAUDE.md) pide explicar en palabras sencillas y
+con un ejemplo concreto, y si el dueño no entiende, el problema es la explicación. Contestó «EXPLICALO MEJOR».
+**Por qué me equivoqué:** venía de medir tablas y le hablé en el idioma de las tablas, no en el de su negocio.
+**Quién lo cazó:** el dueño.
+**Qué lo evita ahora:** el caso de un cliente se explica con una línea de tiempo de SUS fechas (entrega, incapacidad,
+migración, hoy) y con lo que va a pagar cada lunes; los nombres de campos no salen en la explicación. Eso fue lo que
+funcionó la segunda vez y lo que llevó a la decisión (D-108).
+
+### 12-dic-2026 · Le ofrecí al dueño «cobrar o rodar» el tiempo guardado de la RML54H sin mirar antes qué se había decidido y qué había firmado el cliente
+**Lo que hice:** encontré que el préstamo de la RML54H le había frenado el cobro (D-111) y le puse al dueño a elegir
+qué hacer con las 9 semanas en que la moto estuvo guardada: «A cobrar / B rodar», recomendando B. Dijo «me enredé».
+**Lo que era verdad:** el 9-nov ya se había decidido «cobrar» ese tiempo (`acuerdos_tiempo_rodado`), y lo que firmó
+el cliente (ROD-0005) no decía nada de ese tiempo. El dueño lo tuvo que preguntar dos veces («¿no se le cuadró ya ese
+tiempo?», «¿no firmó también…?»), y en el camino cambié la recomendación dos veces.
+**Por qué me equivoqué:** medí la plata (semanas, pagos, deudas) y no los PAPELES: las decisiones guardadas y lo
+firmado. Una decisión de tiempo guardado vive en `acuerdos_tiempo_rodado`, no en los pagos.
+**Quién lo cazó:** el dueño, con sus preguntas.
+**Qué lo evita ahora:** antes de ponerle al dueño a decidir algo sobre un cliente, leer qué se decidió y qué se firmó
+para ese mismo tiempo (`acuerdos_tiempo_rodado`, `rodados_por_deuda`, convenios) y empezar la explicación por ahí.
+De paso: el número de decisión se mira en `origin/main` (con `git fetch`) justo antes de escribirlo; el 14-dic otra
+sesión subió la D-110 mientras yo escribía la mía, y en la base quedó «D-110» en vez de D-111.
+
+### 14-dic-2026 · Le dije al dueño que un segundo rodado para JOSE (RML54H) era «un cambio pequeño en la base», sin haber mirado quién lee los rodados
+**Lo que hice:** el dueño preguntó si se podía rodar también la deuda nueva de JOSE ($936.000), que ya tenía el
+ROD-0005. Le contesté que un segundo rodado era un cambio pequeño: quitar el freno de «uno por contrato».
+**Lo que era verdad:** tres funciones de la base (`rodado_pendiente_liquidacion`, `rodado_revisar_saldado`,
+`rodado_por_liquidacion`) y dos pantallas (Contratos y Reportes) toman UN solo rodado por contrato (`limit 1`,
+`.find`). Con dos, la liquidación le cobraría solo el último y se perderían las semanas del primero. Lo encontré
+después, al mapear, y se lo tuve que corregir. Al final se hizo lo que el dueño había propuesto: anular el ROD-0005
+y hacer un solo rodado nuevo con todo junto (ROD-0013), sin tocar código.
+**Por qué me equivoqué:** dimensioné el cambio por el freno que se veía (el índice único), no por todo lo que depende
+de esa regla. Es la REGLA DE MAPEO INTEGRAL, saltada en la respuesta, no en el trabajo.
+**Quién lo cazó:** yo, al mapear antes de escribir nada; no se tocó nada con la cuenta equivocada.
+**Qué lo evita ahora:** antes de decirle al dueño el tamaño de un cambio, buscar en la base (`pg_get_functiondef`,
+migraciones) y en `src/` todo lo que lee esa tabla o esa regla; el tamaño se dice después del mapa, no antes.
+
+### 14-dic-2026 · La 243 se cayó al anotarse por la misma trampa de la 240, y yo la había dado por probada
+**Lo que dije:** que la 243 estaba probada en seco y lista para correr; la dejé cargada en el editor.
+**Lo que era verdad:** había ensayado la prueba interna (cerrar y reabrir la LIQ-0103), no la migración entera. Al
+correrla el dueño (5:50 p. m.) se cayó en `registrar_migracion` con «invalid input syntax for type json»: la prueba
+se hace pasar por el dueño dentro de un sub-bloque que se deshace, y deja `request.jwt.claims` en texto vacío. Es el
+derrape del 9-dic (la 240), y antes rompió la 226, la 227 y la 231. No dejó nada (medido).
+**Por qué me equivoqué:** no leí DERRAPES antes de escribir una migración que se hace pasar por otro usuario. Leí la
+242 para copiarle el formato y no vi la línea que la protegía (`set_config('request.jwt.claims', '{}', true)`).
+**Quién lo cazó:** el editor de Supabase, en la corrida del dueño.
+**Qué lo evita ahora:** las dos reglas del 9-dic, que esta vez no cumplí (la línea antes de anotarse y el ensayo de la
+migración ENTERA con el `commit` cambiado por un `raise`; así se ensayó la 243 corregida y pasó). Y como ya van
+cinco, se le vuelve a proponer al dueño la causa de fondo, de una línea: P4 «quitar la trampa de los claims».
+**✅ Arreglado de raíz el mismo día (mig 244, 6:15 p. m.):** `aplicada_por` lee el dato con `nullif(…, '')`. Ya no
+hace falta acordarse de la línea `'{}'`, aunque dejarla no hace daño.

@@ -52,6 +52,7 @@ import { FlotaMotos, FlotaGuardadas } from "../components/reportes/FlotaReportes
 import { CobranzaCartera, CobranzaAcuerdos, type FilaReparto } from "../components/reportes/CobranzaReportes";
 import { useRodadosPorDeuda } from "../hooks/useRodadosPorDeuda";
 import { EquipoNomina, EquipoVisitas, type CeldaSemana, type DatosNomina, type DatosVisitas } from "../components/reportes/EquipoReportes";
+import EquipoEvaluacion from "../components/reportes/EquipoEvaluacion";
 import DescargarSeccion, { type SepararPor } from "../components/reportes/DescargarSeccion";
 import { informeSociosHTML, type DatosInforme, type SeccionInforme } from "../utils/informeSocios";
 import ResumenReportes, { type FilaEstado, plata as plataT } from "../components/reportes/ResumenReportes";
@@ -208,7 +209,7 @@ function resultadoDeVisita(v: { estado: string; resultado: string | null }, esta
 /** A qué parte del informe para los socios corresponde cada pestaña (llega marcada en el PDF). */
 const SECCION_DE_TAB: Record<Tab, SeccionInforme> = {
   resumen: "resumen", cartera: "cobranza", convenios: "cobranza", grupos: "portafolios", admins: "portafolios", cruzado: "portafolios",
-  nomina: "equipo", visitas: "equipo", flota: "flota", guardadas: "flota", entregas: "flota",
+  nomina: "equipo", visitas: "equipo", evaluacion: "equipo", flota: "flota", guardadas: "flota", entregas: "flota",
 };
 
 /** Desde cuándo se muestran las semanas de cada cobrador (ver `semanasTendencia`). */
@@ -2233,7 +2234,7 @@ export default function ReportesView({ onNavigate }: Props) {
       const titulo = { cobros: "Cobro de cuotas", visitas: "Visitas domiciliarias", referidos: "Referidos" }[valor] ?? valor;
       const explica = {
         cobros: "Lo que se paga por cobrar: semanas a tiempo, atrasadas, retenciones y cuotas de acuerdo de motos retenidas.",
-        visitas: "Las visitas se pagan a quien las hizo, en la semana en que se entrega la moto.",
+        visitas: "Las visitas se pagan a quien las hizo, en la semana en que confirma dónde duerme la moto. Las entregas de antes del 19-nov, en la semana de la entrega.",
         referidos: "Cada referido se le paga a quien trajo al cliente, en la semana en que se entrega la moto.",
       }[valor] ?? "";
       setDetalle({
@@ -2607,7 +2608,7 @@ export default function ReportesView({ onNavigate }: Props) {
     const filas = renglonesN;
     descargarExcelR({
       archivo: `nomina_${lunesNomina}`, titulo: `Nómina de cobradores · ${textoSemanaNomina}`, periodo: textoSemanaNomina,
-      leyenda: "Cada pago de la semana. Las visitas y los referidos los cobra quien los hizo, en la semana en que se entregó la moto.",
+      leyenda: "Cada pago de la semana. Los referidos los cobra quien trajo al cliente, en la semana en que se entregó la moto; las visitas, quien las hizo, en la semana en que confirmó dónde duerme la moto (las entregas de antes del 19-nov, en la semana de la entrega).",
       columnas: [{ label: "Placa", align: "center", ancho: 80 }, { label: "Cliente", ancho: 220 }, { label: separar === "cobrador" ? "Grupo" : "Cobrador", ancho: 170 }, { label: "Pago", ancho: 190 }, { label: "Fecha", align: "center", ancho: 90 }, { label: "Valor", align: "right", ancho: 100 }],
       secciones: bloquesPor(filas, x => x.r.grupo, x => nombreCobradorN(x.quien), separar).map(b => ({
         titulo: `${b.nombre}   —   ${b.items.length} pagos · $${fmt(b.items.reduce((a, x) => a + x.r.valor, 0))}`, color: b.color,
@@ -2947,11 +2948,12 @@ export default function ReportesView({ onNavigate }: Props) {
       </div>
 
       {/* El menú: 5 secciones por la pregunta que responden, y sus partes (rediseño 2-oct). */}
-      <MenuReportes tab={tab} onTab={setTab} />
+      <MenuReportes tab={tab} onTab={setTab} conEvaluacion={esAdmin} />
 
       {/* La barra de filtros: período, grupo y cobrador mandan sobre todo lo de abajo. En las pestañas
-          que son "foto de hoy" (o tienen su propio selector, como Nómina) se dice en vez de mostrarla. */}
-      {(
+          que son "foto de hoy" (o tienen su propio selector, como Nómina) se dice en vez de mostrarla. La Evaluación no
+          la lleva: va por semana, con sus propias fichas, y período, grupo o cobrador no le cambian nada. */}
+      {tab !== "evaluacion" && (
         <BarraFiltros
           isMobile={isMobile}
           periodo={rango}
@@ -3171,6 +3173,9 @@ export default function ReportesView({ onNavigate }: Props) {
           compacto={isMobile}
         />
       )}
+
+      {/* ── EQUIPO · EVALUACIÓN (migs 224 y 229): la hoja semanal de los supervisores. Solo ADMIN y AP (D-093). ── */}
+      {tab === "evaluacion" && esAdmin && (<EquipoEvaluacion isMobile={isMobile} puedeDescargar={puedeExportar} />)}
 
       {/* ── EQUIPO · VISITAS (rediseño 2-oct): cuántas, resultado, quién, entregas y evidencia ── */}
       {tab === "visitas" && (

@@ -145,7 +145,9 @@ export function useUbicaciones() {
     lavado?: boolean | null;
     llave_entregada?: boolean | null;
   }) {
-    const { error: errRec } = await supabase.from("recepciones_vehiculo").insert({
+    // Devuelve el id: el acta de entrega y recibo (mig 216) cuelga de esta recepción. El mismo permiso
+    // que deja guardarla deja leerla (mig 035), así que pedirlo de vuelta no le quita nada a nadie.
+    const { data: nueva, error: errRec } = await supabase.from("recepciones_vehiculo").insert({
       moto_id: data.moto_id,
       contrato_id: data.contrato_id ?? null,
       cliente_id: data.cliente_id ?? null,
@@ -160,8 +162,8 @@ export function useUbicaciones() {
       observaciones: data.observaciones ?? null,
       lavado: data.lavado ?? null,
       llave_entregada: data.llave_entregada ?? null,
-    });
-    if (errRec) return { error: errRec.message };
+    }).select("id").single();
+    if (errRec) return { error: errRec.message, aviso: null, id: null };
 
     // Estas dos fallaban EN SILENCIO: si el permiso no alcanzaba, la recepción quedaba guardada
     // pero la moto seguía figurando donde estaba y el historial se perdía, sin que nadie se
@@ -186,7 +188,11 @@ export function useUbicaciones() {
       errHist ? `no quedó el registro en el historial de ubicaciones (${errHist.message})` : null,
     ].filter(Boolean);
 
-    return { error: null, aviso: avisos.length ? `La recepción quedó guardada, pero ${avisos.join(" y ")}.` : null };
+    return {
+      error: null,
+      aviso: avisos.length ? `La recepción quedó guardada, pero ${avisos.join(" y ")}.` : null,
+      id: (nueva as { id: string } | null)?.id ?? null,
+    };
   }
 
   async function crearAcuerdoTiempo(data: {

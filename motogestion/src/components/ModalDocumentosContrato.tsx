@@ -4,6 +4,7 @@ import { useContratos } from "../hooks/useContratos";
 import { useAuth } from "../contexts/AuthContext";
 import { secondaryBtn } from "../styles/shared";
 import { abrirDocumento, descargarDocumento } from "../lib/storagePrivado";
+import ActasDelContrato from "./ActasDelContrato";
 
 interface Props {
   contrato: Contrato;
@@ -24,6 +25,7 @@ export default function ModalDocumentosContrato({ contrato: contratoInicial, cli
   const [contrato, setContrato] = useState(contratoInicial);
   const [subiendo, setSubiendo] = useState<TipoDocumentoContrato | null>(null);
   const [errorTipo, setErrorTipo] = useState<{ tipo: TipoDocumentoContrato; msg: string } | null>(null);
+  const [isMobile] = useState(window.innerWidth < 900);
 
   async function subir(tipo: TipoDocumentoContrato, file: File | undefined) {
     if (!file || !profile || subiendo) return;
@@ -106,6 +108,12 @@ export default function ModalDocumentosContrato({ contrato: contratoInicial, cli
             </div>
           );
         })}
+
+        <div style={{ display: "grid", gap: 8, textAlign: "left" }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)" }}>Actas de entrega y recibo</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: -4 }}>Una por cada vez que la moto cambió de manos.</div>
+          <ActasDelContrato contratoId={contrato.id} isMobile={isMobile} />
+        </div>
 
         <button onClick={onClose} style={{ ...secondaryBtn, width: "100%", padding: "12px 16px", fontSize: 14 }}>
           Cerrar

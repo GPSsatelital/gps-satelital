@@ -2,13 +2,16 @@ import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useMotos } from "../hooks/useMotos";
 import { useContratos } from "../hooks/useContratos";
-import { usePrestamos } from "../hooks/usePrestamos";
+import { usePrestamos, TARIFA_PRESTAMO_DIA } from "../hooks/usePrestamos";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { useAuth } from "../contexts/AuthContext";
 import { card, secondaryBtn, primaryBtn, inputStyle, labelStyle } from "../styles/shared";
 import { ANGULOS_FOTO, GridFotosAngulos, type AnguloFoto } from "./FotosAngulos";
 import { papelesMoto, resumenPapeles, textoBloqueo } from "../utils/papelesMoto";
 import { hoyISO } from "../utils/fecha";
+import { useActaVehiculo, type FotoActa } from "../hooks/useActaVehiculo";
+import SeccionActa from "./SeccionActa";
+import CopiaActa from "./CopiaActa";
 
 // TEMA B F2: elegir una moto del pool para prestar como reemplazo a un cliente cuya moto
 // está varada (taller, fiscalía, tránsito o garantía). Muestra tipo (diario/tiempo definido) +
@@ -25,6 +28,9 @@ import { hoyISO } from "../utils/fecha";
 // EL ORDEN IMPORTA: primero se sube la evidencia y se registra la recepción; el swap de placa
 // se hace AL FINAL. Si algo falla a mitad, el préstamo no queda hecho a medias — quien opera
 // vuelve a intentar y no hay un contrato apuntando a una moto de la que no hay constancia.
+//
+// Desde el 7-nov (D-066) el paso 2 también lleva el ACTA DE ENTREGA Y RECIBO de la prestada. Se guarda
+// después del préstamo; si falla, el préstamo ya quedó hecho y el acta se reintenta sola.
 interface Props {
   contratoId: string;      // contrato del que pide (su moto está varada)
   clienteId?: string | null;
@@ -57,6 +63,12 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
 
   const motoSel = motos.find(m => m.id === sel) ?? null;
 
+  // El acta se arma con la moto elegida. Si se cambia de moto, empieza de cero.
+  const acta = useActaVehiculo(sel
+    ? { sentido: "entrega", motivo: "prestamo_entrega", motoId: sel, contratoId, clienteId, valorDiaPrestamo: TARIFA_PRESTAMO_DIA }
+    : null);
+  const [exito, setExito] = useState(false);
+
   // Pool: motos Disponibles o Recuperadas (guardadas), que no estén ya prestadas.
   const pool = motos
     .filter(m => (m.estado === "Disponible" || m.estado === "Recuperada") && m.id !== motoOriginalId && !prestamoActivoDeMoto(m.id))
@@ -80,11 +92,12 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
     // Primero las que se pueden prestar; dentro de ellas, las seguras primero.
     .sort((a, b) => Number(b.papeles.puedeEntregar) - Number(a.papeles.puedeEntregar) || Number(b.seguro) - Number(a.seguro));
 
-  async function subirFotos(motoId: string): Promise<{ urls: string[]; fallidas: number }> {
+  async function subirFotos(motoId: string): Promise<{ urls: string[]; fallidas: number; fotosActa: FotoActa[] }> {
     const urls: string[] = [];
+    const fotosActa: FotoActa[] = [];
     let fallidas = 0;
     const stamp = Date.now();
-    for (const { key } of ANGULOS_FOTO) {
+    for (const { key, label } of ANGULOS_FOTO) {
       const dataUrl = fotos[key];
       if (!dataUrl) continue;
       const blob = await (await fetch(dataUrl)).blob();
@@ -93,15 +106,28 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
       if (!up) {
         const { data } = supabase.storage.from("documentos").getPublicUrl(path);
         urls.push(data.publicUrl);
+        fotosActa.push({ label, url: data.publicUrl, dataUrl });
       } else {
         fallidas++;
       }
     }
-    return { urls, fallidas };
+    return { urls, fallidas, fotosActa };
+  }
+
+  // Cerrar después de prestar avisa a la pantalla de atrás (antes lo hacía el cierre automático).
+  function cerrar() {
+    if (exito) onDone?.();
+    onClose();
+  }
+
+  async function reintentarActa() {
+    if (acta.guardando) return;
+    await acta.reintentar();
   }
 
   async function handlePrestar() {
     if (guardando || !sel || !profile || !motoSel) return;
+    if (acta.falta) { setError(acta.falta); return; }
     const faltantes = ANGULOS_FOTO.filter(a => !fotos[a.key]);
     if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
     if (!confirm(`¿Prestar la moto ${motoSel.placa} a ${clienteNombre} mientras su moto ${placaOriginal} está ${motivoVarada}?`)) return;
@@ -114,9 +140,9 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
       const rPapeles = papelesMoto(papelesBD, hoyISO());
       if (!rPapeles.puedeEntregar) { setError(textoBloqueo(papelesBD.placa, rPapeles)); return; }
       // 1. La evidencia PRIMERO. Si no sube, no se presta: sin foto no hay prueba de cómo salió.
-      const { urls, fallidas } = await subirFotos(sel);
+      const { urls, fallidas, fotosActa } = await subirFotos(sel);
       if (fallidas > 0) { setError(`No se pudieron subir ${fallidas} foto(s). Revisa la conexión e intenta de nuevo — el préstamo necesita las 6 fotos como respaldo.`); return; }
-      const { error: errRec } = await registrarRecepcion({
+      const { error: errRec, id: idRec } = await registrarRecepcion({
         moto_id: sel,
         contrato_id: contratoId,
         cliente_id: clienteId ?? undefined,
@@ -135,7 +161,16 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
       // 2. Recién ahora el swap de placa.
       const { error } = await prestarReemplazo(contratoId, sel, motoOriginalId, profile.id);
       if (error) { setError(error); return; }
-      onDone?.(); onClose();
+      setExito(true);
+
+      // 3. El acta, al final: cuelga de la recepción de salida. Si falla, el préstamo ya quedó hecho.
+      if (!idRec) { setError("El préstamo quedó hecho, pero la recepción no devolvió su número y el acta no se pudo hacer."); return; }
+      await acta.guardar({
+        recepcionId: idRec,
+        km: kilometros ? Number(kilometros) : null,
+        estado: { condicion, danos: danos.trim() || null, llave: null, observaciones: observaciones.trim() || null },
+        fotos: fotosActa,
+      });
     } finally {
       setGuardando(false);
     }
@@ -145,13 +180,46 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
 
   return (
     <>
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 400 }} />
+      {/* Ya prestada, tocar afuera no la cierra: se perdería la pantalla de la copia del cliente. */}
+      <div onClick={exito ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)", zIndex: 400 }} />
       <div style={{ ...card, position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "min(500px,96vw)", maxHeight: "calc(100dvh - 60px)", overflowY: "auto", zIndex: 401, display: "grid", gap: 12, boxSizing: "border-box" }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)" }}>🔄 Prestar moto de reemplazo</div>
           <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4, textTransform: "uppercase" }}>{clienteNombre} · su moto {placaOriginal} {motivoVarada}</div>
         </div>
 
+        {exito ? (
+          <>
+            <div style={{ color: "var(--ok-ink)", background: "var(--ok-soft)", padding: "10px 14px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
+              Moto prestada: la <strong>{motoSel?.placa}</strong> queda con <span style={{ textTransform: "uppercase" }}>{clienteNombre}</span> mientras su {placaOriginal} está {motivoVarada}.
+            </div>
+            {error && <div style={{ color: "var(--bad-ink)", fontWeight: 600, fontSize: 13 }}>{error}</div>}
+            {acta.guardada && <CopiaActa acta={acta} onCerrar={cerrar} />}
+            {!acta.guardada && acta.guardando && (
+              <div role="status" style={{ fontSize: 13, color: "var(--muted2)" }}>Guardando el acta...</div>
+            )}
+            {!acta.guardada && !acta.guardando && (
+              <div style={{ display: "grid", gap: 10 }}>
+                {acta.errorGuardar && (
+                  <>
+                    <div role="alert" style={{ color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "10px 14px", borderRadius: 12, fontSize: 13, fontWeight: 600 }}>
+                      El préstamo quedó hecho, pero el acta no se pudo guardar: {acta.errorGuardar}
+                    </div>
+                    <div style={{ fontSize: 12, color: "var(--muted2)" }}>Si cierra esta ventana, el préstamo queda hecho pero sin acta.</div>
+                  </>
+                )}
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button onClick={cerrar} style={{ ...secondaryBtn, flex: 1 }}>Cerrar</button>
+                  {acta.errorGuardar && (
+                    <button onClick={reintentarActa} disabled={acta.guardando} style={{ ...primaryBtn, flex: 2, opacity: acta.guardando ? 0.6 : 1 }}>
+                      {acta.guardando ? "Guardando el acta..." : "Guardar el acta otra vez"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
+        ) : (<>
         {/* Dos pasos, para que se vea que falta uno y no se crea que ya terminó al elegir la placa */}
         <div style={{ display: "flex", gap: 6, fontSize: 11.5, fontWeight: 700 }}>
           <span style={{ flex: 1, textAlign: "center", padding: "5px 8px", borderRadius: 999, background: paso === 1 ? "var(--accent-soft2)" : "var(--soft2)", color: paso === 1 ? "var(--accent-ink)" : "var(--muted)" }}>
@@ -248,15 +316,28 @@ export default function ModalPrestarReemplazo({ contratoId, clienteId = null, mo
               <input value={observaciones} onChange={e => setObservaciones(e.target.value)} placeholder="Lo que haga falta dejar dicho" style={{ ...inputStyle, boxSizing: "border-box" }} />
             </div>
 
+            <SeccionActa acta={acta} km={kilometros ? Number(kilometros) : null} preguntaQuien="¿Quién recibió la moto prestada?" />
+
             {error && <div style={{ color: "var(--bad-ink)", fontWeight: 600, fontSize: 13 }}>{error}</div>}
+            {/* Lo que le falta al acta, justo encima del botón que no deja tocar. */}
+            {acta.falta && (
+              <div role="status" style={{
+                padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600,
+                background: acta.listo || acta.errorCarga ? "var(--warn-soft)" : "var(--soft2)",
+                color: acta.listo || acta.errorCarga ? "var(--warn-ink)" : "var(--muted2)",
+              }}>
+                {acta.falta}
+              </div>
+            )}
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => { setError(null); setPaso(1); }} disabled={guardando} style={{ ...secondaryBtn, flex: 1 }}>← Atrás</button>
-              <button onClick={handlePrestar} disabled={guardando || faltanFotos > 0} style={{ ...primaryBtn, flex: 2, opacity: (guardando || faltanFotos > 0) ? 0.6 : 1 }}>
-                {guardando ? "Prestando..." : "🔄 Prestar esta moto"}
+              <button onClick={handlePrestar} disabled={guardando || faltanFotos > 0 || !!acta.falta} style={{ ...primaryBtn, flex: 2, opacity: (guardando || faltanFotos > 0 || !!acta.falta) ? 0.6 : 1 }}>
+                {guardando ? "Prestando..." : "Prestar esta moto y guardar el acta"}
               </button>
             </div>
           </>
         )}
+        </>)}
       </div>
     </>
   );

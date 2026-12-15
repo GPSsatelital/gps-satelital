@@ -52,6 +52,12 @@ describe("acta de entrega — el documento", () => {
     checklist: [{ item: "Frenos funcionando correctamente", ok: true }, { item: "Espejos completos", ok: false }],
   }, { firmaCliente: "data:image/png;base64,FIRMA", huellaCliente: "data:image/png;base64,HUELLA", selloFecha: "Firmado digitalmente hoy" });
 
+  it("dice la modalidad y que desde ahí la moto queda a su cargo (D-066 punto 5)", () => {
+    const plano = html.replace(/\s+/g, " ");
+    expect(plano).toContain("Se entrega en arrendamiento con opción de adquisición.");
+    expect(plano).toContain("Desde este momento y hasta que la devuelva, la moto queda bajo su tenencia y su responsabilidad.");
+    expect(condicionesActaEntrega(contrato)).toHaveLength(10);
+  });
   it("dice quién recibe, qué moto y con cuántos km", () => {
     expect(html).toContain("ACTA DE ENTREGA DE MOTOCICLETA");
     expect(html).toContain("Juan Perez");

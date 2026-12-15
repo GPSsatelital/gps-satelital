@@ -1247,6 +1247,8 @@ export function generarHTMLActaEntrega(
       <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px">${entrega.fotos.map(celdaFoto).join("")}</div>` : ""}
 
       <div style="margin-top:12px;font-size:10.5px">
+        Se entrega en arrendamiento con opción de adquisición. Desde este momento y hasta que la devuelva, la moto queda
+        bajo su tenencia y su responsabilidad.
         Con su firma, el cliente y su acompañante declaran que recibieron la motocicleta en el estado descrito,
         que leyeron estas condiciones y que las entienden.
       </div>

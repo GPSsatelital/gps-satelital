@@ -27,8 +27,9 @@ el mismo commit que cierra cada tarea.
   13-dic, la siguiente repetía 41 pagos, $277.500). (2) La ZIB64G se le cuenta a CARLOS ALVAREZ ($48.750 del 2-nov al
   13-dic; era el único contrato con el defecto). (3) Cerrar y pagar «en papel»: foto obligatoria y «¿Cuánto dice el
   papel?». Código hecho en la rama `claude/silly-boyd-6c125e`: `tsc`, 1.450 pruebas y build en verde; visto a 375 px
-  sin guardar nada (0 cierres en la base). 🔲 El dueño corre la 246 → se publica. 🔴 **No cerrar ninguna semana hasta
-  que esté publicado.** Después, una por una: qué semanas se cierran (todas desde el 26-oct o solo la del 7 al 13-dic),
+  sin guardar nada (0 cierres en la base). ✅ **La 246 corrida por el dueño y la app PUBLICADA a las 11:48 (3b23c0f)**;
+  a las 11:51 producción ya servía «¿Dónde firmó?» (la primera corrida la frenó su guarda: la función viva era la de
+  la 208 sin un comentario). Ya se pueden cerrar semanas. Después, una por una: qué semanas se cierran (todas desde el 26-oct o solo la del 7 al 13-dic),
   el aviso de deriva, los $45.000 de CARLOS de antes del 26-oct y comparar los papeles con la app.
 - **17-dic: el acta pide firma solo al ENTREGAR la moto** (D-115, pedido del dueño el 16-dic, plan aprobado el 17-dic).
   Al entregar firma el cliente o su acompañante registrada (sale con su nombre); al recibir quedan las 4 opciones; con
@@ -202,7 +203,7 @@ su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado d
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**
-- Nómina (D-116): correr la 246; decir qué semanas se cierran; las fotos o cifras de los papeles ya firmados, para
+- Nómina (D-116): decir qué semanas se cierran; las fotos o cifras de los papeles ya firmados, para
   compararlas con la app.
 - Acta de entrega y recibo (D-114, publicada el 15-dic): mandarle al abogado el PDF de muestras (`3 Formatos para
   clientes › 2026-12-15 Muestras de las actas para el abogado`).

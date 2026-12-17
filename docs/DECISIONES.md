@@ -2364,3 +2364,7 @@ guarda con la fecha de Londres (UTC). Y los $45.000 de CARLOS de antes del 26-oc
 **Dónde vive:** `ubicar` en `nominaSemanaDetallada` (`src/utils/nominaCobradores.ts`), `cierreEnSegun()` en
 `src/utils/corteNomina.ts`, `ReportesView.tsx`, `ModalCerrarNomina.tsx`, `ModalPagoNomina.tsx`, `DondeFirmo.tsx`,
 `useNominaCierres.ts`, `useNominaPagos.ts`, `useCajasLlenadas.ts`; `246_nomina_firmada_en_papel.sql`.
+**Corrida y publicada el 17-dic:** la primera corrida de la 246 la frenó su propia guarda sin tocar nada: la función
+de pago viva era la de la 208 sin una línea de comentario (se agregó al archivo después de correrla; hace lo
+mismo). Con la huella de la viva, el dueño la corrió antes del mediodía (las 6 comprobaciones bien, la prueba de
+adentro pasó) y la app se publicó a las 11:48 (3b23c0f); a las 11:51 producción ya servía «¿Dónde firmó?».

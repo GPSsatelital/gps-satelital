@@ -16,8 +16,9 @@
 -- LO QUE NO CAMBIA: cómo se calcula la nómina, quién puede cerrar o pagar (ADMIN y ADMIN_PRINCIPAL),
 -- que un cierre o un pago no se editen ni se borren, el candado de no pagar dos veces la misma semana.
 --
--- LA FUNCIÓN DE PAGO se reescribe solo si en la base viva es la misma que dejó la 208 (huella de su
--- cuerpo): si alguien la cambió después, no se toca nada y se avisa.
+-- LA FUNCIÓN DE PAGO se reescribe solo si en la base viva es la misma que se midió el 17-dic (huella de
+-- su cuerpo): si alguien la cambió después, no se toca nada y se avisa. La viva es la de la 208 menos
+-- una línea de comentario (se agregó al archivo después de correrla): hace exactamente lo mismo.
 --
 -- LO MEDIDO ANTES (17-dic): `nomina_cierres` y `nomina_pagos` vacías — las reglas nuevas no chocan con
 -- nada guardado.
@@ -35,7 +36,7 @@
 
 begin;
 
--- ── 0) La función de pago tiene que ser la de la 208 ─────────────────────────────────────────
+-- ── 0) La función de pago tiene que ser la medida el 17-dic (pg_get_functiondef) ──────────────
 do $$
 declare
   v_huella text;
@@ -43,8 +44,8 @@ begin
   select md5(replace(prosrc, E'\r', '')) into v_huella
     from pg_proc
    where oid = 'public.registrar_pago_nomina(uuid, uuid[], text, text, text)'::regprocedure;
-  if v_huella is distinct from '262ad58dd95a9b87ddfbfbb6be3574a8' then
-    raise exception 'registrar_pago_nomina cambió desde la 208 (huella %). No se tocó nada: avisar.', v_huella;
+  if v_huella is distinct from 'af5d285ba0b47dfb73938cf764ee73b0' then
+    raise exception 'registrar_pago_nomina cambió desde el 17-dic (huella %). No se tocó nada: avisar.', v_huella;
   end if;
 end $$;
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { diaDeCorte, etapaCorte, porConfirmarPorCobrador, semanaCerradaSegun, semanasPorPagar, proximoPagoQuincenal } from "./corteNomina";
+import { diaDeCorte, etapaCorte, porConfirmarPorCobrador, semanaCerradaSegun, cierreEnSegun, semanasPorPagar, proximoPagoQuincenal } from "./corteNomina";
 
 // EL PRECORTE Y EL CORTE DEL MIÉRCOLES (decisión del dueño, 27-oct-2026, D-057): "se hará un
 // precorte los días actuales y se hará un corte definitivo semanalmente los miércoles dando plazo a
@@ -122,5 +122,21 @@ describe("el próximo día de pago", () => {
   });
   it("el mismo día de pago cuenta", () => {
     expect(proximoPagoQuincenal("2026-11-15")).toBe("2026-11-15");
+  });
+});
+
+describe("a qué hora se cerró la semana de cada supervisor (D-116)", () => {
+  const cierreEn = cierreEnSegun([
+    { semana_lunes: "2026-12-07", subadmin_id: "ANA", created_at: "2026-12-16T23:00:00+00:00" },
+    { semana_lunes: "2026-12-07T00:00:00", subadmin_id: null, created_at: "2026-12-16T23:05:00+00:00" },
+  ]);
+  it("da la hora del cierre de ese supervisor en esa semana", () => {
+    expect(cierreEn("ANA", "2026-12-07")).toBe("2026-12-16T23:00:00+00:00");
+    expect(cierreEn(null, "2026-12-07")).toBe("2026-12-16T23:05:00+00:00");
+  });
+  it("sin cierre en la app (otra semana, otro supervisor, o antes del 26-oct) no hay hora", () => {
+    expect(cierreEn("ANA", "2026-11-30")).toBeNull();
+    expect(cierreEn("LUIS", "2026-12-07")).toBeNull();
+    expect(cierreEn("ANA", "2026-10-19")).toBeNull();
   });
 });

@@ -81,6 +81,18 @@ export function porConfirmarPorCobrador(
 // todas las semanas cerradas hasta ese momento. Una semana cerrada se paga UNA sola vez (candado en
 // la base, mig 208).
 
+/**
+ * La HORA en que se cerró la semana de cada supervisor (D-116). Lo que se llenó antes de esa hora ya
+ * está en el cierre; solo lo llenado después pasa a la semana de la confirmación. null = sin cierre
+ * en la app (las de antes del 26-oct también: se pagaron por fuera y no tienen hora).
+ */
+export function cierreEnSegun(
+  cierres: Array<{ semana_lunes: string; subadmin_id: string | null; created_at: string }>,
+): (cobradorId: string | null, lunes: string) => string | null {
+  const hora = new Map(cierres.map(c => [`${c.subadmin_id}|${c.semana_lunes.slice(0, 10)}`, c.created_at]));
+  return (cobradorId, lunes) => hora.get(`${cobradorId}|${lunes}`) ?? null;
+}
+
 export type CierreParaPagar = { id: string; subadmin_id: string | null; semana_lunes: string; total: number };
 
 /** Las semanas cerradas que todavía no se le han pagado a cada supervisor, con su total. Las de antes

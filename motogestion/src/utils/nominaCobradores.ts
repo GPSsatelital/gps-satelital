@@ -139,6 +139,8 @@ export type EventoCaja = {
   /** El pago que la llenó (mig 207). Con él, la semana se cuenta con el día en que PAGÓ el cliente;
    *  `fecha` es el día en que se confirmó, que en una transferencia puede ser días después. */
   pago_id?: string | null;
+  /** La hora exacta en que se llenó. Dice si entró antes o después de cerrar su semana (D-116). */
+  created_at?: string | null;
 };
 
 export type ConvenioNomina = {
@@ -932,6 +934,11 @@ export function nominaSemanaDetallada(opts: {
    */
   semanaCerrada?: (cobradorId: string | null, lunes: string) => boolean;
   /**
+   * La hora en que se cerró la semana de ese cobrador (D-116). null = no se sabe (las de antes del
+   * 26-oct, que se pagaron por fuera): ahí todo lo confirmado después pasa a la semana siguiente.
+   */
+  cierreEn?: (cobradorId: string | null, lunes: string) => string | null;
+  /**
    * El libro de asignaciones (mig 211, D-061). Con él, cada renglón es de quien tenía la moto el día
    * en que pagó el cliente (el día del cambio cuenta para el que la recibe), la retención de quien la
    * tenía a esa hora, y cada moto sin pago sale en la lista de quien la tenía al empezar la semana.
@@ -977,8 +984,17 @@ export function nominaSemanaDetallada(opts: {
   // (regla del dueño, 27-oct: "dando plazo a lunes y martes para ingresar los pagos que hagan
   // falta, así nadie pierde nada"). Si fue a tiempo o atrasado lo decide SIEMPRE el día en que pagó.
   const semanaCerrada = opts.semanaCerrada ?? ((_: string | null, lunes: string) => lunes < INICIO_CORTES_NOMINA);
-  const ubicar = (fPago: string, fConfirmo: string, cobradorId: string | null) =>
-    semanaCerrada(cobradorId, lunesDe(fPago)) && fConfirmo > fPago ? fConfirmo : fPago;
+  // 🔴 D-116 (17-dic-2026): lo que se llenó ANTES de cerrar la semana ya quedó congelado en ese cierre
+  // (el lunes y el martes del precorte, D-057). Pasarlo también a la semana de la confirmación lo pagaba
+  // dos veces: cerrar la del 7 al 13-dic duplicaba 41 pagos, $277.500 (IEW80I: pagó el sábado 12 y se
+  // confirmó el lunes 14). Solo pasa a la siguiente lo que se llenó DESPUÉS del cierre.
+  const ubicar = (fPago: string, fConfirmo: string, cobradorId: string | null, llenadaEn?: string | null) => {
+    const lunes = lunesDe(fPago);
+    if (!semanaCerrada(cobradorId, lunes) || fConfirmo <= fPago) return fPago;
+    const cerro = opts.cierreEn?.(cobradorId, lunes);
+    if (cerro && llenadaEn && Date.parse(llenadaEn) <= Date.parse(cerro)) return fPago;
+    return fConfirmo;
+  };
   const eventosPorContrato = new Map<string, EventoCaja[]>();
   if (eventos) for (const e of eventos) {
     if (!eventosPorContrato.has(e.contrato_id)) eventosPorContrato.set(e.contrato_id, []);
@@ -1151,13 +1167,15 @@ export function nominaSemanaDetallada(opts: {
         // Si con su plata contada por el día en que la pagó (saldo aplicado tarde, pago anotado tarde) la
         // semana se completó ANTES, cuenta ese día; pero solo si ese día la semana ya se cobraba.
         const fCli = ev.caja_numero > 0 ? delCliente?.get(ev.caja_numero) : undefined;
-        const rel0 = ev.caja_numero - previas;
-        if (fCli && fCli < fEv && rel0 >= 1 && fCli >= exigenciaDe(rel0 + semanasCorridasAl(fCli))) fEv = fCli;
+        if (fCli && fCli < fEv) {
+          const k0 = ev.caja_numero - previas + semanasCorridasAl(fCli);
+          if (k0 >= 1 && fCli >= exigenciaDe(k0)) fEv = fCli;
+        }
         usadas.set(ev.caja_numero, fEv);
         const pagoEnLaSemana = fEv >= desde && fEv <= hasta;
         if (ev.caja_numero === 0) {
           const quien = quienEl(moto, fEv);
-          const fP = ubicar(fEv, ev.fecha, quien);
+          const fP = ubicar(fEv, ev.fecha, quien, ev.created_at);
           if (fP < desde || fP > hasta) {
             if (pagoEnLaSemana && !pagoCorrido.has(c.id)) pagoCorrido.set(c.id, { pago: fEv, seCuenta: fP, confirmado: ev.fecha, paquete: fEv });
             continue;
@@ -1168,9 +1186,12 @@ export function nominaSemanaDetallada(opts: {
         // La semana ADELANTADA del wizard (su primera caja, pagada con la base): nadie la cobró.
         if (!c.es_migrado && ev.caja_numero === 1) continue;
         if (c.total_cajas != null && ev.caja_numero > c.total_cajas) continue;
-        const rel = ev.caja_numero - previas;
-        if (rel < 1) continue;   // cajas del corte de migración: no son gestión de nadie acá
-        const exigencia = exigenciaDe(rel + semanasCorridasAl(fEv));
+        // 🔴 D-116: las semanas corridas se suman ANTES de descartar las del corte. La ZIB64G (CARLOS
+        // ALVAREZ) tiene 111 previas y 28 corridas: su semana 84 es la primera que se cobra (7-sep), pero
+        // restando solo las previas daba −27 y se botaba; pagaba cada lunes y la nómina decía «no pagó».
+        const k = ev.caja_numero - previas + semanasCorridasAl(fEv);
+        if (k < 1) continue;   // cajas del corte de migración: no son gestión de nadie acá
+        const exigencia = exigenciaDe(k);
         // El renglón se fecha cuando se completó el PAQUETE (la pata que llegó de última):
         // una caja llena de una semana vieja puede volverse renglón esta semana, si la cuota
         // del convenio que le faltaba recién entró.
@@ -1180,14 +1201,14 @@ export function nominaSemanaDetallada(opts: {
           // —es la regla del paquete— pero tampoco es "no pagó": se anota para poder decirle al
           // cobrador la verdad exacta en el desglose de lo no pagado.
           // También en la semana en que el cliente pagó (D-060): ahí tampoco es "no pagó".
-          const fF = ubicar(fEv, ev.fecha, quienEl(moto, fEv));
+          const fF = ubicar(fEv, ev.fecha, quienEl(moto, fEv), ev.created_at);
           if ((fF >= desde && fF <= hasta) || pagoEnLaSemana) frenadoPorConvenio.add(c.id);
           continue;
         }
         const atrasada = lunesDe(exigencia) < lunesDe(paq);
         // Es de quien tenía la moto el día en que el cliente completó el paquete (D-061).
         const quien = quienEl(moto, paq);
-        const fRenglon = ubicar(paq, ev.fecha, quien);
+        const fRenglon = ubicar(paq, ev.fecha, quien, ev.created_at);
         if (fRenglon < desde || fRenglon > hasta) {
           // Pagó esta semana pero se le paga en otra: se dice en vez de "no pagó" (D-060).
           if (pagoEnLaSemana && !pagoCorrido.has(c.id)) pagoCorrido.set(c.id, { pago: fEv, seCuenta: fRenglon, confirmado: ev.fecha, paquete: paq });

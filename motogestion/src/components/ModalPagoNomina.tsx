@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Camera, Image as ImageIcon, X } from "lucide-react";
 import CanvasFirma from "./CanvasFirma";
+import DondeFirmo from "./DondeFirmo";
 import { useBloquearScrollFondo } from "../hooks/useBloquearScrollFondo";
 import { useBackGuard } from "../contexts/BackNav";
 import { primaryBtn, secondaryBtn, inputStyle, labelStyle } from "../styles/shared";
@@ -16,7 +17,8 @@ const textoSemana = (lunes: string) => {
 interface Props {
   cobradorNombre: string;
   semanas: Array<{ id: string; semana_lunes: string; total: number }>;
-  onPagar: (opts: { firmaDataUrl: string; fotoDataUrl: string | null; observacion: string }) => Promise<{ error: string | null }>;
+  /** firmaDataUrl null = firmó el recibido en papel y la constancia es la foto (D-116). */
+  onPagar: (opts: { firmaDataUrl: string | null; fotoDataUrl: string | null; observacion: string }) => Promise<{ error: string | null }>;
   onClose: () => void;
 }
 
@@ -28,6 +30,7 @@ interface Props {
 export default function ModalPagoNomina({ cobradorNombre, semanas, onPagar, onClose }: Props) {
   const [firma, setFirma] = useState<string | null>(null);
   const [foto, setFoto] = useState<string | null>(null);
+  const [enPapel, setEnPapel] = useState(false);
   const [observacion, setObservacion] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +51,14 @@ export default function ModalPagoNomina({ cobradorNombre, semanas, onPagar, onCl
 
   async function confirmar() {
     if (guardando) return;
-    if (!firma) { setError("Falta la firma del supervisor. Es la constancia de que recibió la plata."); return; }
+    if (enPapel ? !foto : !firma) {
+      setError(enPapel ? "Falta la foto del papel firmado. Es la constancia de que recibió la plata." : "Falta la firma del supervisor. Es la constancia de que recibió la plata.");
+      return;
+    }
     setError(null);
     setGuardando(true);
     try {
-      const { error: e } = await onPagar({ firmaDataUrl: firma, fotoDataUrl: foto, observacion });
+      const { error: e } = await onPagar({ firmaDataUrl: enPapel ? null : firma, fotoDataUrl: foto, observacion });
       if (e) { setError(e); return; }
       onClose();
     } finally {
@@ -94,10 +100,11 @@ export default function ModalPagoNomina({ cobradorNombre, semanas, onPagar, onCl
           Imprime el comprobante para que también lo firme en papel.
         </div>
 
-        <CanvasFirma label="Firma del supervisor — recibí conforme" modal opcional={false} onChange={setFirma} />
+        <DondeFirmo enPapel={enPapel} onCambio={setEnPapel} />
+        {!enPapel && <CanvasFirma label="Firma del supervisor — recibí conforme" modal opcional={false} onChange={setFirma} />}
 
         <div>
-          <div style={labelStyle}>Foto del comprobante firmado <span style={{ fontWeight: 400, color: "var(--muted)" }}>(opcional)</span></div>
+          <div style={labelStyle}>Foto del comprobante firmado <span style={{ fontWeight: 400, color: "var(--muted)" }}>{enPapel ? "(obligatoria)" : "(opcional)"}</span></div>
           {foto ? (
             <div style={{ display: "grid", gap: 8 }}>
               <img src={foto} alt="Comprobante firmado" style={{ width: "100%", maxHeight: 220, objectFit: "contain", borderRadius: 12, border: "1px solid var(--line)" }} />

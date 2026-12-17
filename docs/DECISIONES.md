@@ -2319,3 +2319,48 @@ del 15-dic no los tienen). El instructivo del equipo ya dice la regla nueva (pá
 error del traductor de Chrome, pero la migración quedó anotada y su prueba de adentro pasó); la app se publicó
 enseguida. Un minuto antes, WILINTON MORA (SUBADMIN) hizo el acta N.º 5 con la app de antes: vuelta de una moto
 prestada con «No había nadie», con PDF y ubicación. Es la primera acta de un SUBADMIN.
+
+### D-116 · 17-dic-2026 · La nómina: cerrar una semana no vuelve a pagar lo ya cerrado, la ZIB64G se le cuenta a CARLOS ALVAREZ, y se cierra y se paga con el papel firmado
+**De dónde sale:** la revisión de la nómina que pidió el dueño el 16-dic («verificar que las nóminas de todos estén
+bien… un punto en particular de la nómina del sr Carlos»). El 17-dic: «debemos ya cerrar esta semana así sea de manera
+manual sin las firmas, aunque ellos firman un documento real, y con esa evidencia y la cifra que marca la app quedan
+para futuros análisis, comparaciones y ajustes». Aprobó el plan («Sí, el plan») y pidió hacerlo después del acta
+(«Sí, después del acta»).
+**Lo que se encontró (medido el 17-dic con la flota entera):**
+1. **Cerrar una semana pagaba dos veces.** Desde D-057, lo que se confirma DESPUÉS de cerrar la semana en que pagó el
+   cliente pasa a la semana de la confirmación. Pero la cuenta no miraba la HORA del cierre: también movía lo
+   confirmado ANTES de cerrar, que el cierre ya había congelado. Si se cerraba hoy la semana del 7 al 13-dic, la del 14
+   al 20 repetía 41 pagos: $277.500 (ARIZA $146.250 · BRANDON $56.250 · ALVAREZ $30.000 · ALFONSO $30.000 · LUMAR
+   $15.000). Cerrando cada miércoles desde el 26-oct habrían sido $1.155.000. Nunca pasó: no hay ninguna semana cerrada.
+   El libro de asignaciones (D-061) no lo tapa: decide QUIÉN cobra, no CUÁNDO.
+2. **La ZIB64G no le sumaba a nadie.** Es un contrato con 111 semanas de antes de la app y 28 corridas: la cuenta
+   descartaba la semana antes de sumarle las corridas, y cada pago salía como «no pagó». A CARLOS ALVAREZ le faltaban
+   $48.750 del 2-nov al 13-dic y $45.000 de antes del 26-oct. Es el único contrato de la flota que cambia.
+**Qué se decidió:**
+1. Un pago queda en la semana en que pagó el cliente si la semana llenada entró ANTES de la hora del cierre de ese
+   supervisor; solo lo que entra DESPUÉS pasa a la semana de la confirmación (`cierreEn` · `cierreEnSegun()`).
+2. Las semanas corridas se suman antes de descartar las semanas de antes de la app.
+3. **Cerrar y pagar «en papel»:** en las dos ventanas (cerrar la semana y el pago del 15 y el 30) se elige «¿Dónde
+   firmó? En la pantalla / En el papel». En papel no hay firma en pantalla: la foto del papel es obligatoria y, al
+   cerrar, se anota «¿Cuánto dice el papel?» (ya viene puesta la cifra de la app). Las dos cifras quedan guardadas, y
+   si no coinciden la semana lo dice («Papel firmado: $ X · la app: $ Y · diferencia de $ Z»).
+4. La base lo cuida (mig 246): un cierre en papel sin foto o sin cifra no entra; un pago sin firma ni foto no entra;
+   `registrar_pago_nomina` acepta la foto en lugar de la firma. La 246 solo cambia la función si es la misma que dejó
+   la 208 (huella), y trae su prueba adentro (4 casos) que se deshace sola.
+**Orden:** primero se corre la 246 y después se publica la app (sin la 246, «En el papel» fallaría al guardar; la
+firma en pantalla funciona igual con o sin ella).
+**Lo medido antes (17-dic):** `nomina_cierres` y `nomina_pagos` vacías. Semana del 7 al 13-dic en pantalla:
+$2.736.250 antes y $2.743.750 después (los $7.500 de la ZIB64G).
+**Lo que no cambia:** el valor de cada renglón, el libro de asignaciones, la evaluación de supervisores, Cartera, el
+motor de pagos, ZALA, los cierres y pagos ya guardados (no hay), quién puede cerrar o pagar, y que no se editan ni se
+borran.
+**Lo que se ve distinto:** CARLOS ALVAREZ gana la ZIB64G en sus semanas; las ventanas de cerrar y de pagar tienen el
+«¿Dónde firmó?»; la semana cerrada en papel dice «firmada en papel».
+**Sin arreglar, para decidir:** (a) el aviso amarillo «la diferencia va en la próxima» es falso: no la suma en
+ninguna; (b) las semanas viejas se recalculan con el estado de HOY (la cuota del convenio solo si hoy está
+Suspendido, la visita y el referido se pierden si el contrato se canceló, la moto de hoy); (c) la retención se traga
+los cobros de esa moto en esa semana aunque los haya hecho otro supervisor (sin medir); (d) `cajas_llenadas.fecha` se
+guarda con la fecha de Londres (UTC). Y los $45.000 de CARLOS de antes del 26-oct.
+**Dónde vive:** `ubicar` en `nominaSemanaDetallada` (`src/utils/nominaCobradores.ts`), `cierreEnSegun()` en
+`src/utils/corteNomina.ts`, `ReportesView.tsx`, `ModalCerrarNomina.tsx`, `ModalPagoNomina.tsx`, `DondeFirmo.tsx`,
+`useNominaCierres.ts`, `useNominaPagos.ts`, `useCajasLlenadas.ts`; `246_nomina_firmada_en_papel.sql`.

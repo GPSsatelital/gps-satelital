@@ -20,6 +20,10 @@ export type NominaCierre = {
   totales_grupo: Array<{ grupo: string; total: number }>;
   firma_url: string | null;
   foto_url: string | null;
+  /** Firmó el desprendible en papel (mig 246, D-116): la constancia es la foto. */
+  firmado_en_papel?: boolean;
+  /** Cuánto decía el papel firmado. `total` es la cifra de la app: las dos quedan para comparar. */
+  total_papel?: number | null;
   observacion: string | null;
   cerrado_por: string | null;
   created_at: string;
@@ -104,9 +108,15 @@ export function useNominaCierres(semanaLunes: string, activo: boolean) {
     totalesGrupo: Array<{ grupo: string; total: number }>;
     firmaDataUrl?: string | null;
     fotoDataUrl?: string | null;
+    /** Firmó en papel (D-116): la foto es obligatoria y se guarda cuánto decía el papel. */
+    firmadoEnPapel?: boolean;
+    totalPapel?: number | null;
     observacion?: string;
     cerradoPor: string | null;
   }): Promise<{ error: string | null }> => {
+    if (opts.firmadoEnPapel && (!opts.fotoDataUrl || opts.totalPapel == null)) {
+      return { error: "Firmó en papel: falta la foto del papel o cuánto dice." };
+    }
     const base = `nomina/${opts.semanaLunes}/${opts.subadminId ?? "sin-cobrador"}`;
 
     // Primero las imágenes. Si alguna falla, NO se cierra nada: mejor que el funcionario vuelva a
@@ -132,6 +142,8 @@ export function useNominaCierres(semanaLunes: string, activo: boolean) {
       renglones: opts.renglones,
       totales_grupo: opts.totalesGrupo,
       firma_url, foto_url,
+      // Solo cuando firmó en papel: así el cierre con firma en pantalla guarda lo mismo de siempre.
+      ...(opts.firmadoEnPapel ? { firmado_en_papel: true, total_papel: opts.totalPapel } : {}),
       observacion: opts.observacion?.trim() || null,
       cerrado_por: opts.cerradoPor || null,   // "" no es un uuid: reventaría con un error críptico
     });

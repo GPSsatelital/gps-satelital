@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import CanvasFirma from "./CanvasFirma";
+import DondeFirmo from "./DondeFirmo";
 import { useBloquearScrollFondo } from "../hooks/useBloquearScrollFondo";
 import { useBackGuard } from "../contexts/BackNav";
 import { primaryBtn, secondaryBtn, inputStyle, labelStyle } from "../styles/shared";
@@ -13,7 +14,11 @@ interface Props {
   cobradorNombre: string;
   lunes: string;
   domingo: string;
-  onCerrar: (opts: { firmaDataUrl: string | null; fotoDataUrl: string | null; observacion: string }) => Promise<{ error: string | null }>;
+  onCerrar: (opts: {
+    firmaDataUrl: string | null; fotoDataUrl: string | null; observacion: string;
+    /** Firmó en papel (D-116): sin firma en pantalla, con la foto y lo que dice el papel. */
+    firmadoEnPapel: boolean; totalPapel: number | null;
+  }) => Promise<{ error: string | null }>;
   onClose: () => void;
 }
 
@@ -29,10 +34,17 @@ interface Props {
  *
  * Al cerrar, las cifras quedan CONGELADAS con la firma del cobrador y la foto del desprendible
  * en papel. Un cierre no se edita ni se borra — es un registro de pago.
+ *
+ * FIRMADO EN PAPEL (D-116, 17-dic-2026): *"cerrar esta semana así sea de manera manual sin las firmas,
+ * aunque ellos firman un documento real"*. Entonces la foto del papel es obligatoria y se anota cuánto
+ * dice: la cifra de la app y la del papel quedan las dos, para comparar.
  */
 export default function ModalCerrarNomina({ nomina, cobradorNombre, lunes, domingo, onCerrar, onClose }: Props) {
   const [firma, setFirma] = useState<string | null>(null);
   const [foto, setFoto] = useState<string | null>(null);
+  const [enPapel, setEnPapel] = useState(false);
+  /** Lo que dice el papel, solo dígitos. Arranca con la cifra de la app: casi siempre es la misma. */
+  const [papel, setPapel] = useState(String(Math.round(nomina.total)));
   const [observacion, setObservacion] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,11 +65,17 @@ export default function ModalCerrarNomina({ nomina, cobradorNombre, lunes, domin
 
   async function confirmar() {
     if (guardando) return;
-    if (!firma) { setError("Falta la firma del supervisor. Es la constancia de que revisó su semana y está de acuerdo."); return; }
+    if (enPapel) {
+      if (!foto) { setError("Falta la foto del papel firmado. Es la constancia de que revisó su semana y está de acuerdo."); return; }
+      if (papel === "") { setError("Falta cuánto dice el papel firmado."); return; }
+    } else if (!firma) { setError("Falta la firma del supervisor. Es la constancia de que revisó su semana y está de acuerdo."); return; }
     setError(null);
     setGuardando(true);
     try {
-      const { error: e } = await onCerrar({ firmaDataUrl: firma, fotoDataUrl: foto, observacion });
+      const { error: e } = await onCerrar({
+        firmaDataUrl: enPapel ? null : firma, fotoDataUrl: foto, observacion,
+        firmadoEnPapel: enPapel, totalPapel: enPapel ? Number(papel) : null,
+      });
       if (e) { setError(e); return; }
       onClose();
     } finally {
@@ -117,18 +135,21 @@ export default function ModalCerrarNomina({ nomina, cobradorNombre, lunes, domin
 
         {/* Firma del supervisor — revisó su semana y está de acuerdo (D-057). La plata se entrega
             en el pago quincenal, no aquí. */}
-        <div>
-          <CanvasFirma
-            label="Firma del supervisor — revisé y estoy de acuerdo"
-            modal
-            opcional={false}
-            onChange={setFirma}
-          />
-        </div>
+        <DondeFirmo enPapel={enPapel} onCambio={setEnPapel} />
+        {!enPapel && (
+          <div>
+            <CanvasFirma
+              label="Firma del supervisor — revisé y estoy de acuerdo"
+              modal
+              opcional={false}
+              onChange={setFirma}
+            />
+          </div>
+        )}
 
         {/* Foto del desprendible firmado en papel */}
         <div>
-          <div style={labelStyle}>Foto del desprendible firmado <span style={{ fontWeight: 400, color: "var(--muted)" }}>(opcional)</span></div>
+          <div style={labelStyle}>{enPapel ? "Foto del papel firmado" : "Foto del desprendible firmado"} <span style={{ fontWeight: 400, color: "var(--muted)" }}>{enPapel ? "(obligatoria)" : "(opcional)"}</span></div>
           {foto ? (
             <div style={{ display: "grid", gap: 8 }}>
               <img src={foto} alt="Desprendible firmado" style={{ width: "100%", maxHeight: 220, objectFit: "contain", borderRadius: 12, border: "1px solid var(--line)" }} />
@@ -145,6 +166,18 @@ export default function ModalCerrarNomina({ nomina, cobradorNombre, lunes, domin
           )}
         </div>
 
+        {enPapel && (
+          <div>
+            <label htmlFor="nomina-total-papel" style={labelStyle}>¿Cuánto dice el papel?</label>
+            <input id="nomina-total-papel" style={inputStyle} inputMode="numeric" value={papel === "" ? "" : `$ ${fmt(Number(papel))}`}
+                   onChange={e => setPapel(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, ""))} />
+            {papel !== "" && Number(papel) !== Math.round(nomina.total) && (
+              <div style={{ fontSize: 12, color: "var(--warn-ink)", marginTop: 4, lineHeight: 1.45 }}>
+                El papel dice $ {fmt(Number(papel))} y la app $ {fmt(nomina.total)}: se guardan las dos para comparar.
+              </div>
+            )}
+          </div>
+        )}
         <div>
           <div style={labelStyle}>Observación <span style={{ fontWeight: 400, color: "var(--muted)" }}>(opcional)</span></div>
           <input style={inputStyle} value={observacion} onChange={e => setObservacion(e.target.value)}

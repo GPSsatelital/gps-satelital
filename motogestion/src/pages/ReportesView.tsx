@@ -33,7 +33,7 @@ import ModalCerrarNomina from "../components/ModalCerrarNomina";
 import { useConvenios } from "../hooks/useConvenios";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { nominaSemanaDetallada, rodadasDesdeRegistros, libroDeAsignaciones, TEXTO_SIN_GESTION, TIPOS_COBRO, lunesDe, resumirRenglones, totalesPorGrupo, vigiaCubre, VALOR_CICLO, VALOR_ATRASADO, VALOR_RETENCION, PCT_ATRASADO, VALOR_VISITA, VALOR_REFERIDO, INICIO_CORTES_NOMINA, type TipoGestion, type GestionNomina } from "../utils/nominaCobradores";
-import { etapaCorte, diaDeCorte, porConfirmarPorCobrador, semanaCerradaSegun, semanasPorPagar, proximoPagoQuincenal } from "../utils/corteNomina";
+import { etapaCorte, diaDeCorte, porConfirmarPorCobrador, semanaCerradaSegun, cierreEnSegun, semanasPorPagar, proximoPagoQuincenal } from "../utils/corteNomina";
 import { useNominaPagos } from "../hooks/useNominaPagos";
 import ModalPagoNomina from "../components/ModalPagoNomina";
 import { generarDesprendibleNomina, imprimirComprobantePagoNomina } from "../utils/generarDesprendibleNomina";
@@ -507,6 +507,8 @@ export default function ReportesView({ onNavigate }: Props) {
   const { cierres: cierresDesdeInicio, cargando: cargandoCierresTodos, error: errorCierresTodos } =
     useCierresDeSemanas(semanasDesdeInicio, tab === "nomina" || pdfPideNomina, intentoNomina);
   const semanaCerradaNomina = useMemo(() => semanaCerradaSegun(cierresDesdeInicio), [cierresDesdeInicio]);
+  // Y A QUÉ HORA se cerró (D-116): lo llenado antes de esa hora ya está en el cierre y no se vuelve a pagar.
+  const cierreEnNomina = useMemo(() => cierreEnSegun(cierresDesdeInicio), [cierresDesdeInicio]);
   // EL PAGO DEL 15 Y EL 30 (D-057, parte 4): las semanas cerradas que no se le han pagado a cada uno.
   const { pagos: pagosNomina, cierresPagados, pagoDeCierre, cargando: cargandoPagosNomina, error: errorPagosNomina, registrarPago } =
     useNominaPagos(tab === "nomina", intentoNomina);
@@ -546,10 +548,11 @@ export default function ReportesView({ onNavigate }: Props) {
         .map(c => ({ cliente_id: c.id, funcionario_id: c.referido_por_funcionario! })),
       rodadas: rodadasNomina,
       semanaCerrada: semanaCerradaNomina,
+      cierreEn: cierreEnNomina,
       asignaciones: tramosAsignacion,
       // Para decir quién confirmó la visita cuando no es quien la hizo (D-095).
       nombresPorId: new Map(subadmins.map(s => [s.id, s.nombre])),
-  }), [contratos, pagos, motos, recepciones, clientes, convenios, visitas, rodadasNomina, rodadoTodoEl, semanaCerradaNomina, tramosAsignacion, subadmins]);
+  }), [contratos, pagos, motos, recepciones, clientes, convenios, visitas, rodadasNomina, rodadoTodoEl, semanaCerradaNomina, cierreEnNomina, tramosAsignacion, subadmins]);
   const nominaDetalle = useMemo(() => {
     if (tab !== "nomina" && !pdfPideNomina) return { nominas: [], sinGestion: [], visitasPorConfirmar: [] } as ReturnType<typeof nominaSemanaDetallada>;
     return nominaSemanaDetallada({ ...entradasNomina, desde: lunesNomina, hasta: domingoNomina, eventos: eventosNomina });
@@ -2292,7 +2295,7 @@ export default function ReportesView({ onNavigate }: Props) {
       const botonPie: React.CSSProperties = { flex: "1 1 140px", height: 44, borderRadius: 12, cursor: puedeCerrar ? "pointer" : "not-allowed", fontSize: 13, fontWeight: 600, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, opacity: puedeCerrar ? 1 : 0.5, fontFamily: "inherit" };
       setDetalle({
         titulo: nombre.toUpperCase(),
-        subtitulo: `${semana} · ${ci ? `cerrada el ${fechaCortaN(ci.created_at)}${ci.firma_url ? ", firmada" : ", sin firma"}` : "sin cerrar"}`,
+        subtitulo: `${semana} · ${ci ? `cerrada el ${fechaCortaN(ci.created_at)}${ci.firma_url ? ", firmada" : ci.firmado_en_papel ? ", firmada en papel" : ", sin firma"}` : "sin cerrar"}`,
         encabezado: (
           <div style={{ display: "grid", gap: 4 }}>
             <div style={{ fontSize: 22, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{plataT(total)}</div>
@@ -2304,6 +2307,13 @@ export default function ReportesView({ onNavigate }: Props) {
             {esperandoConfirmar.length > 0 && (
               <div style={{ fontSize: 12, color: "var(--muted2)", background: "var(--soft2)", border: "1px solid var(--line)", borderRadius: 10, padding: "6px 10px", lineHeight: 1.45 }}>
                 ⏳ {esperandoConfirmar.length === 1 ? "1 visita espera" : `${esperandoConfirmar.length} visitas esperan`} que confirme dónde duerme la moto ({esperandoConfirmar.map(e => e.placa).join(", ")}): {plataT(esperandoConfirmar.reduce((a, e) => a + e.valor, 0))}. Se pagan la semana en que las confirme.
+              </div>
+            )}
+            {ci?.firmado_en_papel && ci.total_papel != null && (
+              <div style={{ fontSize: 12, color: Math.round(Number(ci.total_papel)) === Math.round(Number(ci.total)) ? "var(--muted2)" : "var(--warn-ink)", lineHeight: 1.45 }}>
+                {/* D-116: la cifra de la app y la del papel firmado, las dos, para comparar. */}
+                Papel firmado: {plataT(Number(ci.total_papel))} · la app: {plataT(Number(ci.total))}
+                {Math.round(Number(ci.total_papel)) !== Math.round(Number(ci.total)) && ` · diferencia de ${plataT(Math.abs(Number(ci.total_papel) - Number(ci.total)))}`}
               </div>
             )}
             {deriva !== undefined && (
@@ -3114,7 +3124,7 @@ export default function ReportesView({ onNavigate }: Props) {
             lunes={lunesNomina}
             domingo={domingoNomina}
             onClose={() => setCerrando(null)}
-            onCerrar={async ({ firmaDataUrl, fotoDataUrl, observacion }) => {
+            onCerrar={async ({ firmaDataUrl, fotoDataUrl, observacion, firmadoEnPapel, totalPapel }) => {
               const r = await cerrarSemana({
                 semanaLunes: lunesNomina,
                 subadminId: n.subadminId,
@@ -3122,7 +3132,7 @@ export default function ReportesView({ onNavigate }: Props) {
                 total: n.total,
                 renglones: n.renglones,
                 totalesGrupo: totalesPorGrupo(n.renglones),
-                firmaDataUrl, fotoDataUrl, observacion,
+                firmaDataUrl, fotoDataUrl, observacion, firmadoEnPapel, totalPapel,
                 cerradoPor: profile?.id ?? "",
               });
               // La lista de semanas cerradas se vuelve a pedir: desde ya, lo que se confirme tarde de

@@ -14,6 +14,8 @@ export type CajaLlenada = {
   fuente: "pago" | "convenio";
   /** El pago que la llenó (mig 207); null en las anotaciones de antes. */
   pago_id: string | null;
+  /** La hora exacta en que se llenó (D-116): con ella la nómina sabe si entró antes o después de cerrar la semana. */
+  created_at: string;
 };
 
 /**
@@ -37,7 +39,7 @@ export function useCajasLlenadas(desde: string, hasta: string, activo: boolean, 
       for (let desdeFila = 0; ; desdeFila += 1000) {
         const { data, error } = await supabase
           .from("cajas_llenadas")
-          .select("contrato_id, caja_numero, fecha, fuente, pago_id")
+          .select("contrato_id, caja_numero, fecha, fuente, pago_id, created_at")
           .gte("fecha", desde)
           .lte("fecha", hasta)
           .order("fecha").order("id")

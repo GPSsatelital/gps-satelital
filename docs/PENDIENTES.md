@@ -8,7 +8,8 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **17-dic-2026** (el acta pide firma solo al entregar, D-115; el 15-dic: informe de cómo van los
+- Última revisión: **17-dic-2026** (la nómina: cerrar una semana ya no paga dos veces, la ZIB64G de CARLOS ALVAREZ
+  y cerrar o pagar con el papel firmado, D-116; el acta pide firma solo al entregar, D-115; el 15-dic: informe de cómo van los
   supervisores desde el 1-dic y el acta de entrega y recibo publicada a pedido del dueño, D-114; antes, el 14-dic: RAMON
   BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111; la visita de la QBI80I marcada «no
   coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada; la de JORGE BELLO, revisada y bien;
@@ -21,6 +22,14 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- **17-dic: la nómina, lista para cerrar semanas** (D-116, mig 246; revisión pedida el 16-dic, plan aprobado el
+  17-dic). (1) Cerrar una semana ya no vuelve a pagar lo confirmado antes del cierre (si se cerraba hoy la del 7 al
+  13-dic, la siguiente repetía 41 pagos, $277.500). (2) La ZIB64G se le cuenta a CARLOS ALVAREZ ($48.750 del 2-nov al
+  13-dic; era el único contrato con el defecto). (3) Cerrar y pagar «en papel»: foto obligatoria y «¿Cuánto dice el
+  papel?». Código hecho en la rama `claude/silly-boyd-6c125e`: `tsc`, 1.450 pruebas y build en verde; visto a 375 px
+  sin guardar nada (0 cierres en la base). 🔲 El dueño corre la 246 → se publica. 🔴 **No cerrar ninguna semana hasta
+  que esté publicado.** Después, una por una: qué semanas se cierran (todas desde el 26-oct o solo la del 7 al 13-dic),
+  el aviso de deriva, los $45.000 de CARLOS de antes del 26-oct y comparar los papeles con la app.
 - **17-dic: el acta pide firma solo al ENTREGAR la moto** (D-115, pedido del dueño el 16-dic, plan aprobado el 17-dic).
   Al entregar firma el cliente o su acompañante registrada (sale con su nombre); al recibir quedan las 4 opciones; con
   «No había nadie» bastan 5 fotos y hay que escribir dónde encontraron la moto. Código hecho, `tsc`, 1.445 pruebas y
@@ -193,6 +202,8 @@ su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado d
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**
+- Nómina (D-116): correr la 246; decir qué semanas se cierran; las fotos o cifras de los papeles ya firmados, para
+  compararlas con la app.
 - Acta de entrega y recibo (D-114, publicada el 15-dic): mandarle al abogado el PDF de muestras (`3 Formatos para
   clientes › 2026-12-15 Muestras de las actas para el abogado`).
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).
@@ -1306,6 +1317,15 @@ Lo que está afectando cifras reales de clientes en este momento.
 ---
 
 ## P1 — A medio hacer: cerrar antes de abrir otra cosa
+
+- [ ] 🧑💻 **(17-dic) NÓMINA: lo que encontró la revisión y no se arregló con D-116** (sin aprobar; es lógica de
+  plata: primero la prueba del comportamiento actual). (a) El aviso amarillo de una semana pagada dice «la diferencia
+  va en la próxima», y no la suma en ninguna. (b) Las semanas viejas se recalculan con el estado de HOY: la cuota del
+  convenio solo cuenta si hoy está Suspendido, la visita y el referido se pierden si el contrato se canceló, y se usa
+  la moto de hoy (con las semanas cerradas, lo cerrado ya no se mueve). (c) La retención se traga los cobros de esa
+  moto en esa semana aunque los haya hecho otro supervisor (sin medir). (d) `cajas_llenadas.fecha` se guarda con la
+  fecha UTC (la nómina usa la del pago, no esa). (e) 🧑 Los $45.000 de la ZIB64G de CARLOS ALVAREZ de antes del
+  26-oct: se le pagan o no. Detalle en la memoria `nomina-revision-16dic-zib64g-y-retenidas`.
 
 - [ ] 🧑💻 **(9-dic) LIQ-0142: la nómina de ALVAREZ y el corte que toma la última recepción.** La liquidación ya está
   bien (cerrada en $1.076.000, ver P0). Quedan dos cosas, con el detalle en el ítem de P0: (1) 🧑 medir cuánto se le

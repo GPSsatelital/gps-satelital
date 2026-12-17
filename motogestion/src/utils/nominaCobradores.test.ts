@@ -1757,3 +1757,53 @@ function masDiasT(iso: string, n: number) {
   d.setDate(d.getDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+describe("D-116: cerrar la semana no vuelve a pagar lo que ya quedó en el cierre (IEW80I, 17-dic-2026)", () => {
+  // Semanal de los lunes: la caja 6 se cobra el lunes 7-dic. El cliente pagó el sábado 12 por transferencia.
+  const C: ContratoNomina = { ...CONTRATO, fecha_inicio_cajas: "2026-12-07" };
+  const pagos: PagoNomina[] = [{ id: "p1", contrato_id: "ct1", fecha: "2026-12-12", created_at: "2026-12-14T15:00:00.123456+00:00", estado: "Confirmado", aplicado_tarifa: 202000 }];
+  const evento = (fecha: string, created_at: string) => [{ contrato_id: "ct1", caja_numero: 6, fecha, fuente: "pago" as const, pago_id: "p1", created_at }];
+  // La semana del 7 al 13-dic se cerró el miércoles 16 a las 6 de la tarde.
+  const cerrada = (_: string | null, l: string) => l <= "2026-12-07";
+  const cierreEn = (_: string | null, l: string) => l === "2026-12-07" ? "2026-12-16T23:00:00+00:00" : null;
+  const semana = (desde: string, hasta: string, eventos: ReturnType<typeof evento>) => nominaSemana({
+    desde, hasta, contratos: [C], motos: MOTOS, recepciones: [], clientesPorId: CLIENTES, pagos, eventos, semanaCerrada: cerrada, cierreEn,
+  });
+
+  it("confirmado el lunes del precorte: queda en la semana cerrada y la siguiente NO lo paga otra vez", () => {
+    const ev = evento("2026-12-14", "2026-12-14T15:00:01.654321+00:00");
+    const suya = semana("2026-12-07", "2026-12-13", ev);
+    expect(suya[0].ciclosATiempo).toBe(1);
+    expect(suya[0].total).toBe(VALOR_CICLO);
+    expect(semana("2026-12-14", "2026-12-20", ev)).toHaveLength(0);
+  });
+
+  it("confirmado DESPUÉS del cierre: pasa a la semana de la confirmación y sigue valiendo a tiempo", () => {
+    const ev = evento("2026-12-17", "2026-12-17T14:00:00+00:00");
+    expect(semana("2026-12-07", "2026-12-13", ev)).toHaveLength(0);
+    const siguiente = semana("2026-12-14", "2026-12-20", ev);
+    expect(siguiente[0].ciclosATiempo).toBe(1);
+    expect(siguiente[0].renglones[0].fecha).toBe("2026-12-17");
+  });
+});
+
+describe("D-116: las semanas corridas se suman antes de descartar las del corte (ZIB64G, 17-dic-2026)", () => {
+  // Como la ZIB64G: migrada con 111 previas y 28 semanas corridas desde siempre (sin registro de
+  // rodada). Su semana 84 se cobra el 7-sep; la 97, el lunes 7-dic.
+  const ZIB: ContratoNomina = {
+    ...CONTRATO, valor_semanal: 195000, cajas_previas: 111, cajas_exoneradas: 28, cajas_pagadas: 97,
+    total_cajas: 104, fecha_inicio_cajas: "2026-09-07",
+  };
+  const pagos: PagoNomina[] = [{ id: "p97", contrato_id: "ct1", fecha: "2026-12-11", created_at: "2026-12-11T16:00:00Z", estado: "Confirmado", aplicado_tarifa: 195000 }];
+  const eventos = [{ contrato_id: "ct1", caja_numero: 97, fecha: "2026-12-11", fuente: "pago" as const, pago_id: "p97" }];
+
+  it("la semana que pagó a tiempo se le paga al supervisor ($7.500), no sale «no pagó»", () => {
+    const r = nominaSemanaDetallada({
+      desde: "2026-12-07", hasta: "2026-12-13", contratos: [ZIB], motos: MOTOS, recepciones: [], clientesPorId: CLIENTES,
+      pagos, eventos, rodadas: [],
+    });
+    expect(r.nominas[0].ciclosATiempo).toBe(1);
+    expect(r.nominas[0].total).toBe(VALOR_CICLO);
+    expect(r.sinGestion.filter(s => s.motivo === "no_pago")).toHaveLength(0);
+  });
+});

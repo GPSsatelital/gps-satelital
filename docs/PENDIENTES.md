@@ -8,7 +8,9 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **17-dic-2026** (la nómina: cerrar una semana ya no paga dos veces, la ZIB64G de CARLOS ALVAREZ
+- Última revisión: **17-dic-2026, tarde** (reclamo de CARLOS ARIZA revisado placa por placa y el plan de la IGC57I
+  aprobado para el 18-dic, con los encargados; el dueño eligió las mejoras 1 y 2 de la nómina — ver el primer punto de
+  AHORA; antes, ese mismo día: la nómina: cerrar una semana ya no paga dos veces, la ZIB64G de CARLOS ALVAREZ
   y cerrar o pagar con el papel firmado, D-116; el acta pide firma solo al entregar, D-115; el 15-dic: informe de cómo van los
   supervisores desde el 1-dic y el acta de entrega y recibo publicada a pedido del dueño, D-114; antes, el 14-dic: RAMON
   BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111; la visita de la QBI80I marcada «no
@@ -22,6 +24,44 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- **18-dic: RETOMAR AQUÍ — la nómina, en este orden** (sesión del 17-dic en la tarde: todo medido en la app con la
+  sesión del dueño, **nada cambiado** en la app ni en la base).
+  1. 🧑 **El pago de la IGC57I, con los encargados** (plan aprobado el 17-dic: *«ese ajuste se hace mañana que ya
+     estén todos los encargados»*). La transferencia Nequi de $120.000 del 3-dic, 8:02 p. m. (ref M26650943, mensaje
+     «IGC57I») quedó en el contrato de GABRIEL ESQUIAQUI (suspendido desde agosto, LIQ-0080 parada «en taller» desde
+     el 2-oct). Casi seguro es de MANUEL MENDOZA, el cliente actual: ANGELA anotó las dos con 46 minutos de diferencia
+     el 12-dic y la de MANUEL del 11-dic trae el mismo mensaje. Pasos: (0) ANGELA confirma en Nequi quién la mandó;
+     (1) foto de antes; (2) FREDY la borra del contrato de GABRIEL (Cartera › 🧾 Historial › «🗑️ Eliminar»; va
+     primero porque la base no deja repetir la referencia, mig 203); (3) ANGELA la anota en MANUEL con **fecha
+     3-dic**, la misma referencia, la cuenta Nequi de Yeiner Acosta y el mismo comprobante — el aviso de «quedará
+     como saldo a favor» es lo esperado; (4) en el detalle de MANUEL, «Aplicar a lo que debe»; (5) medir después y
+     la prueba espejo de ZALA. **Debe quedar:** MANUEL debe $205.000 (hoy $325.000), 8 semanas pagadas, $10.000 en
+     la del 14 al 20, acuerdo $245.000 de $258.000, 3 días en mora (hoy 10); GABRIEL debe $2.252.000 (hoy
+     $2.132.000: vuelven la multa de $30.000 y $90.000 de su semana). Cifras sacadas con `repartirPagoV2`.
+  2. 💻 **Mejora 1 (elegida por el dueño el 17-dic): que la nómina cuente la cuota del acuerdo por el día en que el
+     cliente pagó**, no por el orden en que se anotó. Hoy D-087 lo hace solo con la semana: `fechasCubiertas` va por
+     `created_at` y la aplicación de un saldo trae su propia fecha. **Primero medir en toda la flota** cuántas semanas
+     y supervisores cambian, mostrar los números y esperar el OK. Va **antes de cerrar las semanas**, para que no se
+     muevan después de cerradas. Con ella, el arreglo del punto 1 le da a ARIZA los **+$11.250** solos
+     (30-nov +$7.500, 7-dic +$3.750; simulado). Sin ella, la app le da +$3.750 (en la semana del 14-dic) y los
+     **$7.500** restantes van a mano en el desprendible del 30-dic.
+  3. 💻 **Mejora 2 (elegida): aviso al anotar un pago en el contrato viejo de una moto que ya tiene otro cliente**
+     (*«Esta moto hoy la tiene MANUEL; ¿seguro que el pago es de GABRIEL?»*). Hoy hay 5 contratos suspendidos así:
+     RNB18H, DQL71I, IGJ79I, RLZ98H, IGC57I. Plan y dibujo de la pantalla antes de tocar código.
+  4. 🧑 **El cierre de la nómina del 26-oct al 13-dic**, por tandas según el día real de pago: 15-nov (semanas del
+     26-oct y 2-nov), 30-nov (9 y 16-nov), 15-dic (23 y 30-nov); la del 7 al 13-dic se cierra sin pagar y va el 30-dic.
+     🔲 Sin respuesta: ¿un pago registrado por cada día de pago o uno solo por supervisor? (recomendado: uno por
+     día). La foto de antes de cerrar (17-dic, 4:44 p. m.: 0 cierres y 0 pagos en la base) está en el Excel de
+     `Escritorio › Club Moteros - Documentos › 1 Nómina › 2026-12-17 Cierre de nómina 26-oct a 13-dic`, con
+     columnas para lo que dice el papel.
+  - **El reclamo de CARLOS ARIZA, revisado el 17-dic** (11 placas): 10 bien pagadas según las reglas; la IGC57I es la
+    del punto 1. Cuando el cliente de la RMY48H pague los $44.000 que le faltan al acuerdo, a ARIZA le salen de una
+    vez 12 semanas atrasadas ($45.000; simulado). Defecto de texto: el reverso de la RLT68H dice «por adelantado el
+    12 de dic» y fue el 6. Placa por placa: memoria `nomina-revision-16dic-zib64g-y-retenidas`.
+  - Visto de paso, sin revisar: **la RNB18H tiene dos contratos pagando a la vez** (ANDRES PEREZ ROCHA, activo desde
+    el 11-ago; DEIVIS MONZON, suspendido, entrega 3-oct, pagos hasta el 28-nov).
+  - Sin causa todavía: 4 cifras viejas de la nómina se movieron solas entre las 11 a. m. y las 4:44 p. m. del 17-dic
+    (LUMAR 26-oct −$7.500; ARIZA 30-nov −$7.500; WILINTON 30-nov +$7.500 y 7-dic +$7.500).
 - **17-dic: la nómina, lista para cerrar semanas** (D-116, mig 246; revisión pedida el 16-dic, plan aprobado el
   17-dic). (1) Cerrar una semana ya no vuelve a pagar lo confirmado antes del cierre (si se cerraba hoy la del 7 al
   13-dic, la siguiente repetía 41 pagos, $277.500). (2) La ZIB64G se le cuenta a CARLOS ALVAREZ ($48.750 del 2-nov al
@@ -204,7 +244,9 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 
 **⏳ ESPERANDO A FREDY**
 - Nómina (D-116): decir qué semanas se cierran; las fotos o cifras de los papeles ya firmados, para
-  compararlas con la app.
+  compararlas con la app. ¿Un pago registrado por cada día de pago o uno solo por supervisor? (ver AHORA, 18-dic).
+- IGC57I (18-dic, con los encargados): que ANGELA confirme en Nequi quién mandó los $120.000 del 3-dic; borrar el
+  pago del contrato de GABRIEL (solo FREDY puede).
 - Acta de entrega y recibo (D-114, publicada el 15-dic): mandarle al abogado el PDF de muestras (`3 Formatos para
   clientes › 2026-12-15 Muestras de las actas para el abogado`).
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).

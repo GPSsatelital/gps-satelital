@@ -125,6 +125,24 @@ El usuario decide; Claude asesora con criterio experto y voz propia. Esto NO cam
 
 ---
 
+## REGLA DE MEJORAR EL PLAN — OBLIGATORIO SIEMPRE
+*(pedida por el dueño el 17-dic-2026: «siempre que me propongas un plan siempre pregúntate, en que lo puedes mejorar?»)*
+
+Antes de presentarle **cualquier** plan al dueño, hacerse la pregunta **«¿en qué lo puedo mejorar?»** y
+responderla de verdad, no de trámite. Revisar como mínimo:
+- **Riesgos y orden:** ¿qué se rompe si un paso sale antes que otro (la base antes que la app, o al revés)?
+  ¿Qué pasa con lo que ya existe y con quien tenga la app vieja abierta?
+- **Lo que no se midió:** ¿qué estoy suponiendo que podría medir antes de proponerlo?
+- **Puertas que se abren:** si se quita un control, ¿quién podría aprovecharlo y cómo se tapa?
+- **Mensajes:** ¿el funcionario va a ver un error técnico donde debería ver una frase clara?
+- **Pruebas:** ¿cómo se comprueba que quedó bien, en la app y en la base?
+- **Lo más simple:** ¿hay una forma con menos pasos o menos riesgo de lograr lo mismo?
+
+Las mejoras que cambian lo que el dueño pidió se le proponen **aparte, marcadas como mejora**, para que él
+elija; no se meten calladas dentro del plan. Esto no cambia la REGLA DE AUTORIZACIÓN.
+
+---
+
 ## REGLA DE CONTEXT7 — OBLIGATORIO SIEMPRE
 
 Cuando la tarea o pregunta involucre cualquiera de estas librerías: **Supabase** (BD, auth, storage, RLS, realtime, políticas), **React** (hooks, contextos, renders), **TypeScript** (tipos, interfaces, generics) o **Vite** (build, env, PWA) — sugerir explícitamente al usuario:

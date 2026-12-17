@@ -2279,3 +2279,43 @@ para el abogado.
 **Falta:** que el dueño diga si se publica ya o después de que el abogado lea las muestras.
 **Publicada el 15-dic, en la tarde:** el dueño eligió «Publicar ya», antes de que la lea el abogado. Si el abogado pide
 cambios, el texto nuevo vale para las actas que se firmen de ahí en adelante: las ya firmadas no se editan.
+
+### D-115 · 17-dic-2026 · El acta: al entregar la moto firma el cliente o su acompañante; al recogerla no es obligatorio, y con «No había nadie» bastan 5 fotos y se dice dónde estaba
+**De dónde sale:** el dueño, 16-dic: «que solo sea obligatoria la firma al momento de entregarla pero al momento de
+retenerla que no sea obligatorio», porque a veces la traen otras personas o la dejan abandonada. Sobre quién firma al
+entregar: «o el conductor o el acompañante». Para la 6.ª foto eligió «la opción a» (con «No había nadie» bastan 5).
+El 17-dic aprobó el plan con las 6 mejoras («b si con todas») y pidió el ejemplo en gris en la línea nueva.
+**Qué se decidió:**
+1. **Al entregar** (la moto sale: devolverle su moto o prestarle una) solo hay dos opciones: «El cliente firma» o
+   «Firma la acompañante, NOMBRE». La segunda sale solo si el cliente tiene acompañante registrada (nombre de 3 letras
+   o más). Se quitan «se negó», «otra persona» y «no había nadie». Sin una de las dos firmas, la moto no se entrega.
+2. **Al recibir** quedan las 4 opciones de antes (firma / se negó / otra persona / no había nadie).
+3. Cuando firma la acompañante, el acta dice que la recibe ella «en nombre de» el cliente; lleva su nombre y cédula, y
+   la huella que ella dejó al registrarse (`clientes.acompanante_huella_url`). La copia de WhatsApp dice a quién se le
+   entregó.
+4. **«No había nadie»:** la foto «Persona + moto» no hace falta (bastan 5) y es obligatorio escribir «¿Dónde
+   encontraron la moto?», con el ejemplo en gris «Parqueada frente a la tienda de la calle 30, sin nadie, con la llave
+   puesta». Vale en las 4 ventanas que reciben la moto (Recolección, Iniciar liquidación, Devolver la prestada y Motos →
+   Registrar recepción).
+5. La base lo cuida (mig 245): `persona` admite `acompanante`; firma el cliente o la acompañante, nadie más; la
+   acompañante solo aparece firmando y con nombre; y un candado al guardar rechaza la entrega sin firma con la frase
+   «Una moto no se entrega sin la firma del cliente o de su acompañante». La prueba va adentro (7 casos) y se deshace.
+6. Lo de «dónde estaba» lo exige solo la app, no la base: así quien tenga la app vieja abierta no queda trabado.
+**Orden:** primero se corre la 245 y después se publica la app (con la app nueva y la base vieja, la firma de la
+acompañante fallaría al guardar).
+**Lo medido antes (17-dic):** 4 actas en total, una de entrega y firmada; ninguna entrega sin firma. De 318 clientes
+activos, 280 tienen acompañante (192 con huella); los 38 que no, solo ven «El cliente firma».
+**Lo que no cambia:** las actas ya guardadas, el recibo (sus 4 opciones), las 6 fotos de las ventanas de entrega, las
+funciones de la 216 (`acta_vehiculo_nace`, `_no_se_cambia`, `_no_se_borra`) y los permisos.
+**Lo que se ve distinto:** al entregar salen 1 o 2 opciones en vez de 4; al cambiar de opción se borra la firma ya
+dibujada (también al recibir: si pasa de «firma» a «se negó» y vuelve, hay que firmar otra vez); con «No había nadie»
+sale la línea de «dónde» y la etiqueta dice «5 fotos»; el texto del acta va en la versión 2.
+**Falta:** que el abogado lea el párrafo de la acompañante y el de «dónde la encontraron» (son nuevos; las muestras
+del 15-dic no los tienen). El instructivo del equipo ya dice la regla nueva (páginas 3, 4 y 6).
+**Dónde vive:** `opcionesDeFirma()`, `faltaParaGuardar()`, `textoActa()` y `filaNuevaActa()` en
+`src/utils/actaVehiculo.ts`; `fotosQueFaltan()` en `FotosAngulos.tsx`; `SeccionActa.tsx`; `useActaVehiculo.ts`;
+`245_acta_firma_al_entregar.sql`.
+**Corrida y publicada el 17-dic:** el dueño corrió la 245 a las 11:16 a. m. (la pantalla de Supabase mostró después un
+error del traductor de Chrome, pero la migración quedó anotada y su prueba de adentro pasó); la app se publicó
+enseguida. Un minuto antes, WILINTON MORA (SUBADMIN) hizo el acta N.º 5 con la app de antes: vuelta de una moto
+prestada con «No había nadie», con PDF y ubicación. Es la primera acta de un SUBADMIN.

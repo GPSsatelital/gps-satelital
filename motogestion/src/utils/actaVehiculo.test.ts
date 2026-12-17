@@ -148,13 +148,21 @@ describe("acta — desde cuándo la tenía el cliente", () => {
 describe("acta — quién estuvo y si firmó", () => {
   it("cada forma dice quién estuvo y si firmó", () => {
     expect(personaDeFirma("firma")).toEqual({ persona: "cliente", firmo: true });
+    expect(personaDeFirma("acompanante")).toEqual({ persona: "acompanante", firmo: true });
     expect(personaDeFirma("se_nego")).toEqual({ persona: "cliente", firmo: false });
     expect(personaDeFirma("otra")).toEqual({ persona: "otra", firmo: false });
     expect(personaDeFirma("nadie")).toEqual({ persona: "nadie", firmo: false });
   });
-  it("«No había nadie» solo existe cuando la moto vuelve", () => {
-    expect(opcionesDeFirma("entrega").map(o => o.forma)).toEqual(["firma", "se_nego", "otra"]);
+  it("al ENTREGAR solo firma el cliente o su acompañante registrada (D-115)", () => {
+    expect(opcionesDeFirma("entrega").map(o => o.forma)).toEqual(["firma"]);
+    expect(opcionesDeFirma("entrega", "  ").map(o => o.forma)).toEqual(["firma"]);
+    const conElla = opcionesDeFirma("entrega", " Maria Gomez ");
+    expect(conElla.map(o => o.forma)).toEqual(["firma", "acompanante"]);
+    expect(conElla[1].label).toBe("Firma la acompañante, MARIA GOMEZ");
+  });
+  it("al RECIBIR siguen las 4 de antes, y la acompañante no aparece", () => {
     expect(opcionesDeFirma("recibe").map(o => o.forma)).toEqual(["firma", "se_nego", "otra", "nadie"]);
+    expect(opcionesDeFirma("recibe", "Maria Gomez").map(o => o.forma)).toEqual(["firma", "se_nego", "otra", "nadie"]);
   });
   it("no deja guardar lo que la base va a rechazar", () => {
     expect(faltaParaGuardar({ sentido: "recibe", forma: null, firma: null, personaNombre: null })).not.toBeNull();
@@ -162,10 +170,24 @@ describe("acta — quién estuvo y si firmó", () => {
     expect(faltaParaGuardar({ sentido: "recibe", forma: "otra", firma: null, personaNombre: "Al" })).toContain("nombre");
     expect(faltaParaGuardar({ sentido: "entrega", forma: "nadie", firma: null, personaNombre: null })).not.toBeNull();
   });
+  it("una moto no se entrega sin la firma del cliente o de su acompañante (D-115)", () => {
+    const sinFirma = "Al entregar la moto firma el cliente o su acompañante.";
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "se_nego", firma: null, personaNombre: null })).toBe(sinFirma);
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "otra", firma: null, personaNombre: "Pedro Gomez" })).toBe(sinFirma);
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "nadie", firma: null, personaNombre: null })).toBe(sinFirma);
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "firma", firma: null, personaNombre: null })).toBe("Falta la firma del cliente.");
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "acompanante", firma: null, personaNombre: null })).toBe("Falta la firma de la acompañante.");
+  });
+  it("con «No había nadie» hay que decir dónde encontraron la moto (D-115)", () => {
+    expect(faltaParaGuardar({ sentido: "recibe", forma: "nadie", firma: null, personaNombre: null })).toBe("Escriba dónde encontraron la moto.");
+    expect(faltaParaGuardar({ sentido: "recibe", forma: "nadie", firma: null, personaNombre: null, dondeEstaba: "  ahí " })).toBe("Escriba dónde encontraron la moto.");
+  });
   it("deja guardar lo que está completo", () => {
     expect(faltaParaGuardar({ sentido: "recibe", forma: "firma", firma: "data:image/png;base64,AAA", personaNombre: null })).toBeNull();
-    expect(faltaParaGuardar({ sentido: "recibe", forma: "nadie", firma: null, personaNombre: null })).toBeNull();
-    expect(faltaParaGuardar({ sentido: "entrega", forma: "otra", firma: null, personaNombre: "Pedro Gomez" })).toBeNull();
+    expect(faltaParaGuardar({ sentido: "recibe", forma: "nadie", firma: null, personaNombre: null, dondeEstaba: "Frente a la tienda de la calle 30" })).toBeNull();
+    expect(faltaParaGuardar({ sentido: "recibe", forma: "otra", firma: null, personaNombre: "Pedro Gomez" })).toBeNull();
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "firma", firma: "data:image/png;base64,AAA", personaNombre: null })).toBeNull();
+    expect(faltaParaGuardar({ sentido: "entrega", forma: "acompanante", firma: "data:image/png;base64,AAA", personaNombre: null })).toBeNull();
   });
 });
 
@@ -257,6 +279,8 @@ describe("acta — el texto que se firma", () => {
       base, { ...base, hora: null }, { ...base, desde: null, firmo: false },
       { ...base, sentido: "entrega", motivo: "prestamo_entrega", valorDiaPrestamo: 27000 },
       { ...base, persona: "otra", firmo: false, personaNombre: "Pedro" }, { ...base, persona: "nadie", firmo: false },
+      { ...base, persona: "nadie", firmo: false, dondeEstaba: "En la esquina" },
+      { ...base, sentido: "entrega", motivo: "devolucion_cliente", persona: "acompanante", personaNombre: "Maria" },
     ];
     const todo = variantes.map(v => JSON.stringify(textoActa(v))).join(" ");
     expect(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/u.test(todo)).toBe(false);
@@ -365,7 +389,9 @@ describe("acta — la fila que se guarda respeta los candados de la base (mig 21
     expect(f.firma_url).toContain("firma.png");
     expect(f.huella_url).toContain("huella.png");
     expect(f.tenencia_desde).toBe("2026-07-02T00:00:00-05:00");
-    expect(f.detalle.version).toBe(1);
+    expect(f.detalle.version).toBe(2);
+    expect(f.detalle).not.toHaveProperty("acompanante");
+    expect(f.detalle).not.toHaveProperty("dondeEstaba");
     expect(f.detalle.pertenencias).toBeNull();
     expect(f).not.toHaveProperty("numero");
     expect(f).not.toHaveProperty("codigo");
@@ -398,6 +424,76 @@ describe("acta — la fila que se guarda respeta los candados de la base (mig 21
   it("no deja armar una fila a medias", () => {
     expect(() => filaNuevaActa(datosNueva({ borrador: { ...completo, forma: null } }))).toThrow();
     expect(() => filaNuevaActa(datosNueva({ firmaUrl: null }))).toThrow();
+  });
+});
+
+describe("acta — firma la acompañante al entregar (D-115, mig 245)", () => {
+  const acompanante = { nombre: "  Maria Gomez ", cedula: " 7654321 ", huellaUrl: "https://x/storage/v1/object/public/documentos/huella-ella.png" };
+  const entregaElla = (cambios: Partial<DatosNuevaActa> = {}) => datosNueva({
+    sentido: "entrega", motivo: "devolucion_cliente", acompanante, borrador: { ...completo, forma: "acompanante" }, ...cambios,
+  });
+  it("la fila lleva su nombre, su firma y SU huella; su nombre y su cédula quedan congelados", () => {
+    const f = filaNuevaActa(entregaElla());
+    expect(f).toMatchObject({ persona: "acompanante", firmo: true, persona_nombre: "Maria Gomez" });
+    expect(f.firma_url).toContain("firma.png");
+    expect(f.huella_url).toContain("huella-ella.png");
+    expect(f.detalle.acompanante).toEqual({ nombre: "Maria Gomez", cedula: "7654321" });
+    expect(f.detalle.cliente.nombre).toBe("Juan Perez");
+  });
+  it("sin huella de ella, firma igual y la huella queda vacía (no se usa la del cliente)", () => {
+    expect(filaNuevaActa(entregaElla({ acompanante: { ...acompanante, huellaUrl: null } })).huella_url).toBeNull();
+  });
+  it("si el cliente no tiene acompañante registrada, no se arma la fila", () => {
+    expect(() => filaNuevaActa(entregaElla({ acompanante: null }))).toThrow("acompañante");
+    expect(() => filaNuevaActa(entregaElla({ firmaUrl: null }))).toThrow("acompañante");
+  });
+  it("la lista de actas dice que firmó la acompañante", () => {
+    expect(etiquetaFirmaActa({ firmo: true, persona: "acompanante", anulada_at: null })).toEqual({ texto: "Firmó la acompañante", tono: "ok" });
+  });
+  it("el texto dice quién la recibe y que firma en nombre del cliente", () => {
+    const t = textoActa({
+      sentido: "entrega", motivo: "devolucion_cliente", cliente: "Juan Perez", placa: "XYZ12H", folioContrato: "AB12CD34",
+      persona: "acompanante", firmo: true, personaNombre: "Maria Gomez", tieneHuella: true, funcionario: "Brandon Rojas", hora: "2026-11-01T20:00:00Z",
+    });
+    expect(t.quienEstuvo).toBe("La recibe MARIA GOMEZ, la acompañante registrada del arrendatario, en nombre de JUAN PEREZ.");
+    expect(t.firmaCliente).toBe(
+      "Firma MARIA GOMEZ en la pantalla, como acompañante y en nombre de JUAN PEREZ. La huella es la que ella dejó al registrarse en la empresa.",
+    );
+    expect(t.tenencia).toContain("bajo la tenencia y la responsabilidad de JUAN PEREZ");
+  });
+  it("la copia por WhatsApp dice a quién se le entregó", () => {
+    const w = textoCopiaWhatsApp({
+      saludo: "Juan", numero: 46, codigo: "0000-0000", placa: "XYZ12H", sentido: "entrega", hora: "2026-11-07T17:06:25Z", km: 12430,
+      acompanante: "Maria Gomez",
+    });
+    expect(w).toContain("Le entregamos la moto a MARIA GOMEZ, su acompañante, el 7/11/2026 a las 12:06 p. m., con 12.430 km.");
+  });
+  it("el tiquete lo dice también", () => {
+    const f = filaNuevaActa(entregaElla());
+    const t = tiqueteDelActa({
+      ...f, numero: 46, codigo: "0000-0000", created_at: "2026-11-07T20:40:00Z", tenencia_desde: "2026-11-07T20:40:00Z", tenencia_hasta: null,
+      anulada_at: null, motivo_anulacion: null,
+    });
+    expect(t.lineas).toContainEqual({ label: "La recibió", valor: "MARIA GOMEZ (acompañante)" });
+  });
+});
+
+describe("acta — la moto abandonada: «No había nadie» (D-115)", () => {
+  it("se guarda dónde la encontraron, y sin firma ni huella", () => {
+    const f = filaNuevaActa(datosNueva({ borrador: { ...completo, forma: "nadie", dondeEstaba: "  Frente a la tienda de la calle 30 " } }));
+    expect(f).toMatchObject({ persona: "nadie", firmo: false, firma_url: null, huella_url: null, persona_nombre: null });
+    expect(f.detalle.dondeEstaba).toBe("Frente a la tienda de la calle 30");
+  });
+  it("el texto lo dice, con un solo punto al final", () => {
+    const base: DatosTextoActa = {
+      sentido: "recibe", motivo: "retencion_mora", cliente: "Juan Perez", placa: "XYZ12H", persona: "nadie", firmo: false,
+      funcionario: "Brandon Rojas", hora: "2026-11-01T20:00:00Z",
+    };
+    expect(textoActa({ ...base, dondeEstaba: "Frente a la tienda de la calle 30" }).quienEstuvo)
+      .toBe("Al recibirla no había nadie con la moto. Dónde la encontraron: Frente a la tienda de la calle 30.");
+    expect(textoActa({ ...base, dondeEstaba: "En el parqueadero." }).quienEstuvo).not.toContain("..");
+    // Las actas de antes no tienen el dato: el papel queda como estaba.
+    expect(textoActa(base).quienEstuvo).toBe("Al recibirla no había nadie con la moto.");
   });
 });
 

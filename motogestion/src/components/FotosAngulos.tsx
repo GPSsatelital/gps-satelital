@@ -19,6 +19,14 @@ export const ANGULOS_FOTO: { key: AnguloFoto; label: string }[] = [
   { key: "persona", label: "Persona + moto" },
 ];
 
+/**
+ * Las fotos que faltan para guardar. Con «No había nadie» (la moto abandonada) la de la persona no se
+ * puede tomar: bastan las 5 de la moto (decisión del dueño, 17-dic, D-115).
+ */
+export function fotosQueFaltan(fotos: Partial<Record<AnguloFoto, string>>, sinPersona: boolean) {
+  return ANGULOS_FOTO.filter(a => !fotos[a.key] && !(sinPersona && a.key === "persona"));
+}
+
 export function IconoAngulo({ angulo }: { angulo: AnguloFoto }) {
   // La persona lleva su propio glifo (persona junto a la moto), no la flecha de ángulo.
   if (angulo === "persona") {
@@ -66,9 +74,12 @@ export function IconoAngulo({ angulo }: { angulo: AnguloFoto }) {
 export function GridFotosAngulos({
   fotos,
   onChange,
+  sinPersona = false,
 }: {
   fotos: Partial<Record<AnguloFoto, string>>;
   onChange: (f: Partial<Record<AnguloFoto, string>>) => void;
+  /** «No había nadie»: la foto de la persona no hace falta. */
+  sinPersona?: boolean;
 }) {
   function leer(key: AnguloFoto, file: File | undefined) {
     if (!file) return;
@@ -96,7 +107,9 @@ export function GridFotosAngulos({
                 <IconoAngulo angulo={key} />
               </div>
             )}
-            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted2)", marginTop: 4, marginBottom: 6 }}>{label}</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted2)", marginTop: 4, marginBottom: 6 }}>
+              {label}{sinPersona && key === "persona" && !dataUrl && <div style={{ fontWeight: 500 }}>(no hace falta)</div>}
+            </div>
             {!dataUrl && (
               <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
                 <label style={{ cursor: "pointer", fontSize: 14, padding: "4px 6px", borderRadius: 6, background: "var(--accent)" }} title="Cámara">

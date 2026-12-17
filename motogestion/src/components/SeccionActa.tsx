@@ -116,9 +116,12 @@ export default function SeccionActa({ acta, km, preguntaQuien }: Props) {
   const listaAntes = antes?.lista ?? null;
   const forma = borrador.forma;
   const { persona, firmo } = personaDeFirma(forma ?? "firma");
+  const acompanante = cliente.acompanante;
+  const firmaElla = forma === "acompanante";
   const texto = textoActa({
     sentido, motivo: acta.motivo, cliente: cliente.nombre, placa: moto.placa, folioContrato: acta.folioContrato,
-    persona, firmo, personaNombre: borrador.personaNombre, tieneHuella: !!huella.url, funcionario: acta.funcionario,
+    persona, firmo, personaNombre: firmaElla ? acompanante?.nombre ?? null : borrador.personaNombre,
+    tieneHuella: !!huella.url, dondeEstaba: borrador.dondeEstaba, funcionario: acta.funcionario,
     hora: null, desde: recibe ? (antes ? { fecha: antes.fecha, soloFecha: antes.soloFecha } : null) : undefined,
     valorDiaPrestamo: acta.valorDiaPrestamo,
   });
@@ -223,19 +226,40 @@ export default function SeccionActa({ acta, km, preguntaQuien }: Props) {
       {/* 4. Quién estuvo y la firma */}
       <div style={{ minWidth: 0 }}>
         <div style={labelStyle}>{preguntaQuien}</div>
+        {!recibe && (
+          <div style={{ fontSize: 12, color: "var(--muted2)", lineHeight: 1.5, marginBottom: 8 }}>
+            {acompanante
+              ? "Firma el cliente o su acompañante. Sin una de las dos firmas, la moto no se entrega."
+              : "Firma el cliente: no tiene acompañante registrada. Sin su firma, la moto no se entrega."}
+          </div>
+        )}
         <div style={{ display: "grid", gap: 8 }}>
-          {opcionesDeFirma(sentido).map(o => (
-            <button key={o.forma} type="button" aria-pressed={forma === o.forma} onClick={() => acta.cambiar({ forma: o.forma })} style={opcion(forma === o.forma)}>
+          {opcionesDeFirma(sentido, acompanante?.nombre).map(o => (
+            <button
+              key={o.forma}
+              type="button"
+              aria-pressed={forma === o.forma}
+              // Al cambiar de opción se borra la firma hecha: la del cliente no puede quedar como la de la acompañante.
+              onClick={() => acta.cambiar(o.forma === forma ? { forma: o.forma } : { forma: o.forma, firma: null })}
+              style={opcion(forma === o.forma)}
+            >
               <div style={tituloOpcion}>{o.label}</div>
             </button>
           ))}
         </div>
       </div>
 
-      {forma === "firma" && (
+      {(forma === "firma" || firmaElla) && (
         <div style={{ display: "grid", gap: 8, minWidth: 0 }}>
           <div>
-            <CanvasFirma label="Firma del cliente" modal opcional={false} valorInicial={borrador.firma} onChange={d => acta.cambiar({ firma: d })} />
+            <CanvasFirma
+              key={forma}
+              label={firmaElla ? "Firma de la acompañante" : "Firma del cliente"}
+              modal
+              opcional={false}
+              valorInicial={borrador.firma}
+              onChange={d => acta.cambiar({ firma: d })}
+            />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
             {huella.estado === "lista" && huella.dataUrl && <img src={huella.dataUrl} alt="Huella del registro" style={miniHuella} />}
@@ -243,10 +267,30 @@ export default function SeccionActa({ acta, km, preguntaQuien }: Props) {
             {huella.estado === "cargando" && <div aria-hidden style={{ ...miniHuella, background: "var(--soft2)" }} />}
             <div style={{ minWidth: 0, fontSize: 12, color: "var(--muted2)", lineHeight: 1.5 }}>
               {huella.estado === "cargando" && "Cargando la huella del registro..."}
-              {huella.estado === "lista" && "Huella: la que dejó al registrarse en la empresa. Va impresa al lado de la firma."}
-              {huella.estado === "sin_huella" && "No tiene huella registrada. El acta lo dice así."}
+              {huella.estado === "lista" && (firmaElla
+                ? "Huella: la que dejó la acompañante al registrarse. Va impresa al lado de su firma."
+                : "Huella: la que dejó al registrarse en la empresa. Va impresa al lado de la firma.")}
+              {huella.estado === "sin_huella" && (firmaElla
+                ? "La acompañante no tiene huella registrada. El acta lo dice así."
+                : "No tiene huella registrada. El acta lo dice así.")}
               {huella.estado === "no_cargo" && "Tiene huella registrada, pero no cargó. El acta se guarda igual y el PDF se arma cuando vuelva la señal."}
             </div>
+          </div>
+        </div>
+      )}
+
+      {forma === "nadie" && (
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor="acta-donde-estaba" style={{ ...labelStyle, display: "block" }}>¿Dónde encontraron la moto?</label>
+          <textarea
+            id="acta-donde-estaba"
+            value={borrador.dondeEstaba}
+            onChange={e => acta.cambiar({ dondeEstaba: e.target.value })}
+            placeholder="Ejemplo: parqueada frente a la tienda de la calle 30, sin nadie, con la llave puesta"
+            style={{ ...inputStyle, resize: "vertical", minHeight: 50 }}
+          />
+          <div style={{ fontSize: 12, color: "var(--muted2)", marginTop: 4, lineHeight: 1.5 }}>
+            Las fotos: bastan las 5 de la moto. La de «Persona + moto» no hace falta.
           </div>
         </div>
       )}
@@ -266,7 +310,7 @@ export default function SeccionActa({ acta, km, preguntaQuien }: Props) {
         </div>
       )}
 
-      {forma && forma !== "firma" && (
+      {forma && forma !== "firma" && !firmaElla && (
         <div style={{ fontSize: 12, color: "var(--muted2)", background: "var(--soft2)", borderRadius: 10, padding: "8px 12px", lineHeight: 1.5 }}>
           {texto.firmaCliente}
         </div>

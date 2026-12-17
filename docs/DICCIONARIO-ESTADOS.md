@@ -263,8 +263,9 @@ Una por cada vez que la moto cambia de manos fuera del asistente del contrato. C
 |---|---|---|
 | `sentido` | `recibe` / `entrega` | `recibe` = la moto vuelve a la empresa · `entrega` = sale hacia el cliente |
 | `motivo` | vuelve: `retencion_mora` / `entrega_voluntaria` / `liquidacion` / `prestamo_devolucion` · sale: `devolucion_cliente` / `prestamo_entrega` · `otro` | Por qué cambió de manos. `devolucion_cliente` = se le devolvió su moto después de una recolección (su recepción dice `otro`) |
-| `persona` | `cliente` / `otra` / `nadie` | Quién estuvo en el cambio de manos. Si no fue el cliente, firma solo la empresa, con las fotos |
-| `firmo` | sí / no | `no` con `persona = cliente` = **se negó a firmar** |
+| `persona` | `cliente` / `acompanante` / `otra` / `nadie` | Quién estuvo en el cambio de manos. `acompanante` (D-115, mig 245) = la acompañante registrada del cliente firmó en su nombre: su nombre queda en `persona_nombre` y su cédula en `detalle.acompanante`. Con `otra` o `nadie` firma solo la empresa, con las fotos. **Cuando la moto sale (`entrega`) solo vale `cliente` o `acompanante`, y firmando**: la base no guarda una entrega sin firma |
+| `firmo` | sí / no | `no` con `persona = cliente` = **se negó a firmar** (solo al recibir). `acompanante` siempre firmó |
+| `detalle.dondeEstaba` | texto / vacío | Con `persona = nadie`: dónde encontraron la moto (D-115; la app lo exige desde la versión 2 del texto). Ese día bastan 5 fotos: la de «Persona + moto» no hace falta. Vacío en las de antes |
 | `tenencia_desde` → `tenencia_hasta` | fecha y hora | El tiempo en que el cliente respondía por la moto. La hora del cambio de manos la pone la base, no el celular |
 | `anulada_at` | vacío / fecha | Anulada = tenía un error: sigue a la vista y se hizo otra. Solo ADMIN o ADMIN_PRINCIPAL, con motivo |
 | `codigo` | `XXXX-XXXX` | Código de verificación: sale de los datos del acta y va impreso en el papel y en el tiquete |

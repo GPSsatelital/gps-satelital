@@ -50,6 +50,8 @@ type ClienteActa = {
   telefono: string | null;
   whatsapp: string | null;
   huellaUrl: string | null;
+  /** La acompañante registrada: al entregar la moto puede firmar ella en nombre del cliente (D-115). */
+  acompanante: { nombre: string; cedula: string | null; huellaUrl: string | null } | null;
 };
 
 type DatosActa = {
@@ -123,15 +125,16 @@ export async function armarYSubirPdfActa(
   if (acta.pdf_url) return { acta, aviso: null };
   const sinPdf = (motivoTexto: string) => ({ acta, aviso: `El acta quedó guardada, pero el PDF no se armó: ${motivoTexto}` });
 
+  const deQuien = acta.persona === "acompanante" ? "de la acompañante" : "del cliente";
   const firma = acta.firmo
     ? (local?.firma ?? (acta.firma_url ? await urlADataUrl(acta.firma_url) : null))
     : null;
-  if (acta.firmo && !firma) return sinPdf("no cargó la firma del cliente. Toque «Generar el PDF» cuando haya señal.");
+  if (acta.firmo && !firma) return sinPdf(`no cargó la firma ${deQuien}. Toque «Generar el PDF» cuando haya señal.`);
 
   let huella: string | null = null;
   if (acta.firmo && acta.huella_url) {
     huella = (huellaLista && acta.huella_url === huellaLista.url ? huellaLista.dataUrl : null) ?? await urlADataUrl(acta.huella_url);
-    if (!huella) return sinPdf("no cargó la huella del cliente. Toque «Generar el PDF» cuando haya señal.");
+    if (!huella) return sinPdf(`no cargó la huella ${deQuien}. Toque «Generar el PDF» cuando haya señal.`);
   }
 
   const fotos = await Promise.all(acta.detalle.fotos.map(async f => {
@@ -185,7 +188,9 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
       const sinFila = Promise.resolve({ data: null, error: null });
       const [cli, mot, con, rec, act] = await Promise.all([
         clienteId
-          ? supabase.from("clientes").select("nombre, cedula, telefono, whatsapp, autorizacion_datos_huella_url").eq("id", clienteId).maybeSingle()
+          ? supabase.from("clientes")
+              .select("nombre, cedula, telefono, whatsapp, autorizacion_datos_huella_url, acompanante_nombre, acompanante_cedula, acompanante_huella_url")
+              .eq("id", clienteId).maybeSingle()
           : sinFila,
         supabase.from("motos").select("placa, marca, modelo, color, grupo, kilometraje_inicial").eq("id", motoId).maybeSingle(),
         contratoId ? supabase.from("contratos").select("moto_id, fecha_entrega").eq("id", contratoId).maybeSingle() : sinFila,
@@ -199,12 +204,20 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
       if (!vivo) return;
       const fallo = [cli, mot, con, rec, act].find(r => r.error)?.error;
       if (fallo) { setErrorCarga(`No se pudieron traer los datos del acta: ${fallo.message}`); return; }
-      const c = cli.data as { nombre: string; cedula: string | null; telefono: string | null; whatsapp: string | null; autorizacion_datos_huella_url: string | null } | null;
+      const c = cli.data as {
+        nombre: string; cedula: string | null; telefono: string | null; whatsapp: string | null; autorizacion_datos_huella_url: string | null;
+        acompanante_nombre: string | null; acompanante_cedula: string | null; acompanante_huella_url: string | null;
+      } | null;
       const m = mot.data as { placa: string; marca: string | null; modelo: string | null; color: string | null; grupo: string | null; kilometraje_inicial: number | null } | null;
       if (!c) { setErrorCarga("No se encontró el cliente de esta moto. Sin él no se puede hacer el acta."); return; }
       if (!m) { setErrorCarga("No se encontró la moto. Sin ella no se puede hacer el acta."); return; }
       setDatos({
-        cliente: { nombre: c.nombre, cedula: c.cedula, telefono: c.telefono, whatsapp: c.whatsapp, huellaUrl: c.autorizacion_datos_huella_url },
+        cliente: {
+          nombre: c.nombre, cedula: c.cedula, telefono: c.telefono, whatsapp: c.whatsapp, huellaUrl: c.autorizacion_datos_huella_url,
+          acompanante: (c.acompanante_nombre ?? "").trim().length >= 3
+            ? { nombre: c.acompanante_nombre!.trim(), cedula: c.acompanante_cedula, huellaUrl: c.acompanante_huella_url }
+            : null,
+        },
         moto: { placa: m.placa, marca: m.marca, modelo: m.modelo, color: m.color, grupo: m.grupo },
         kmEntregaContrato: m.kilometraje_inicial ?? null,
         contrato: (con.data as DatosActa["contrato"]) ?? null,
@@ -216,23 +229,6 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
   }, [motoId, clienteId, contratoId, intentoCarga]);
 
   const recargar = useCallback(() => setIntentoCarga(n => n + 1), []);
-
-  // ── La huella del registro, como dataURL para el PDF ─────────────────────────────────────────
-  const huellaUrl = datos?.cliente.huellaUrl ?? null;
-  const [huellaDataUrl, setHuellaDataUrl] = useState<string | null>(null);
-  const [estadoHuella, setEstadoHuella] = useState<EstadoHuella>("cargando");
-  useEffect(() => {
-    if (!datos) { setEstadoHuella("cargando"); return; }
-    if (!huellaUrl) { setHuellaDataUrl(null); setEstadoHuella("sin_huella"); return; }
-    let vivo = true;
-    setEstadoHuella("cargando");
-    urlADataUrl(huellaUrl).then(d => {
-      if (!vivo) return;
-      setHuellaDataUrl(d);
-      setEstadoHuella(d ? "lista" : "no_cargo");
-    });
-    return () => { vivo = false; };
-  }, [datos, huellaUrl]);
 
   // ── La vez anterior ──────────────────────────────────────────────────────────────────────────
   const vez = useMemo((): { antes: VezAnterior | null; avisoDesde: string | null } | null => {
@@ -256,6 +252,25 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
   const cambiar = useCallback((parte: Partial<Omit<BorradorActa, "lista">>) => {
     setBorrador(b => ({ ...b, ...parte }));
   }, []);
+
+  // ── La huella del registro de quien firma, como dataURL para el PDF ──────────────────────────
+  // Es la del cliente, o la de la acompañante cuando firma ella (D-115).
+  const firmaAcompanante = borrador.forma === "acompanante";
+  const huellaUrl = (firmaAcompanante ? datos?.cliente.acompanante?.huellaUrl : datos?.cliente.huellaUrl) ?? null;
+  const [huellaDataUrl, setHuellaDataUrl] = useState<string | null>(null);
+  const [estadoHuella, setEstadoHuella] = useState<EstadoHuella>("cargando");
+  useEffect(() => {
+    if (!datos) { setEstadoHuella("cargando"); return; }
+    if (!huellaUrl) { setHuellaDataUrl(null); setEstadoHuella("sin_huella"); return; }
+    let vivo = true;
+    setEstadoHuella("cargando");
+    urlADataUrl(huellaUrl).then(d => {
+      if (!vivo) return;
+      setHuellaDataUrl(d);
+      setEstadoHuella(d ? "lista" : "no_cargo");
+    });
+    return () => { vivo = false; };
+  }, [datos, huellaUrl]);
 
   const ubicacion = useUbicacionTelefono(activa);
   const listo = !!datos && !!vez;
@@ -309,13 +324,16 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
 
       // 1. La firma, una sola vez por trazo: el reintento reusa la que ya subió.
       let firmaUrl: string | null = null;
-      if (borrador.forma === "firma" && borrador.firma) {
+      if ((borrador.forma === "firma" || borrador.forma === "acompanante") && borrador.firma) {
         if (firmaSubida.current?.dataUrl === borrador.firma) {
           firmaUrl = firmaSubida.current.url;
         } else {
           const blob = await (await fetch(borrador.firma)).blob();
           const subida = await subirArchivo(`actas/${id}/${Date.now()}-firma.png`, blob, "image/png");
-          if (!subida.url) { setErrorGuardar(`No se pudo subir la firma del cliente: ${subida.error}`); return null; }
+          if (!subida.url) {
+            setErrorGuardar(`No se pudo subir la firma ${borrador.forma === "acompanante" ? "de la acompañante" : "del cliente"}: ${subida.error}`);
+            return null;
+          }
           firmaUrl = subida.url;
           firmaSubida.current = { dataUrl: borrador.firma, url: subida.url };
         }
@@ -324,7 +342,7 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
       // 2. La fila. Si falla, puede ser que un intento anterior sí haya quedado: se busca antes de rendirse.
       const fila = filaNuevaActa({
         id, sentido, motivo, recepcionId: p.recepcionId, motoId, contratoId, clienteId,
-        borrador, firmaUrl, huellaRegistroUrl: datos.cliente.huellaUrl, km: p.km,
+        borrador, firmaUrl, huellaRegistroUrl: datos.cliente.huellaUrl, acompanante: datos.cliente.acompanante, km: p.km,
         antes: vez.antes, avisoDesde: vez.avisoDesde, ubicacion: ubicacion.ubicacion,
         cliente: { nombre: datos.cliente.nombre, cedula: datos.cliente.cedula, telefono: datos.cliente.telefono },
         moto: datos.moto, folioContrato, funcionario, estado: p.estado,
@@ -403,6 +421,8 @@ export function useActaVehiculo(ventana: VentanaActa | null) {
     huella: { url: huellaUrl, dataUrl: huellaDataUrl, estado: estadoHuella },
     ubicacion,
     borrador, cambiarLista, cambiar,
+    /** «No había nadie»: la foto de la persona no hace falta, bastan 5 (D-115). */
+    sinFotoDePersona: activa && borrador.forma === "nadie",
     falta,
     guardar, reintentar, generarPdf,
     guardada, errorGuardar, avisoPdf, guardando, generandoPdf,

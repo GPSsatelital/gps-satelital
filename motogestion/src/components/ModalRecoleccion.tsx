@@ -9,7 +9,7 @@ import { useGestiones } from "../hooks/useGestiones";
 import { useAuth } from "../contexts/AuthContext";
 import { inputStyle, labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
 import MoneyInput from "./MoneyInput";
-import { ANGULOS_FOTO, IconoAngulo, type AnguloFoto } from "./FotosAngulos";
+import { ANGULOS_FOTO, IconoAngulo, fotosQueFaltan, type AnguloFoto } from "./FotosAngulos";
 import { useActaVehiculo, type FotoActa } from "../hooks/useActaVehiculo";
 import SeccionActa from "./SeccionActa";
 import CopiaActa from "./CopiaActa";
@@ -95,7 +95,7 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
     if (guardando) return;
     if (!profile) { setError("Sesión no válida."); return; }
     if (motoId && acta.falta) { setError(acta.falta); return; }
-    const faltantes = ANGULOS_FOTO.filter(a => !fotosAngulos[a.key]);
+    const faltantes = fotosQueFaltan(fotosAngulos, acta.sinFotoDePersona);
     if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
     setError(null);
     setGuardando(true);
@@ -247,7 +247,9 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
         </div>
 
         <div>
-          <div style={labelStyle}>Fotos del estado de la moto (6 obligatorias — la última con la persona que entrega)</div>
+          <div style={labelStyle}>{acta.sinFotoDePersona
+            ? "Fotos del estado de la moto (5 obligatorias — no había nadie: la de la persona no hace falta)"
+            : "Fotos del estado de la moto (6 obligatorias — la última con la persona que entrega)"}</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: 8 }}>
             {ANGULOS_FOTO.map(({ key, label }) => {
               const dataUrl = fotosAngulos[key];
@@ -267,7 +269,9 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
                       <IconoAngulo angulo={key} />
                     </div>
                   )}
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted2)", marginTop: 4, marginBottom: 6 }}>{label}</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted2)", marginTop: 4, marginBottom: 6 }}>
+                    {label}{acta.sinFotoDePersona && key === "persona" && !dataUrl && <div style={{ fontWeight: 500 }}>(no hace falta)</div>}
+                  </div>
                   {!dataUrl && (
                     <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
                       <label style={{ cursor: "pointer", fontSize: 14, padding: "4px 6px", borderRadius: 6, background: "var(--accent)" }} title="Cámara">

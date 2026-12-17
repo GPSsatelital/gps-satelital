@@ -14,7 +14,7 @@ import { MULTA_RECOLECCION } from "../utils/inmovilizacion";
 import { useAuth } from "../contexts/AuthContext";
 import { inputStyle, labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
 import MoneyInput from "./MoneyInput";
-import { ANGULOS_FOTO, GridFotosAngulos, type AnguloFoto } from "./FotosAngulos";
+import { ANGULOS_FOTO, GridFotosAngulos, fotosQueFaltan, type AnguloFoto } from "./FotosAngulos";
 import { useActaVehiculo, type FotoActa, type PedidoActa } from "../hooks/useActaVehiculo";
 import SeccionActa from "./SeccionActa";
 import CopiaActa from "./CopiaActa";
@@ -168,7 +168,7 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
     if (!profile) { setError("Sesión no válida."); return; }
     if (necesitaRecepcion && acta.falta) { setError(acta.falta); return; }
     if (necesitaRecepcion) {
-      const faltantes = ANGULOS_FOTO.filter(a => !fotos[a.key]);
+      const faltantes = fotosQueFaltan(fotos, acta.sinFotoDePersona);
       if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
     }
     setError(null);
@@ -350,8 +350,10 @@ export default function ModalIniciarLiquidacion({ contratoId, clienteId, cliente
             </div>
 
             <div>
-              <div style={labelStyle}>Fotos del estado de la moto (6 obligatorias — la última con la persona que entrega)</div>
-              <GridFotosAngulos fotos={fotos} onChange={setFotos} />
+              <div style={labelStyle}>{acta.sinFotoDePersona
+                ? "Fotos del estado de la moto (5 obligatorias — no había nadie: la de la persona no hace falta)"
+                : "Fotos del estado de la moto (6 obligatorias — la última con la persona que entrega)"}</div>
+              <GridFotosAngulos fotos={fotos} onChange={setFotos} sinPersona={acta.sinFotoDePersona} />
             </div>
 
             {motoId && <SeccionActa acta={acta} km={kmNumero} preguntaQuien="¿Quién estuvo cuando se recibió la moto?" />}

@@ -19,7 +19,7 @@ export default function CopiaActa({ acta, onCerrar }: { acta: ActaVentana; onCer
   const numero = normalizarWhatsapp(acta.cliente.whatsapp || acta.cliente.telefono);
   const mensaje = textoCopiaWhatsApp({
     saludo: nombreCorto(acta.cliente.nombre), numero: g.numero, codigo: g.codigo, placa: acta.moto.placa,
-    sentido: g.sentido, hora: g.created_at, km: g.km,
+    sentido: g.sentido, hora: g.created_at, km: g.km, acompanante: g.persona === "acompanante" ? g.persona_nombre : null,
   });
 
   return (

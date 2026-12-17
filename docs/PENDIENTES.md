@@ -8,8 +8,8 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **15-dic-2026** (informe de cómo van los supervisores desde el 1-dic; el acta de entrega y recibo
-  publicada el 15-dic a pedido del dueño, D-114; antes, el 14-dic: RAMON
+- Última revisión: **17-dic-2026** (el acta pide firma solo al entregar, D-115; el 15-dic: informe de cómo van los
+  supervisores desde el 1-dic y el acta de entrega y recibo publicada a pedido del dueño, D-114; antes, el 14-dic: RAMON
   BARON pasa a pagar los lunes, D-110; un préstamo ya no frena el cobro, D-111; la visita de la QBI80I marcada «no
   coincide» por error, corregida, D-112; la cuenta de JOSE en la RML54H, cerrada; la de JORGE BELLO, revisada y bien;
   reabrir una liquidación cerrada sin firma, D-113).
@@ -21,6 +21,14 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- **17-dic: el acta pide firma solo al ENTREGAR la moto** (D-115, pedido del dueño el 16-dic, plan aprobado el 17-dic).
+  Al entregar firma el cliente o su acompañante registrada (sale con su nombre); al recibir quedan las 4 opciones; con
+  «No había nadie» bastan 5 fotos y hay que escribir dónde encontraron la moto. Código hecho, `tsc`, 1.445 pruebas y
+  build en verde; visto a 375 px con el candado (nada se guardó). La base lo cuida con la mig 245 (prueba adentro).
+  ✅ La 245 corrida por el dueño a las 11:16 a. m. (anotada, prueba adentro pasó) y la app publicada enseguida.
+  ✅ Primera acta de un SUBADMIN: la N.º 5 (WILINTON MORA, vuelta de una prestada, «No había nadie»), con PDF. 🔲 Mandarle al abogado el párrafo de la
+  acompañante y el de «dónde la encontraron» (no están en las muestras del 15-dic). ✅ Instructivo al día (páginas
+  3, 4 y 6), mismo PDF del Escritorio: socializarlo después de publicar.
 - **15-dic: el acta de entrega y recibo, PUBLICADA** (D-066 y D-114). El dueño eligió «Publicar ya», antes de que
   la lea el abogado. Las 6 mejoras que eligió
   el dueño: (1) Motos → Registrar recepción ya no guarda si una foto no subió; (2) el kilometraje dice «km» y no «$»;
@@ -32,7 +40,10 @@ el mismo commit que cierra cada tarea.
   `Escritorio › Club Moteros - Documentos › 3 Formatos para clientes › 2026-12-15 Muestras de las actas para el
   abogado`. 🔲 Mandarle al abogado las muestras; si pide cambios, el texto nuevo vale para las actas que se firmen de
   ahí en adelante (las firmadas no se editan). 🔲 Mirar la primera acta real: que suban la firma y el PDF, y una hecha
-  por un SUBADMIN. 🔲 Después: anular y hacer otra (sin botón), el manual de uso y la parte 2 del taller de Johan.
+  por un SUBADMIN. 🔲 Después: anular y hacer otra (sin botón) y la parte 2 del taller de Johan. ✅ **Instructivo
+  para el equipo hecho el 15-dic** (6 hojas A4 con pantallas reales y datos de ejemplo): PDF en `Escritorio › Club
+  Moteros - Documentos › 2 Supervisores › 2026-12-15 Instructivo acta de entrega y recibo`; la fuente y cómo se
+  rehace, en `docs/instructivo-acta/`. 🔲 Socializarlo con el equipo (reunión o WhatsApp).
 - **12-dic: RAMON BARON (RLI25H) pasa a pagar los lunes** (D-110, pedido del dueño). Por SQL, solo su contrato: día
   Lunes, arranque de las cajas 5-sep → 7-sep, fin 8-ene-2028 → 10-ene-2028 y una deuda de $39.000 (la tarifa del
   sábado 12 y el domingo 13, sin ahorro). No se rodó nada; el candado del arranque sigue igual para los demás.
@@ -352,7 +363,8 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 >   («sí, dale en ambos»); la llave se pregunta al recibir la prestada y con «Otro motivo»; Motos ya no se salta la
 >   foto que no sube; la frase de la modalidad está en el acta del contrato; los km dicen «km». Todo en la rama
 >   `trabajo/acta-entrega-recibo` (46992b6), **publicada el 15-dic**. Siguen abiertos: el taller sin acta (parte 2),
->   «anular y hacer otra» sin botón, el manual y el abogado (las muestras ya están hechas).
+>   «anular y hacer otra» sin botón y el abogado (las muestras ya están hechas). El instructivo para el equipo quedó
+>   hecho el 15-dic (`docs/instructivo-acta/`).
 > - **Candado de los botones de mensaje** (pedido del 7-nov, D-072): **hecho el 7-nov, sin publicar.** Mientras sale
 >   un mensaje, la ventana «Enviando mensaje… a {cliente}» tapa la pantalla, y el mismo mensaje pedido dos veces sale
 >   una sola vez. Cubre los 8 botones sueltos sin tocar ninguna pantalla: vive en `useEnvioMensaje.ts`,

@@ -179,3 +179,32 @@ describe("acta — cuando la moto sale (D-070)", () => {
     expect(generarHTMLActaVehiculo(fila)).toContain("El cliente entregó su llave");
   });
 });
+
+describe("acta — el papel cuando firma la acompañante o no había nadie (D-115)", () => {
+  const entregaElla: FilaActa = {
+    ...fila, sentido: "entrega", motivo: "devolucion_cliente", tenencia_desde: fila.created_at, tenencia_hasta: null,
+    persona: "acompanante", persona_nombre: "Maria Gomez", firmo: true, firma_url: "data:image/png;base64,FIRMAELLA",
+    huella_url: "data:image/png;base64,HUELLAELLA",
+    detalle: { ...detalle, version: 2, estado: { ...detalle.estado, llave: null }, acompanante: { nombre: "Maria Gomez", cedula: "7654321" } },
+  };
+  it("la caja de firma lleva el nombre, la cédula, la firma y la huella de ella", () => {
+    const html = generarHTMLActaVehiculo(entregaElla);
+    expect(html).toContain("base64,FIRMAELLA");
+    expect(html).toContain("base64,HUELLAELLA");
+    expect(html).toContain("MARIA GOMEZ<br/>C.C. 7654321<br/>Acompañante, en nombre del arrendatario");
+    expect(html).not.toContain("JUAN PEREZ<br/>C.C. 1234567<br/>Firma / Huella");
+  });
+  it("y el texto dice que la recibe ella en nombre del cliente", () => {
+    const html = generarHTMLActaVehiculo(entregaElla);
+    expect(html).toContain("La recibe MARIA GOMEZ, la acompañante registrada del arrendatario, en nombre de JUAN PEREZ.");
+    expect(html).toContain("Texto del acta, versión 2.");
+  });
+  it("con «No había nadie» dice dónde la encontraron", () => {
+    const html = generarHTMLActaVehiculo({
+      ...fila, persona: "nadie", firmo: false, firma_url: null,
+      detalle: { ...detalle, dondeEstaba: "Frente a la tienda de la calle 30, con la llave puesta" },
+    });
+    expect(html).toContain("Al recibirla no había nadie con la moto. Dónde la encontraron: Frente a la tienda de la calle 30, con la llave puesta.");
+    expect(html).toContain("No había nadie");
+  });
+});

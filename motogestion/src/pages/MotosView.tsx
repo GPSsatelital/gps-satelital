@@ -41,7 +41,7 @@ import { avisoMotoPrestamo } from "../components/marcasPrestamo";
 import ModalIniciarLiquidacion from "../components/ModalIniciarLiquidacion";
 import ModalIngresoTaller from "../components/ModalIngresoTaller";
 import { useTaller } from "../hooks/useTaller";
-import { ANGULOS_FOTO, IconoAngulo, type AnguloFoto } from "../components/FotosAngulos";
+import { ANGULOS_FOTO, IconoAngulo, fotosQueFaltan, type AnguloFoto } from "../components/FotosAngulos";
 import { useActaVehiculo, type FotoActa, type VentanaActa } from "../hooks/useActaVehiculo";
 import type { MotivoActa } from "../utils/actaVehiculo";
 import SeccionActa from "../components/SeccionActa";
@@ -543,7 +543,7 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
     // La ventana del acta se toma en el momento del clic: es la que el acta va a decir.
     const ventanaActa = ventanaRecViva;
     if (ventanaActa && actaRec.falta) { setModalError(actaRec.falta); return; }
-    const faltanFotos = ANGULOS_FOTO.filter(a => !fotosRec[a.key]);
+    const faltanFotos = fotosQueFaltan(fotosRec, !!ventanaActa && actaRec.sinFotoDePersona);
     setModalError(null);
     if (faltanFotos.length > 0) { setModalError(`Falta la foto: ${faltanFotos.map(a => a.label).join(", ")}.`); return; }
     // Misma regla que en recolección y liquidación (todas las puertas hacen lo mismo): si la moto
@@ -1186,7 +1186,9 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
               </Field>
               <Field label="Nombre de quien entrega"><input style={inputStyle} placeholder="Nombre del cliente o funcionario" value={formRec.nombre_entrega} onChange={(e) => setFormRec((p) => ({ ...p, nombre_entrega: e.target.value }))} /></Field>
               <Field label="Observaciones adicionales"><textarea style={{ ...inputStyle, resize: "vertical" }} rows={2} value={formRec.observaciones} onChange={(e) => setFormRec((p) => ({ ...p, observaciones: e.target.value }))} /></Field>
-              <Field label="Fotos del estado del vehículo (6 obligatorias — la última con la persona)">
+              <Field label={ventanaRecViva && actaRec.sinFotoDePersona
+                ? "Fotos del estado del vehículo (5 obligatorias — no había nadie: la de la persona no hace falta)"
+                : "Fotos del estado del vehículo (6 obligatorias — la última con la persona)"}>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))", gap: 8 }}>
                   {ANGULOS_FOTO.map(({ key, label }) => {
                     const dataUrl = fotosRec[key];
@@ -1206,7 +1208,9 @@ export default function MotosView({ initialFilter = "", initialOpenForm = false,
                             <IconoAngulo angulo={key} />
                           </div>
                         )}
-                        <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted2)", marginTop: 4, marginBottom: 6 }}>{label}</div>
+                        <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted2)", marginTop: 4, marginBottom: 6 }}>
+                          {label}{ventanaRecViva && actaRec.sinFotoDePersona && key === "persona" && !dataUrl && <div style={{ fontWeight: 500 }}>(no hace falta)</div>}
+                        </div>
                         {!dataUrl && (
                           <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
                             <label style={{ cursor: "pointer", fontSize: 14, padding: "4px 6px", borderRadius: 6, background: "var(--accent)" }} title="Cámara">

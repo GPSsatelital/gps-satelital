@@ -187,7 +187,7 @@ export function generarHTMLContrato(contrato: Contrato, cliente: Cliente, moto: 
 
 // Bloque de un firmante: firma manuscrita + huella + nombre/cédula. Reutilizado en
 // contrato y pagaré (los dos exigen firma + huella de ambos arrendatarios/deudores).
-function bloqueFirmaHuella(nombre: string, cedula: string, firma?: string | null, huella?: string | null): string {
+function bloqueFirmaHuella(nombre: string, cedula: string, firma?: string | null, huella?: string | null, pie = "Firma / Huella"): string {
   return `
     <div style="flex:1;text-align:center">
       <div style="display:flex;gap:8px;align-items:flex-end;justify-content:center">
@@ -195,7 +195,7 @@ function bloqueFirmaHuella(nombre: string, cedula: string, firma?: string | null
         <div>${cajaHuella(huella)}</div>
       </div>
       <div style="border-top:1px solid #0f172a;padding-top:4px;font-size:10px;margin-top:2px">
-        ${(nombre || "").toUpperCase() || BLANK}<br/>C.C. ${cedula || BLANK}<br/>Firma / Huella
+        ${(nombre || "").toUpperCase() || BLANK}<br/>C.C. ${cedula || BLANK}<br/>${pie}
       </div>
     </div>`;
 }
@@ -1358,8 +1358,13 @@ export function generarHTMLActaVehiculo(f: FilaActa, opciones: { revision?: bool
     : f.persona === "otra"
       ? `La ${recibe ? "entregó" : "recibió"} ${(f.persona_nombre ?? "").trim().toUpperCase() || "otra persona"}`
       : "No había nadie";
+  // Cuando firma la acompañante (D-115), el bloque lleva su nombre y su cédula, no los del cliente.
+  const firmaAcompanante = f.firmo && f.persona === "acompanante";
   const bloqueCliente = f.firmo
-    ? bloqueFirmaHuella(e(nombre), e(d.cliente.cedula ?? ""), f.firma_url ? e(f.firma_url) : null, f.huella_url ? e(f.huella_url) : null)
+    ? firmaAcompanante
+      ? bloqueFirmaHuella(e((f.persona_nombre ?? "").trim()), e(d.acompanante?.cedula ?? ""),
+          f.firma_url ? e(f.firma_url) : null, f.huella_url ? e(f.huella_url) : null, "Acompañante, en nombre del arrendatario")
+      : bloqueFirmaHuella(e(nombre), e(d.cliente.cedula ?? ""), f.firma_url ? e(f.firma_url) : null, f.huella_url ? e(f.huella_url) : null)
     : `<div style="flex:1;text-align:center">
          <div style="height:90px;border:1px dashed #cbd5e1;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:10.5px;font-weight:700;color:#334155">${e(sinFirma)}</div>
          <div style="border-top:1px solid #0f172a;padding-top:4px;font-size:10px;margin-top:2px">${e(nombre)}<br/>C.C. ${e(d.cliente.cedula ?? "") || BLANK}<br/>No firmó</div>

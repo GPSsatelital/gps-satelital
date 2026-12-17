@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { useAuth } from "../contexts/AuthContext";
 import { card, secondaryBtn, primaryBtn, inputStyle, labelStyle } from "../styles/shared";
-import { ANGULOS_FOTO, GridFotosAngulos, type AnguloFoto } from "./FotosAngulos";
+import { ANGULOS_FOTO, GridFotosAngulos, fotosQueFaltan, type AnguloFoto } from "./FotosAngulos";
 import { useActaVehiculo, type FotoActa } from "../hooks/useActaVehiculo";
 import SeccionActa from "./SeccionActa";
 import CopiaActa from "./CopiaActa";
@@ -53,11 +53,11 @@ export default function ModalDevolverReemplazo({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const faltanFotos = ANGULOS_FOTO.filter(a => !fotos[a.key]).length;
   const kmNum = kilometros ? Number(kilometros) : null;
   const recorrido = kmSalida != null && kmNum != null ? kmNum - kmSalida : null;
 
   const acta = useActaVehiculo({ sentido: "recibe", motivo: "prestamo_devolucion", motoId: motoPrestadaId, contratoId, clienteId });
+  const faltanFotos = fotosQueFaltan(fotos, acta.sinFotoDePersona).length;
   const [recepcionHecha, setRecepcionHecha] = useState(false);
   // null = todavía no se intentó cerrar el préstamo.
   const [cerrado, setCerrado] = useState<boolean | null>(null);
@@ -106,7 +106,7 @@ export default function ModalDevolverReemplazo({
   async function handleDevolver() {
     if (guardando || !profile) return;
     if (acta.falta) { setError(acta.falta); return; }
-    const faltantes = ANGULOS_FOTO.filter(a => !fotos[a.key]);
+    const faltantes = fotosQueFaltan(fotos, acta.sinFotoDePersona);
     if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
     if (llaveDevuelta == null) { setError("Indica si devolvió la llave de la moto prestada."); return; }
     if (recorrido != null && recorrido < 0 && !confirm(`El kilometraje de vuelta (${kmNum}) es MENOR que el de salida (${kmSalida}).\n\n¿Seguro que está bien escrito?`)) return;
@@ -171,8 +171,11 @@ export default function ModalDevolverReemplazo({
         </div>
 
         <div>
-          <label style={{ ...labelStyle, display: "block" }}>Las 6 fotos de cómo vuelve {faltanFotos > 0 && <span style={{ color: "var(--warn-ink)" }}>— faltan {faltanFotos}</span>}</label>
-          <GridFotosAngulos fotos={fotos} onChange={setFotos} />
+          <label style={{ ...labelStyle, display: "block" }}>
+            {acta.sinFotoDePersona ? "Las 5 fotos de cómo vuelve (no había nadie: la de la persona no hace falta)" : "Las 6 fotos de cómo vuelve"}{" "}
+            {faltanFotos > 0 && <span style={{ color: "var(--warn-ink)" }}>— faltan {faltanFotos}</span>}
+          </label>
+          <GridFotosAngulos fotos={fotos} onChange={setFotos} sinPersona={acta.sinFotoDePersona} />
         </div>
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

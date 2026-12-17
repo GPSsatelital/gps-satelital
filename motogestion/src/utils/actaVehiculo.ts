@@ -26,14 +26,18 @@ export type MotivoActa =
   | "devolucion_cliente"
   | "prestamo_entrega"
   | "otro";
-export type PersonaActa = "cliente" | "otra" | "nadie";
+/** `acompanante` = la acompañante registrada del cliente, que firma en su nombre (D-115, mig 245). */
+export type PersonaActa = "cliente" | "acompanante" | "otra" | "nadie";
 /** Cómo terminó la firma. Es lo que el funcionario elige en la ventana. */
-export type FormaFirma = "firma" | "se_nego" | "otra" | "nadie";
+export type FormaFirma = "firma" | "acompanante" | "se_nego" | "otra" | "nadie";
 /** `null` = no se revisó. */
 export type RespuestaLista = "si" | "no" | null;
 
-/** Sube cuando cambie el texto que se firma (por ejemplo, después de la revisión del abogado). */
-export const VERSION_TEXTO_ACTA = 1;
+/**
+ * Sube cuando cambie el texto que se firma (por ejemplo, después de la revisión del abogado).
+ * 2 (17-dic, D-115): la acompañante puede firmar al entregar, y con «No había nadie» se dice dónde estaba la moto.
+ */
+export const VERSION_TEXTO_ACTA = 2;
 // Sin el nombre ni la cédula del arrendador, a propósito (decisión del dueño, 7-nov, D-068): el acta se amarra al
 // contrato, que es el que dice quién es el arrendador. Así el cliente no ve esos datos al firmar, y la frase sigue
 // siendo cierta si algún contrato llega a tener otro arrendador.
@@ -337,6 +341,7 @@ export function comparacionLista(antes: ListaActa | null, ahora: ListaActa): {
 export function personaDeFirma(forma: FormaFirma): { persona: PersonaActa; firmo: boolean } {
   switch (forma) {
     case "firma": return { persona: "cliente", firmo: true };
+    case "acompanante": return { persona: "acompanante", firmo: true };
     case "se_nego": return { persona: "cliente", firmo: false };
     case "otra": return { persona: "otra", firmo: false };
     case "nadie": return { persona: "nadie", firmo: false };
@@ -346,36 +351,52 @@ export function personaDeFirma(forma: FormaFirma): { persona: PersonaActa; firmo
 /** Cómo terminó la firma, para la lista de actas de un contrato. Una anulada lo dice antes que nada. */
 export function etiquetaFirmaActa(f: Pick<FilaActa, "firmo" | "persona" | "anulada_at">): { texto: string; tono: "ok" | "warn" | "bad" | "neutro" } {
   if (f.anulada_at) return { texto: "Anulada", tono: "bad" };
-  if (f.firmo) return { texto: "Firmó", tono: "ok" };
+  if (f.firmo) return f.persona === "acompanante" ? { texto: "Firmó la acompañante", tono: "ok" } : { texto: "Firmó", tono: "ok" };
   if (f.persona === "cliente") return { texto: "Se negó", tono: "warn" };
   if (f.persona === "otra") return { texto: "Otra persona", tono: "neutro" };
   return { texto: "No había nadie", tono: "neutro" };
 }
 
-/** Las opciones que ve el funcionario. «No había nadie» solo existe cuando la moto vuelve. */
-export function opcionesDeFirma(sentido: SentidoActa): { forma: FormaFirma; label: string }[] {
-  const opciones: { forma: FormaFirma; label: string }[] = [
+/**
+ * Las opciones que ve el funcionario (D-115, 17-dic). Al ENTREGAR la moto firma el cliente o su
+ * acompañante registrada, y nadie más: sin una de esas firmas la moto no sale (la base tampoco lo deja,
+ * mig 245). Si el cliente no tiene acompañante registrada, solo queda él. Al RECIBIRLA sigue como antes:
+ * a veces la trae otra persona y a veces no hay nadie (la moto abandonada).
+ */
+export function opcionesDeFirma(sentido: SentidoActa, acompanante?: string | null): { forma: FormaFirma; label: string }[] {
+  if (sentido === "entrega") {
+    const opciones: { forma: FormaFirma; label: string }[] = [{ forma: "firma", label: "El cliente firma" }];
+    const nombre = (acompanante ?? "").trim();
+    if (nombre.length >= 3) opciones.push({ forma: "acompanante", label: `Firma la acompañante, ${nombre.toUpperCase()}` });
+    return opciones;
+  }
+  return [
     { forma: "firma", label: "El cliente firma" },
     { forma: "se_nego", label: "El cliente se negó a firmar" },
-    { forma: "otra", label: sentido === "recibe" ? "La entregó otra persona" : "La recibió otra persona" },
+    { forma: "otra", label: "La entregó otra persona" },
+    { forma: "nadie", label: "No había nadie" },
   ];
-  if (sentido === "recibe") opciones.push({ forma: "nadie", label: "No había nadie" });
-  return opciones;
 }
 
-/** Lo que le falta al acta para poder guardarse, en palabras; `null` = lista. Espejo de los candados de la mig 216. */
+/** Lo que le falta al acta para poder guardarse, en palabras; `null` = lista. Espejo de los candados de las migs 216 y 245. */
 export function faltaParaGuardar(d: {
   sentido: SentidoActa;
   forma: FormaFirma | null;
   firma: string | null;
   personaNombre: string | null;
+  /** Con «No había nadie»: dónde encontraron la moto (D-115). */
+  dondeEstaba?: string | null;
 }): string | null {
   if (!d.forma) return "Diga quién estuvo en la entrega y si firmó.";
-  if (d.forma === "nadie" && d.sentido === "entrega") return "Una moto no se entrega sin alguien que la reciba.";
+  if (d.sentido === "entrega" && d.forma !== "firma" && d.forma !== "acompanante") {
+    return "Al entregar la moto firma el cliente o su acompañante.";
+  }
   if (d.forma === "firma" && !d.firma) return "Falta la firma del cliente.";
+  if (d.forma === "acompanante" && !d.firma) return "Falta la firma de la acompañante.";
   if (d.forma === "otra" && (d.personaNombre ?? "").trim().length < 3) {
     return d.sentido === "recibe" ? "Escriba el nombre de quien entregó la moto." : "Escriba el nombre de quien recibe la moto.";
   }
+  if (d.forma === "nadie" && (d.dondeEstaba ?? "").trim().length < 5) return "Escriba dónde encontraron la moto.";
   return null;
 }
 
@@ -391,9 +412,12 @@ export type DatosTextoActa = {
   folioContrato?: string | null;
   persona: PersonaActa;
   firmo: boolean;
+  /** El nombre de la otra persona, o el de la acompañante cuando firma ella. */
   personaNombre?: string | null;
-  /** Si el cliente tiene la huella del registro (la que va impresa junto a su firma). */
+  /** Si quien firma tiene la huella del registro (la que va impresa junto a su firma). */
   tieneHuella?: boolean;
+  /** Con «No había nadie»: dónde encontraron la moto (D-115). */
+  dondeEstaba?: string | null;
   funcionario: string;
   /** El instante que puso la base al guardar. `null` = borrador (todavía no se ha guardado). */
   hora: string | null;
@@ -446,11 +470,17 @@ export function textoActa(d: DatosTextoActa): TextoActa {
       ? `${empresa} le presta a ${cliente} la motocicleta de placa ${d.placa} como moto de reemplazo mientras su moto está guardada. Se cobra aparte${valorDia}, y no hace parte de su contrato ni de su opción de adquisición.`
       : `${empresa} le entrega a ${cliente} la motocicleta de placa ${d.placa}, en ${MODALIDAD_ACTA}.`;
 
+  const acompanante = otra || "la acompañante";
+  const donde = (d.dondeEstaba ?? "").trim();
   const quienEstuvo = d.persona === "cliente"
     ? `${recibe ? "La entregó" : "La recibe"} ${cliente}, el arrendatario.`
-    : d.persona === "otra"
-      ? `${recibe ? "La entregó" : "La recibe"} ${otra || "otra persona"}, no el arrendatario.`
-      : "Al recibirla no había nadie con la moto.";
+    : d.persona === "acompanante"
+      ? `${recibe ? "La entregó" : "La recibe"} ${acompanante}, la acompañante registrada del arrendatario, en nombre de ${cliente}.`
+      : d.persona === "otra"
+        ? `${recibe ? "La entregó" : "La recibe"} ${otra || "otra persona"}, no el arrendatario.`
+        : donde
+          ? `Al recibirla no había nadie con la moto. Dónde la encontraron: ${punto(donde)}`
+          : "Al recibirla no había nadie con la moto.";
 
   let tenencia: string;
   if (recibe) {
@@ -492,6 +522,10 @@ export function textoActa(d: DatosTextoActa): TextoActa {
       : `Firma ${cliente} en la pantalla. No tiene huella registrada.`;
   } else if (d.persona === "cliente") {
     firmaCliente = `${cliente} estaba presente y se negó a firmar. Firma solo la empresa, con las fotos.`;
+  } else if (d.persona === "acompanante") {
+    firmaCliente = d.tieneHuella
+      ? `Firma ${acompanante} en la pantalla, como acompañante y en nombre de ${cliente}. La huella es la que ella dejó al registrarse en la empresa.`
+      : `Firma ${acompanante} en la pantalla, como acompañante y en nombre de ${cliente}. No tiene huella registrada.`;
   } else if (d.persona === "otra") {
     firmaCliente = `No firma el arrendatario porque la moto ${recibe ? "la entregó" : "la recibió"} otra persona. Firma solo la empresa, con las fotos.`;
   } else {
@@ -522,15 +556,19 @@ export function textoCopiaWhatsApp(d: {
   sentido: SentidoActa;
   hora: string;
   km: number | null;
+  /** Cuando firmó la acompañante: su nombre, para que el cliente sepa en qué manos quedó la moto (D-115). */
+  acompanante?: string | null;
 }): string {
   const momento = `el ${fechaCortaActa({ fecha: d.hora, soloFecha: false })} a las ${horaActa(d.hora)}`;
   const km = d.km != null ? `, con ${miles(d.km)} km` : "";
+  const acomp = (d.acompanante ?? "").trim().toUpperCase();
+  const manos = acomp ? (d.sentido === "recibe" ? ` de manos de ${acomp}, su acompañante,` : ` a ${acomp}, su acompañante,`) : "";
   const queda = d.sentido === "recibe"
     ? "Desde ese momento la moto queda a cargo de la empresa."
     : "Desde ese momento la moto queda bajo su responsabilidad hasta que la devuelva.";
   return [
     `Hola, ${d.saludo}. Club Moteros Cartagena le envía la copia de su acta N.º ${numeroActaTexto(d.numero)}, de la moto ${d.placa}.`,
-    `${punto(`${d.sentido === "recibe" ? "Recibimos la moto" : "Le entregamos la moto"} ${momento}${km}`)} ${queda}`,
+    `${punto(`${d.sentido === "recibe" ? "Recibimos la moto" : "Le entregamos la moto"}${manos} ${momento}${km}`)} ${queda}`,
     `Código de verificación: ${d.codigo}. Guarde este mensaje.`,
   ].join("\n");
 }
@@ -570,6 +608,10 @@ export type DetalleActa = {
   avisoDesde: string | null;
   /** Solo en un préstamo: `prestamos_reemplazo.tarifa_dia`. */
   valorDiaPrestamo: number | null;
+  /** Cuando firmó la acompañante: su nombre y su cédula como estaban registrados ese día (D-115). */
+  acompanante?: { nombre: string; cedula: string | null } | null;
+  /** Con «No había nadie»: dónde encontraron la moto (D-115). */
+  dondeEstaba?: string | null;
 };
 
 /** `actas_vehiculo.ubicacion`, con los mismos nombres que dice la columna en la base (mig 216). */
@@ -646,6 +688,7 @@ export function papelDelActa(f: FilaActa) {
     texto: textoActa({
       sentido: f.sentido, motivo: f.motivo, cliente: d.cliente.nombre, placa: d.moto.placa, folioContrato: d.contrato?.folio ?? null,
       persona: f.persona, firmo: f.firmo, personaNombre: f.persona_nombre, tieneHuella: !!f.huella_url,
+      dondeEstaba: d.dondeEstaba ?? null,
       funcionario: d.funcionario, hora, desde, valorDiaPrestamo: d.valorDiaPrestamo,
     }),
   };
@@ -662,13 +705,15 @@ export type BorradorActa = {
   pertenencias: RespuestaPertenencias;
   pertenenciasTexto: string;
   forma: FormaFirma | null;
-  /** La firma como dataURL, recién hecha en la pantalla. */
+  /** La firma como dataURL, recién hecha en la pantalla (la del cliente o la de la acompañante). */
   firma: string | null;
   personaNombre: string;
+  /** Con «No había nadie»: dónde encontraron la moto. */
+  dondeEstaba: string;
 };
 
 export const BORRADOR_ACTA_VACIO: BorradorActa = {
-  lista: {}, pertenencias: null, pertenenciasTexto: "", forma: null, firma: null, personaNombre: "",
+  lista: {}, pertenencias: null, pertenenciasTexto: "", forma: null, firma: null, personaNombre: "", dondeEstaba: "",
 };
 
 /** «¿Dejó algo suyo?» se pregunta solo cuando la moto vuelve: el papel lo pone en «Lo del cliente que quedó en la moto». */
@@ -690,7 +735,7 @@ export function faltaEnActa(sentido: SentidoActa, b: BorradorActa): string | nul
     if (!b.pertenencias) return "Diga si el cliente dejó algo suyo en la moto.";
     if (b.pertenencias === "si" && b.pertenenciasTexto.trim().length < 3) return "Escriba qué dejó el cliente en la moto.";
   }
-  return faltaParaGuardar({ sentido, forma: b.forma, firma: b.firma, personaNombre: b.personaNombre });
+  return faltaParaGuardar({ sentido, forma: b.forma, firma: b.firma, personaNombre: b.personaNombre, dondeEstaba: b.dondeEstaba });
 }
 
 /** Lo que la ventana ya sabe cuando se va a guardar el acta. */
@@ -708,6 +753,8 @@ export type DatosNuevaActa = {
   firmaUrl: string | null;
   /** `clientes.autorizacion_datos_huella_url`: la huella que dejó al registrarse. */
   huellaRegistroUrl: string | null;
+  /** La acompañante registrada del cliente (`clientes.acompanante_*`). `null` = no tiene. */
+  acompanante?: { nombre: string; cedula: string | null; huellaUrl: string | null } | null;
   km: number | null;
   /** Lo de `ultimaSalidaHaciaElCliente` (recibo) o `ultimaEntradaALaEmpresa` (entrega). */
   antes: VezAnterior | null;
@@ -723,16 +770,22 @@ export type DatosNuevaActa = {
 };
 
 /**
- * La fila que se inserta en `actas_vehiculo`, con los mismos candados de la mig 216: solo firma el
- * cliente, la huella va solo si firmó, «otra persona» lleva su nombre, y en un recibo el «desde» es la
- * última salida hacia el cliente (en una entrega lo pone la base). El número, el código y la hora no van:
- * los pone la base.
+ * La fila que se inserta en `actas_vehiculo`, con los mismos candados de las migs 216 y 245: firma el
+ * cliente o su acompañante (y al entregar, siempre uno de los dos), la huella va solo si firmó y es la de
+ * quien firmó, «otra persona» y la acompañante llevan su nombre, y en un recibo el «desde» es la última
+ * salida hacia el cliente (en una entrega lo pone la base). El número, el código y la hora no van: los pone
+ * la base.
  */
 export function filaNuevaActa(d: DatosNuevaActa) {
   if (!d.borrador.forma) throw new Error("El acta no dice quién estuvo.");
   const { persona, firmo } = personaDeFirma(d.borrador.forma);
-  if (firmo && !d.firmaUrl) throw new Error("Falta subir la firma del cliente.");
+  const acomp = persona === "acompanante" ? d.acompanante ?? null : null;
+  if (persona === "acompanante" && (!acomp || acomp.nombre.trim().length < 3)) {
+    throw new Error("El cliente no tiene acompañante registrada.");
+  }
+  if (firmo && !d.firmaUrl) throw new Error(acomp ? "Falta subir la firma de la acompañante." : "Falta subir la firma del cliente.");
   const recibe = d.sentido === "recibe";
+  const donde = persona === "nadie" ? d.borrador.dondeEstaba.trim() : "";
   const detalle: DetalleActa = {
     version: VERSION_TEXTO_ACTA,
     cliente: d.cliente,
@@ -746,6 +799,8 @@ export function filaNuevaActa(d: DatosNuevaActa) {
     antes: d.antes,
     avisoDesde: d.avisoDesde,
     valorDiaPrestamo: d.valorDiaPrestamo ?? null,
+    ...(acomp ? { acompanante: { nombre: acomp.nombre.trim(), cedula: acomp.cedula?.trim() || null } } : {}),
+    ...(donde ? { dondeEstaba: donde } : {}),
   };
   return {
     id: d.id,
@@ -756,10 +811,10 @@ export function filaNuevaActa(d: DatosNuevaActa) {
     contrato_id: d.contratoId,
     cliente_id: d.clienteId,
     persona,
-    persona_nombre: persona === "otra" ? d.borrador.personaNombre.trim() : null,
+    persona_nombre: persona === "otra" ? d.borrador.personaNombre.trim() : acomp ? acomp.nombre.trim() : null,
     firmo,
     firma_url: firmo ? d.firmaUrl : null,
-    huella_url: firmo ? d.huellaRegistroUrl : null,
+    huella_url: !firmo ? null : acomp ? acomp.huellaUrl : d.huellaRegistroUrl,
     km: d.km != null ? Math.round(d.km) : null,
     km_anterior: d.antes?.km != null ? Math.round(d.antes.km) : null,
     tenencia_desde: recibe && d.antes ? instanteParaGuardar(d.antes) : null,
@@ -795,6 +850,9 @@ export function tiqueteDelActa(f: FilaActa) {
     { label: "Hora", valor: horaActa(f.created_at) },
     { label: "Cliente", valor: d.cliente.nombre.toUpperCase() },
   ];
+  if (f.persona === "acompanante" && f.persona_nombre) {
+    lineas.push({ label: f.sentido === "recibe" ? "La entregó" : "La recibió", valor: `${f.persona_nombre.toUpperCase()} (acompañante)` });
+  }
   if (d.contrato) lineas.push({ label: "Contrato", valor: d.contrato.folio });
   if (f.km != null) lineas.push({ label: "Kilómetros", valor: miles(f.km) });
   if (p.dias != null && p.desde) {

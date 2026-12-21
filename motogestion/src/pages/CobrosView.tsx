@@ -33,6 +33,7 @@ import { useIngresosNoIdentificados, normalizarRef } from "../hooks/useIngresosN
 import { useCuentasBancarias, cuentasDelGrupo, textoCuentas } from "../hooks/useCuentasBancarias";
 import AvisoEnvio from "../components/AvisoEnvio";
 import { useSubadmins } from "../hooks/useSubadmins";
+import { SIN_SUPERVISOR, nombreDelFiltro, opcionesSupervisor, supervisorDelContrato } from "../utils/supervisorCartera";
 import { useGestiones, type TipoGestion } from "../hooks/useGestiones";
 import { useEnvioMensaje } from "../hooks/useEnvioMensaje";
 import { claveParaBalde, baldeDeContrato, diasTexto, varsEstadoCuenta, motivoEstadoCuenta, lineaLegible, type ResultadoEnvio } from "../utils/mensajeria";
@@ -654,7 +655,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   initialFilter?: string }) {
   const { profile, puede } = useAuth();
   const { filtrarContratos } = useScope();
-  const { nombreSubadmin } = useSubadmins();
+  const { subadmins, nombreSubadmin } = useSubadmins();
 
   const { pagos, loading: loadingPagos, error: errorPagos, recargar: recargarPagos, registrarPago, leerReparto, aplicarSaldoFavor, subirComprobante, registrarCobroCampo, marcarEntregadoCaja, confirmarPago, rechazarPago, eliminarPago, pagosDelContrato } =
     usePagos();
@@ -697,8 +698,12 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   const [activeTab, setActiveTab] = useState<TabKey>(profile?.role === "SUBADMIN" ? "hoy" : "contratos");
   const [filtroContratos, setFiltroContratos] = useState<FiltroContratos>("todos");
   const [filtroGrupoContratos, setFiltroGrupoContratos] = useState<"todos" | GrupoMoto>("todos");
-  // Solo llega desde Reportes ("Abrir en Cartera" de un cobrador): los contratos de las motos que tiene a cargo.
+  // El supervisor elegido (D-118): lo eligen el ADMIN_PRINCIPAL y el ADMIN en la barra de arriba, o
+  // llega desde Reportes ("Abrir en Cartera" de un cobrador). Filtra TODA la Cartera (números,
+  // listas, por confirmar, historial), no solo la lista: es ver la Cartera como la ve él. Vive
+  // mientras se está en Cartera; al salir y volver arranca en «Todos».
   const [filtroCobradorContratos, setFiltroCobradorContratos] = useState<string | null>(null);
+  const puedeElegirSupervisor = profile?.role === "ADMIN_PRINCIPAL" || profile?.role === "ADMIN";
   const [modalCampoAbierto, setModalCampoAbierto] = useState(false);
   const [contratoSeleccionadoId, setContratoSeleccionadoId] = useState<string | null>(null);
   // Atrás cierra el detalle del contrato en vez de saltar de módulo.
@@ -1068,10 +1073,36 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
     return abonadoDesdeLaFirma(cv, pagosDelContrato(cv.contrato_id).filter(p => p.estado === "Confirmado"));
   }
 
+  // ── Filtro por supervisor (D-118) ─────────────────────────────────────────
+  // Lo que se MUESTRA (números, listas, Hoy) sale de `resumenVista`. `resumenContratos` sigue
+  // completo para lo que no debe esconderse: el detalle, el «+» y el cobro en campo, que buscan en
+  // toda la cartera aunque el filtro esté puesto.
+  const resumenVista = useMemo(
+    () => filtroCobradorContratos
+      ? resumenContratos.filter(r => supervisorDelContrato(r.moto_id, motoPorId) === filtroCobradorContratos)
+      : resumenContratos,
+    [resumenContratos, filtroCobradorContratos, motoPorId],
+  );
+  // Por confirmar e Historial son pagos: su supervisor es el de la moto de su contrato, el de HOY.
+  const supervisorPorContrato = useMemo(
+    () => new Map(contratos.map(c => [c.id, supervisorDelContrato(c.moto_id, motoPorId)])),
+    [contratos, motoPorId],
+  );
+  function pagoDelSupervisor(p: { contrato_id?: string | null }): boolean {
+    if (!filtroCobradorContratos) return true;
+    return (p.contrato_id ? supervisorPorContrato.get(p.contrato_id) : undefined) === filtroCobradorContratos
+      || (filtroCobradorContratos === SIN_SUPERVISOR && !(p.contrato_id && supervisorPorContrato.has(p.contrato_id)));
+  }
+  const opcionesDeSupervisor = useMemo(
+    () => opcionesSupervisor(resumenContratos, motoPorId, nombreSubadmin, filtroCobradorContratos),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [resumenContratos, motoPorId, subadmins, filtroCobradorContratos],
+  );
+
   // Los que están en la calle: sobre estos se hace la gestión diaria y se cuentan los estados.
   // Un contrato suspendido no puede estar "en mora" ni "paga hoy" — ya no tiene la moto.
-  const operativos = useMemo(() => resumenContratos.filter(r => !r.suspendido), [resumenContratos]);
-  const retenidos = useMemo(() => resumenContratos.filter(r => r.suspendido), [resumenContratos]);
+  const operativos = useMemo(() => resumenVista.filter(r => !r.suspendido), [resumenVista]);
+  const retenidos = useMemo(() => resumenVista.filter(r => r.suspendido), [resumenVista]);
 
   const enMora = operativos.filter(r => r.estadoCartera === "mora");
   const enGabela = operativos.filter(r => r.estadoCartera === "gabela");
@@ -1085,11 +1116,11 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   // Es una lista de TRABAJO, no una alerta: cerrar el empalme es lo único que le falta a esta
   // persona para que el mensaje empiece a llevarle su número. Incluye los retenidos: a esos
   // también hay que cuadrarles la cuenta, y son los que más deben.
-  const conEmpalme = resumenContratos.filter(r => empalmePendiente(r) && !r.convenioACobrar);
+  const conEmpalme = resumenVista.filter(r => empalmePendiente(r) && !r.convenioACobrar);
   // La plata SÍ cuenta aunque la moto esté retenida: si el cliente abonó para recuperarla, eso
   // entró a la caja igual y el recaudo del día tiene que reflejarlo.
-  const recaudadoHoyTotal = resumenContratos.reduce((acc, r) => acc + r.recaudadoHoy, 0);
-  const recaudadoSemanaTotal = resumenContratos.reduce((acc, r) => acc + r.pagadoEstaSemana, 0);
+  const recaudadoHoyTotal = resumenVista.reduce((acc, r) => acc + r.recaudadoHoy, 0);
+  const recaudadoSemanaTotal = resumenVista.reduce((acc, r) => acc + r.pagadoEstaSemana, 0);
   // ── Pagan Hoy ─────────────────────────────────────────────────────────────
   const paganHoyDiario = useMemo(() =>
     operativos.filter(c => c.forma_pago === "Diario"),
@@ -1290,13 +1321,10 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
     else if (filtroContratos === "convenio") base = conConvenio;
     else if (filtroContratos === "retenidos") base = retenidos;
     else if (filtroContratos === "empalme") base = conEmpalme;
-    else base = resumenContratos;  // "Todos" SÍ los incluye: no se pueden esconder, hay que poder ajustarles la cuenta
+    else base = resumenVista;  // "Todos" SÍ los incluye: no se pueden esconder, hay que poder ajustarles la cuenta
 
     if (filtroGrupoContratos !== "todos") {
       base = base.filter(c => motos.find(m => m.id === c.moto_id)?.grupo === filtroGrupoContratos);
-    }
-    if (filtroCobradorContratos) {
-      base = base.filter(c => (motos.find(m => m.id === c.moto_id)?.subadmin_id ?? "__none__") === filtroCobradorContratos);
     }
 
     const q = busqueda.toLowerCase();
@@ -1322,7 +1350,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
       if (a.suspendido !== b.suspendido) return a.suspendido ? 1 : -1;
       return b.diasMora - a.diasMora;
     });
-  }, [filtroContratos, filtroGrupoContratos, filtroCobradorContratos, resumenContratos, enMora, enGabela, alDia, conConvenio, retenidos, conEmpalme, paganHoyDiario, paganHoyPeriodico, busqueda, clientes, motos, prestamos]);
+  }, [filtroContratos, filtroGrupoContratos, resumenVista, enMora, enGabela, alDia, conConvenio, retenidos, conEmpalme, paganHoyDiario, paganHoyPeriodico, busqueda, clientes, motos, prestamos]);
 
   // ── Contrato seleccionado ─────────────────────────────────────────────────
   const contratoDetalle = contratoSeleccionadoId
@@ -1928,8 +1956,9 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
 
   // ── Pagos pendientes de confirmación (transferencias + cobros en campo) ─────
   const pagosPendientes = useMemo(
-    () => pagos.filter(p => p.estado === "Pendiente"),
-    [pagos],
+    () => pagos.filter(p => p.estado === "Pendiente" && pagoDelSupervisor(p)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pagos, filtroCobradorContratos, supervisorPorContrato],
   );
   const [fotoAmpliada, setFotoAmpliada] = useState<string | null>(null);
 
@@ -1948,6 +1977,7 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   const pagosFiltrados = useMemo(() => {
     const q = busquedaHistorial.toLowerCase().trim();
     const base = (filtroPagos === "todos" ? pagos : pagos.filter(p => p.estado === filtroPagos))
+      .filter(pagoDelSupervisor)
       .filter(p => {
         if (!q) return true;
         const c = contratos.find(ct => ct.id === p.contrato_id);
@@ -1961,7 +1991,8 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
       if (b.estado === "Pendiente" && a.estado !== "Pendiente") return 1;
       return 0;
     });
-  }, [pagos, filtroPagos, busquedaHistorial, contratos, clientes, motos, prestamos]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagos, filtroPagos, busquedaHistorial, contratos, clientes, motos, prestamos, filtroCobradorContratos, supervisorPorContrato]);
 
   const avisoCargaPagos = errorPagos && (
     <div role="alert" style={{ marginTop: 12, marginBottom: 12, color: "var(--bad-ink)", background: "var(--bad-soft)", padding: "12px 16px", borderRadius: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
@@ -3465,14 +3496,14 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
   ];
 
   const tabs: { key: TabKey; label: string; count?: number }[] = [
-    { key: "contratos", label: "🌎 Todos", count: resumenContratos.length },
+    { key: "contratos", label: "🌎 Todos", count: resumenVista.length },
     { key: "hoy", label: "📋 Para hacer hoy", count: totalTareasHoy },
     { key: "dinero", label: isMobile ? "⏳ Confirmar" : "⏳ Por confirmar", count: pagosPendientes.length },
     ...(puedeHistorial ? [{ key: "historial" as TabKey, label: "🧾 Historial" }] : []),
   ];
 
   const FILTROS_CONTRATOS: { key: FiltroContratos; label: string; count: number }[] = [
-    { key: "todos", label: "Todos", count: resumenContratos.length },
+    { key: "todos", label: "Todos", count: resumenVista.length },
     { key: "mora", label: "🔴 Mora", count: enMora.length },
     { key: "gabela", label: "🟡 Gabela", count: enGabela.length },
     { key: "al-dia", label: "🟢 Al día", count: alDia.length },
@@ -3500,8 +3531,73 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
 
       {avisoCargaPagos}
 
+      {/* Filtro por supervisor (D-118): una sola barra. Sin filtro es neutra; con filtro se pinta del
+          morado del chip 👤 del detalle y dice siempre de quién es la cartera que se está viendo, para
+          que nadie lea «En mora 12» como si fuera toda la empresa. El <select> va invisible encima
+          del texto: al tocar se abre la lista propia del celular. Elegir: solo ADMIN_PRINCIPAL y
+          ADMIN; quien llega filtrado desde Reportes ve la franja y la puede quitar. */}
+      {(puedeElegirSupervisor || filtroCobradorContratos) && (
+        <div style={{
+          position: "relative", display: "flex", alignItems: "center", gap: 8,
+          marginTop: isMobile ? 2 : 16, maxWidth: isMobile ? undefined : 440,
+          minHeight: 40, padding: filtroCobradorContratos ? "4px 4px 4px 12px" : "0 12px",
+          borderRadius: 12, boxSizing: "border-box",
+          background: filtroCobradorContratos ? "var(--indigo-soft)" : "var(--card)",
+          color: filtroCobradorContratos ? "var(--indigo-ink)" : "var(--text)",
+          boxShadow: "0 2px 10px rgba(15,23,42,0.06)",
+        }}>
+          <span aria-hidden="true" style={{ fontSize: 14, flexShrink: 0 }}>👤</span>
+          {filtroCobradorContratos ? (
+            <div style={{ flex: 1, minWidth: 0, lineHeight: 1.3, textAlign: "left" }}>
+              <div style={{ fontSize: 11 }}>Viendo la cartera de</div>
+              {/* Si el nombre no cabe se recorta él; la cuenta de contratos se ve siempre. */}
+              <div style={{ display: "flex", gap: 4, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
+                <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{nombreDelFiltro(filtroCobradorContratos, nombreSubadmin)}</span>
+                <span style={{ flexShrink: 0 }}>· {resumenVista.length} {resumenVista.length === 1 ? "contrato" : "contratos"}</span>
+              </div>
+            </div>
+          ) : (
+            <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 12, color: "var(--muted)" }}>Supervisor</span>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>Todos</span>
+            </div>
+          )}
+          {puedeElegirSupervisor && (
+            <span aria-hidden="true" style={{ fontSize: 12, flexShrink: 0, color: filtroCobradorContratos ? "var(--indigo-ink)" : "var(--muted)" }}>▾</span>
+          )}
+          {puedeElegirSupervisor && (
+            <select
+              aria-label="Ver la cartera de un supervisor"
+              value={filtroCobradorContratos ?? ""}
+              onChange={e => { setFiltroCobradorContratos(e.target.value || null); setContratoSeleccionadoId(null); }}
+              style={{
+                position: "absolute", top: 0, left: 0, height: "100%",
+                width: filtroCobradorContratos ? "calc(100% - 44px)" : "100%",
+                opacity: 0, cursor: "pointer", fontSize: 16, border: "none", margin: 0,
+              }}
+            >
+              <option value="">Todos los supervisores ({resumenContratos.length})</option>
+              {opcionesDeSupervisor.map(o => (
+                <option key={o.id} value={o.id}>{o.nombre} ({o.cuenta})</option>
+              ))}
+            </select>
+          )}
+          {filtroCobradorContratos && (
+            <button
+              onClick={() => { setFiltroCobradorContratos(null); setContratoSeleccionadoId(null); }}
+              aria-label="Quitar el filtro de supervisor"
+              style={{
+                width: 36, height: 36, flexShrink: 0, borderRadius: 10, border: "none", cursor: "pointer",
+                background: "var(--card)", color: "var(--indigo-ink)", fontSize: 14, fontWeight: 600,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >✕</button>
+          )}
+        </div>
+      )}
+
       {/* KPI cards — 2x2 grid compacto: etiqueta + número en la misma línea, riel de color */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: isMobile ? 2 : 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: (puedeElegirSupervisor || filtroCobradorContratos) ? 6 : (isMobile ? 2 : 16) }}>
         {kpis.map(k => (
           <button
             key={k.label}
@@ -3613,7 +3709,9 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
 
         // Visitas domiciliarias pendientes (prospectos "Listo para visita"). Para el SUBADMIN,
         // solo las asignadas a él. Antes solo se veían en Clientes → fácil de olvidar para el cobrador.
-        const visitasPendientes = clientes.filter(c => c.estado === "Listo para visita" && (!esSubadmin || c.visita_asignada_a === profile?.id));
+        // Con un supervisor elegido (D-118), las suyas; con «Sin supervisor», las que no tienen a nadie.
+        const visitasPendientes = clientes.filter(c => c.estado === "Listo para visita" && (!esSubadmin || c.visita_asignada_a === profile?.id)
+          && (!filtroCobradorContratos || (filtroCobradorContratos === SIN_SUPERVISOR ? !c.visita_asignada_a : c.visita_asignada_a === filtroCobradorContratos)));
 
         return (
           <div style={{ marginTop: isMobile ? 8 : 20 }}>
@@ -4263,11 +4361,6 @@ export default function CobrosView({ initialOpenForm = false, onNavigate, puedeH
                   {g === "todos" ? "Todos" : g}
                 </Chip>
               ))}
-              {filtroCobradorContratos && (
-                <Chip activo onClick={() => setFiltroCobradorContratos(null)}>
-                  <span style={{ textTransform: "uppercase" }}>{filtroCobradorContratos === "__none__" ? "Sin cobrador" : (nombreSubadmin(filtroCobradorContratos) ?? "Cobrador")}</span> · quitar
-                </Chip>
-              )}
             </div>
             <div style={{ ...card, padding: isMobile ? 10 : 16 }}>
               <input

@@ -253,6 +253,8 @@ su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado d
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**
+- **Filtro de Cartera por supervisor (D-118, 21-dic):** hecho y probado en la app local, sin publicar (lunes de
+  cobro: nada de Cartera antes de las 6 p. m.). Falta su «sí» para publicarlo y mirarlo después en producción.
 - Nómina (D-116): decir qué semanas se cierran; las fotos o cifras de los papeles ya firmados, para
   compararlas con la app. ¿Un pago registrado por cada día de pago o uno solo por supervisor? (ver AHORA, 18-dic).
 - IGC57I (18-dic, con los encargados): que ANGELA confirme en Nequi quién mandó los $120.000 del 3-dic; borrar el
@@ -345,7 +347,9 @@ que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno
 > 12-oct al 12-nov con la sesión del dueño: los clientes pagan, pero tarde (de 3 a 4 días), y casi ninguna llamada se
 > anota en la app (salvo LUMAR). Las 6 hojas en PDF quedaron en el Escritorio (llevan nombres de clientes: no se suben).
 > Detalle y método en la memoria `analisis-supervisores-13nov`. Quedó **para que decida el dueño**:
-> - [ ] 🧑 **Filtro por supervisor y por grupo en Cartera** (pedido del 13-nov; solo lo ven ADMIN y ADMIN_PRINCIPAL).
+> - [x] 💻 **Filtro por supervisor y por grupo en Cartera** (pedido del 13-nov; solo lo ven ADMIN y ADMIN_PRINCIPAL).
+>   ✅ **(21-dic, D-118) La parte del SUPERVISOR, hecha y probada** (barra arriba, filtra toda la Cartera, «Sin
+>   supervisor», franja con ✕, arranca en «Todos»). Lo del GRUPO quedó abierto: el dueño eligió no meterlo el 21-dic.
 >   Plan propuesto: una barra arriba con Grupo y Supervisor (la misma de Reportes) que manda sobre los 4 números, los
 >   chips, «Todos» y «Para hacer hoy»; una franja «Viendo solo… · Quitar»; la opción «Sin supervisor»; abre siempre sin
 >   filtro. Ojo: con filtro puesto, el envío masivo de Hoy le manda solo a los filtrados. Falta que el dueño apruebe el

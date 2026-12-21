@@ -2410,3 +2410,36 @@ El efectivo de la IGC55I ($22.000, ARIZA), si se confirma después del cierre, e
 **Sin arreglar, para decidir (código, sin plan):** (a) un contrato que se cancela borra sus semanas viejas sin cerrar
 de la nómina; (b) un acuerdo nuevo cambia cómo cuentan semanas viejas. Las dos mueven cifras ya pagadas en papel.
 **Dónde quedó:** `nomina_cierres` y `nomina_pagos` (observación de cada uno); la constancia, en el Escritorio.
+
+### D-118 · 21-dic-2026 · Cartera: el ADMIN_PRINCIPAL y el ADMIN filtran TODA la Cartera por supervisor
+**De dónde sale:** el pedido del dueño «filtrar la cartera por supervisor» (19-dic; ya estaba en PENDIENTES desde el
+13-nov como «Filtro por supervisor y por grupo en Cartera»). Hasta hoy existía a medias: solo se ponía desde Reportes
+(«Abrir en Cartera» de un cobrador) y solo cambiaba la lista «Todos».
+**Qué se decidió (pregunta por pregunta, 21-dic):**
+1. **Quién lo ve:** «solo en el usuario principal y el del administrador» (ADMIN_PRINCIPAL y ADMIN).
+2. **Qué filtra:** toda la Cartera: los 4 números de arriba, los contadores, «Todos», «Para hacer hoy», «Por
+   confirmar» e «Historial». Es ver la Cartera como la ve ese supervisor.
+3. **«Sin supervisor»:** sí, al final de la lista (ese día, 11 contratos: 3 activos y el resto retenidos).
+4. **Cuánto dura:** mientras se está en Cartera; al salir a otra pantalla y volver, arranca en «Todos». Con la franja
+   «👤 Viendo la cartera de NOMBRE · N contratos ✕» siempre visible, para que nadie lea «En mora 12» como si fuera toda
+   la empresa (la mejora la propuso Claude y el dueño la eligió).
+5. **Decididas por Claude dentro del plan aprobado:** (a) quien llega filtrado desde Reportes sin ser ADMIN (ANGELA)
+   ve la franja y la puede quitar, pero no tiene la lista para elegir; (b) en «Para hacer hoy», las visitas pendientes
+   son las asignadas a ese supervisor («Sin supervisor»: las que no tienen a nadie); (c) «Historial» y «Por confirmar»
+   toman el supervisor de HOY de la moto del contrato: no es la nómina, que usa el libro de asignaciones.
+**Cómo funciona:** el supervisor de un contrato es el de su moto (`motos.subadmin_id`), el mismo ancla de `useScope()`
+para el SUBADMIN (`src/utils/supervisorCartera.ts`, con su prueba). Lo que se muestra sale de `resumenVista`;
+`resumenContratos` sigue completo para el detalle, el «+» (registrar pago) y el cobro en campo, que buscan en toda la
+cartera aunque el filtro esté puesto. El filtro de grupo sigue como estaba (solo la lista) y se combina con este.
+**Qué se tocó de lo que ya había:** el chip «NOMBRE · quitar» que salía al venir de Reportes se cambió por la franja,
+y ese filtro ahora cambia toda la Cartera, no solo la lista. El rótulo de arriba de Cartera ya no dice el nombre del
+cobrador (lo dice la franja; si no, al cambiarlo dirían dos nombres distintos). **No se tocó:** las cuentas de plata
+(`loQueDebe`, `cicloPago`, el motor), la base (sin migración), ZALA (no hay estado ni cifra nueva), el SUBADMIN y la
+SECRETARIA (no ven la barra) ni el filtro de grupo.
+**Medido en la app (21-dic, sesión del dueño, 375 px):** pasando por los 6 supervisores y «Sin supervisor», la suma
+de cada cifra da exacto la de «Todos»: contratos 371, Para hacer hoy 307, Por confirmar 5, Pagan hoy 292, Gabela 2,
+Mora 77, Retenidos 41, Convenio 124, Empalme 102 e Historial 8.439 pagos. La franja cabe en 375 px sin correr la
+página (con el nombre más largo se recorta el nombre y la cuenta se ve). El «+» encuentra la IGC36I (de LUMAR) con
+el filtro en BRANDON. De día y de noche. tsc, 1.457 pruebas (7 nuevas) y build en verde.
+**Queda abierto:** que el filtro de GRUPO también cambie los números y «Para hacer hoy» (propuesto como mejora aparte
+el 21-dic; el dueño eligió no meterlo).

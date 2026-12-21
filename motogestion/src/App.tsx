@@ -15,7 +15,6 @@ import { useContratos } from "./hooks/useContratos";
 import Login from "./pages/Login";
 import DashboardView from "./pages/DashboardView";
 import CampanaAlertas from "./components/CampanaAlertas";
-import { nombreSubadminCacheado } from "./hooks/useSubadmins";
 import { useConfirmacionesUbicacion, cuentaDelMenu } from "./hooks/useConfirmacionesUbicacion";
 // Vistas cargadas bajo demanda (code-splitting): el arranque solo baja Login + Dashboard,
 // las demás pantallas se descargan al navegar a ellas.
@@ -669,8 +668,10 @@ function Shell() {
       const partes = Object.fromEntries(f.split(";").map(x => [x.slice(0, x.indexOf(":")), x.slice(x.indexOf(":") + 1)]));
       const NOMBRES: Record<string, string> = { mora: "En mora", gabela: "Gabela", "al-dia": "Al día", retenidos: "Retenidos", recoleccion: "Cola de recolección", "pagan-hoy": "Pagan hoy", convenio: "Con convenio", empalme: "Empalme", todos: "Todos" };
       const base = NOMBRES[partes.contratos ?? partes.hoy ?? ""];
-      const cobrador = partes.cobrador ? (partes.cobrador === "__none__" ? "Sin cobrador" : nombreSubadminCacheado(partes.cobrador)?.toUpperCase() ?? "Un cobrador") : null;
-      return base ? [base, partes.grupo, cobrador].filter(Boolean).join(" · ") : null;
+      // El cobrador ya no va aquí (D-118): lo dice la franja «Viendo la cartera de…» de la propia
+      // Cartera, que se puede cambiar o quitar ahí mismo. Si siguiera aquí, al cambiarlo este rótulo
+      // diría un nombre y la franja otro.
+      return base ? [base, partes.grupo].filter(Boolean).join(" · ") : null;
     };
     // La ficha puede llegar como "id|pagos" (abre en esa pestaña): se muestra igual que antes, sin la pestaña.
     const filtroVisible = ctx.view === "ficha_cliente" ? ctx.filter.split("|")[0] : ctx.filter;

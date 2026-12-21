@@ -54,7 +54,42 @@ export function contratoTienePlaca<P extends PrestamoBase>(
   return placasDelContrato(contrato, motos, prestamos).some(pl => pl.toLowerCase().includes(q));
 }
 
-export type PagoDeAlquiler = { contrato_id: string; tipo_registro: string | null; estado: string; fecha: string; valor: number };
+/** Retenida por una causa propia: `prestarReemplazo` no le pisa este estado, y devolver tampoco. */
+const RETENIDA_POR_CAUSA_PROPIA = ["Fiscalia", "Transito", "Garantia"] as const;
+type RetenidaPorCausaPropia = typeof RETENIDA_POR_CAUSA_PROPIA[number];
+
+export type EstadoPropiaAlDevolver = "Asignada" | "Mantenimiento" | RetenidaPorCausaPropia;
+
+/**
+ * La orden de taller de esta moto que todavía no está «Finalizado» (la más vieja), o null.
+ * «Abierta» se mide igual que en Motos y en Taller: por `estado_tecnico`, no por la fecha de salida.
+ */
+export function ordenTallerAbierta<O extends { moto_id: string; estado_tecnico: string; fecha_ingreso: string }>(
+  motoId: string, ordenes: O[],
+): O | null {
+  return ordenes
+    .filter(o => o.moto_id === motoId && o.estado_tecnico !== "Finalizado")
+    .sort((a, b) => a.fecha_ingreso.localeCompare(b.fecha_ingreso))[0] ?? null;
+}
+
+/**
+ * En qué estado queda la moto PROPIA del cliente al devolver la prestada (D-119, 21-dic-2026).
+ *
+ * «Devolver» la marcaba siempre «Asignada» (con el cliente). Recibir la prestada no quiere decir que
+ * la propia esté lista: el 21-dic la IGC58I quedó «con el cliente» con su orden «Daño en el motor»
+ * abierta y la moto guardada en la empresa (pasó en 8 de 30 préstamos).
+ * - Retenida por Fiscalía, Tránsito o Garantía: se queda así.
+ * - Con una orden de taller abierta: «Mantenimiento». Cuando el taller la finaliza, `finalizarProceso`
+ *   la pone «Asignada» sola, porque el contrato activo ya apunta a ella.
+ * - Si no: «Asignada», como siempre.
+ */
+export function estadoPropiaAlDevolver(estadoActual: string | null | undefined, tieneOrdenAbierta: boolean): EstadoPropiaAlDevolver {
+  const retenida = RETENIDA_POR_CAUSA_PROPIA.find(e => e === estadoActual);
+  if (retenida) return retenida;
+  return tieneOrdenAbierta ? "Mantenimiento" : "Asignada";
+}
+
+export type PagoDeAlquiler ={ contrato_id: string; tipo_registro: string | null; estado: string; fecha: string; valor: number };
 
 /**
  * Cuánto va del alquiler de la moto prestada ($27.000/día, regla del dueño 30-jul-2026): días desde

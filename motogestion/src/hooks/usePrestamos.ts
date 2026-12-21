@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { hoyISO } from "../utils/fecha";
+import { estadoPropiaAlDevolver, ordenTallerAbierta } from "../utils/prestamoReemplazo";
 
 // Préstamos de reemplazo (TEMA B): a un cliente se le vara la moto → se le presta otra del
 // pool. El swap mueve el contrato del que pide a la placa prestada (GPS correcto) y se guarda
@@ -182,17 +183,31 @@ export function usePrestamos() {
     return { error: null };
   }
 
-  // Devolver: cuando la moto propia sale del taller. El contrato vuelve a su placa original,
-  // la prestada regresa al pool (Recuperada) y se cierra el préstamo.
+  // Devolver: el contrato vuelve a su placa original, la prestada regresa al pool y se cierra el
+  // préstamo. La propia queda con el cliente solo si ya está lista (D-119): si sigue en el taller o
+  // retenida, se queda así hasta que el taller la finalice o la liberen.
   async function devolverReemplazo(prestamoId: string) {
     const p = prestamos.find(x => x.id === prestamoId);
     if (!p) return { error: "Préstamo no encontrado." };
     if (p.moto_original_id) {
+      // D-119: antes de escribir nada se mira si la moto propia ya está lista. Si no se puede saber,
+      // no se da por hecho que está «con el cliente»: se corta y la ventana ofrece reintentar.
+      const [{ data: orig, error: eO }, { data: ordenes, error: eT }] = await Promise.all([
+        supabase.from("motos").select("estado").eq("id", p.moto_original_id).maybeSingle(),
+        supabase.from("taller").select("moto_id, estado_tecnico, fecha_ingreso")
+          .eq("moto_id", p.moto_original_id).neq("estado_tecnico", "Finalizado"),
+      ]);
+      const eLeer = eO ?? eT;
+      if (eLeer) return { error: "No se pudo revisar si su moto sigue en el taller: " + eLeer.message };
+      const estadoPropia = estadoPropiaAlDevolver(orig?.estado, !!ordenTallerAbierta(p.moto_original_id, ordenes ?? []));
+
       const { error: e1 } = await supabase.from("contratos").update({ moto_id: p.moto_original_id }).eq("id", p.contrato_id);
       if (e1) return { error: e1.message };
       await auditarCambioDeMoto(p.contrato_id, p.moto_prestada_id, p.moto_original_id, p.creado_por, "devolución del reemplazo");
-      const { error: e2 } = await supabase.from("motos").update({ estado: "Asignada" }).eq("id", p.moto_original_id);
-      if (e2) return { error: e2.message };
+      if (estadoPropia !== orig?.estado) {
+        const { error: e2 } = await supabase.from("motos").update({ estado: estadoPropia }).eq("id", p.moto_original_id);
+        if (e2) return { error: e2.message };
+      }
     }
     // La prestada vuelve a SU estado previo: Disponible si venía del pool disponible, Recuperada si
     // estaba retenida (desde ahí se resuelve su dueño). Fallback Recuperada para préstamos viejos.

@@ -33,6 +33,17 @@ el mismo commit que cierra cada tarea.
   (IGC34I y RLT68H, anotadas el 19-dic). 🔲 Las semanas del 26-oct al 23-nov siguen sin cerrar: decidir qué se hace.
   🔲 Dos defectos que movieron cifras ya pagadas (sin plan): un contrato cancelado borra sus semanas viejas (IEW48I,
   −$15.000 a WILINTON) y un acuerdo nuevo cambia semanas viejas (IEW60I).
+- 💻 **21-dic: «Devolver» la prestada ya no deja la moto propia «con el cliente» si sigue en el taller** (D-119, pedido
+  del dueño: «que no pase más»). Hecho y probado: tsc, 1.462 pruebas, build y la ventana vista a 375 px.
+  **Guardado en la rama `trabajo/devolver-con-taller-abierto`, SIN publicar todavía**, porque el dueño pidió «guarda
+  todo para seguir después». No toca plata ni la base.
+  🔲 Publicarlo y mirar el primer «Devolver» real.
+  🧑 IGC58I: el dueño dijo que ya está lista. Cuando se la entreguen, el taller aprieta «Finalizar» en su orden «Daño en
+  el motor» del 7-dic; no hace falta SQL. Su cuenta está bien: debe $378.000, que son 14 días reales de la DQG97I.
+  🧑 Taller: cerrar la orden olvidada de la RLZ91H («Botando humo», abierta desde el 25-sep, con la moto ya en la calle)
+  y la copia repetida de la IEW98I (18-dic).
+  🔲 Preguntarle al dueño si fue él quien rodó 2 semanas de la IGC58I a las 5:15 p. m. (se hizo con su usuario).
+  🔲 Nómina: desde las 4:05 p. m. el contrato volvió a la IGC58I (WILINTON). Lo lleva la sesión de la nómina.
 - **18-dic: RETOMAR AQUÍ — la nómina, en este orden** (sesión del 17-dic en la tarde: todo medido en la app con la
   sesión del dueño, **nada cambiado** en la app ni en la base).
   1. 🧑 **El pago de la IGC57I, con los encargados** (plan aprobado el 17-dic: *«ese ajuste se hace mañana que ya
@@ -1464,7 +1475,8 @@ Lo que está afectando cifras reales de clientes en este momento.
   - recoger por mora a quien tiene una prestada no cierra el préstamo: el alquiler sigue corriendo y el contrato
     queda en la prestada;
   - con el préstamo, el cliente pasa al supervisor de la prestada, porque el alcance va por `contratos.moto_id`;
-  - «Devolver» deja la moto original «Asignada» aunque siga en el taller o el contrato esté suspendido;
+  - «Devolver» deja la moto original «Asignada» aunque siga en el taller o el contrato esté suspendido
+    (✅ 21-dic, D-119: la que sigue en el taller ya no; falta el caso del contrato suspendido);
   - `puedeEntregar` suma el alquiler, y eso choca con la regla del 30-jul;
   - no hay forma en la app de deshacer una recolección equivocada.
 

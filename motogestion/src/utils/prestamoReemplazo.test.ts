@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   cuentaAlquiler, prestamoActivoDelContrato, prestamoActivoDePrestada, prestamoActivoDeOriginal,
-  placasDelContrato, contratoTienePlaca, type PagoDeAlquiler,
+  placasDelContrato, contratoTienePlaca, estadoPropiaAlDevolver, ordenTallerAbierta, type PagoDeAlquiler,
 } from "./prestamoReemplazo";
 
 const C = "contrato-nihayl";
@@ -66,6 +66,43 @@ describe("quién anda en una prestada", () => {
     expect(prestamoActivoDePrestada(PROPIA, [prestamo])).toBeNull();
     expect(prestamoActivoDeOriginal(PROPIA, [prestamo])).toBe(prestamo);
     expect(prestamoActivoDeOriginal(PRESTADA, [prestamo])).toBeNull();
+  });
+});
+
+// D-119 (21-dic-2026, caso IGC58I): devolver la prestada dejaba la propia «con el cliente» aunque
+// siguiera en el taller.
+describe("la moto propia al devolver la prestada", () => {
+  it("sin orden de taller abierta queda con el cliente, como siempre", () => {
+    expect(estadoPropiaAlDevolver("Mantenimiento", false)).toBe("Asignada");
+    expect(estadoPropiaAlDevolver(undefined, false)).toBe("Asignada");
+  });
+
+  it("con la orden de taller abierta se queda en taller (IGC58I, «Daño en el motor»)", () => {
+    expect(estadoPropiaAlDevolver("Mantenimiento", true)).toBe("Mantenimiento");
+  });
+
+  it("retenida por Fiscalía, Tránsito o Garantía se queda retenida, haya orden o no", () => {
+    expect(estadoPropiaAlDevolver("Fiscalia", false)).toBe("Fiscalia");
+    expect(estadoPropiaAlDevolver("Transito", true)).toBe("Transito");
+    expect(estadoPropiaAlDevolver("Garantia", false)).toBe("Garantia");
+  });
+});
+
+describe("la orden de taller abierta de una moto", () => {
+  const orden = (moto_id: string, estado_tecnico: string, fecha_ingreso: string) => ({ moto_id, estado_tecnico, fecha_ingreso });
+
+  it("cuenta como abierta todo lo que no esté «Finalizado»; trae la más vieja", () => {
+    const ordenes = [
+      orden(PROPIA, "Finalizado", "2026-10-16"),
+      orden(PROPIA, "En reparación", "2026-12-18"),
+      orden(PROPIA, "Pendiente", "2026-12-07"),
+      orden(PRESTADA, "Pendiente", "2026-12-01"),
+    ];
+    expect(ordenTallerAbierta(PROPIA, ordenes)?.fecha_ingreso).toBe("2026-12-07");
+  });
+
+  it("con todas finalizadas, o de otra moto, no hay orden abierta", () => {
+    expect(ordenTallerAbierta(PROPIA, [orden(PROPIA, "Finalizado", "2026-12-07"), orden(PRESTADA, "Pendiente", "2026-12-07")])).toBeNull();
   });
 });
 

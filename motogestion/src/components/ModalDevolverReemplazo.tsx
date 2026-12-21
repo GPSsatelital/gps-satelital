@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { estadoPropiaAlDevolver, ordenTallerAbierta, type EstadoPropiaAlDevolver } from "../utils/prestamoReemplazo";
+import { fmtFechaCorta } from "../utils/fecha";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { useAuth } from "../contexts/AuthContext";
 import { card, secondaryBtn, primaryBtn, inputStyle, labelStyle } from "../styles/shared";
@@ -26,6 +28,8 @@ interface Props {
   motoPrestadaId: string;
   placaPrestada: string;
   placaOriginal: string;
+  /** La moto propia: con ella la ventana mira si todavía está en el taller o retenida (D-119). */
+  motoOriginalId?: string | null;
   contratoId: string;
   clienteId?: string | null;
   clienteNombre: string;
@@ -37,9 +41,31 @@ interface Props {
 }
 
 export default function ModalDevolverReemplazo({
-  prestamoId, motoPrestadaId, placaPrestada, placaOriginal, contratoId, clienteId = null,
+  prestamoId, motoPrestadaId, placaPrestada, placaOriginal, motoOriginalId = null, contratoId, clienteId = null,
   clienteNombre, kmSalida = null, onClose, onConfirmar,
 }: Props) {
+  // D-119: si la moto propia no está lista, al devolver se queda en taller o retenida (lo decide
+  // `devolverReemplazo` con la misma regla); acá solo se avisa para que nadie diga «recupera su moto».
+  const [propia, setPropia] = useState<{ estado: EstadoPropiaAlDevolver; orden: { detalle: string | null; fecha_ingreso: string } | null } | null>(null);
+  useEffect(() => {
+    if (!motoOriginalId) return;
+    let vigente = true;
+    (async () => {
+      const [{ data: m }, { data: ordenes }] = await Promise.all([
+        supabase.from("motos").select("estado").eq("id", motoOriginalId).maybeSingle(),
+        supabase.from("taller").select("moto_id, estado_tecnico, fecha_ingreso, detalle")
+          .eq("moto_id", motoOriginalId).neq("estado_tecnico", "Finalizado"),
+      ]);
+      if (!vigente) return;
+      const orden = ordenTallerAbierta(motoOriginalId, ordenes ?? []);
+      setPropia({ estado: estadoPropiaAlDevolver(m?.estado, !!orden), orden });
+    })();
+    return () => { vigente = false; };
+  }, [motoOriginalId]);
+  const propiaNoLista = propia && propia.estado !== "Asignada" ? propia : null;
+  // «Recupera su moto» se dice solo cuando ya se revisó que está lista (o si el préstamo no guardó cuál era).
+  const propiaLista = !motoOriginalId || (!!propia && !propiaNoLista);
+  const nombreCorto = clienteNombre.split(" ")[0];
   const { registrarRecepcion } = useUbicaciones();
   const { profile } = useAuth();
   const [fotos, setFotos] = useState<Partial<Record<AnguloFoto, string>>>({});
@@ -166,9 +192,25 @@ export default function ModalDevolverReemplazo({
         <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--accent-soft)", fontSize: 12, color: "var(--accent-ink)", lineHeight: 1.5 }}>
           Deja constancia de <strong>cómo vuelve</strong>. Es la moto del grupo dueño de la{" "}
           <strong>{placaPrestada}</strong>: si volvió rayada o chocada, la comparación con las fotos
-          de salida es la prueba. Al confirmar, {clienteNombre.split(" ")[0]} recupera su{" "}
-          <strong>{placaOriginal}</strong>.
+          de salida es la prueba.{propiaLista && <> Al confirmar, {nombreCorto} recupera su{" "}
+          <strong>{placaOriginal}</strong>.</>}
         </div>
+
+        {propiaNoLista && (
+          <div role="alert" style={{ padding: "10px 14px", borderRadius: 12, background: "var(--warn-soft)", fontSize: 13, color: "var(--warn-ink)", lineHeight: 1.5 }}>
+            {propiaNoLista.estado === "Mantenimiento" ? (<>
+              ⚠️ La <strong>{placaOriginal}</strong> todavía está en el taller
+              {propiaNoLista.orden && <> (orden «{propiaNoLista.orden.detalle?.trim() || "sin detalle"}», desde el {fmtFechaCorta(propiaNoLista.orden.fecha_ingreso)})</>}.
+              Al confirmar se recibe la <strong>{placaPrestada}</strong>, pero la <strong>{placaOriginal}</strong> queda en taller:{" "}
+              <span style={{ textTransform: "uppercase" }}>{nombreCorto}</span> se queda sin moto hasta que el taller le dé salida.
+              Ahí pasa sola a «con el cliente».
+            </>) : (<>
+              ⚠️ La <strong>{placaOriginal}</strong> sigue {propiaNoLista.estado === "Fiscalia" ? "en Fiscalía" : propiaNoLista.estado === "Transito" ? "en Tránsito" : "en garantía"}.
+              Al confirmar se recibe la <strong>{placaPrestada}</strong>, pero la <strong>{placaOriginal}</strong> se queda así:{" "}
+              <span style={{ textTransform: "uppercase" }}>{nombreCorto}</span> se queda sin moto hasta que la liberen.
+            </>)}
+          </div>
+        )}
 
         <div>
           <label style={{ ...labelStyle, display: "block" }}>
@@ -240,7 +282,9 @@ export default function ModalDevolverReemplazo({
 
         {resultado && cerrado && (
           <div style={{ color: "var(--ok-ink)", background: "var(--ok-soft)", padding: "10px 14px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
-            Préstamo cerrado: <span style={{ textTransform: "uppercase" }}>{clienteNombre}</span> recupera su <strong>{placaOriginal}</strong>.
+            {propiaNoLista
+              ? <>Préstamo cerrado. La <strong>{placaOriginal}</strong> sigue {propiaNoLista.estado === "Mantenimiento" ? "en el taller" : "retenida"}: <span style={{ textTransform: "uppercase" }}>{clienteNombre}</span> la recupera cuando {propiaNoLista.estado === "Mantenimiento" ? "el taller le dé salida" : "la liberen"}.</>
+              : <>Préstamo cerrado: <span style={{ textTransform: "uppercase" }}>{clienteNombre}</span> recupera su <strong>{placaOriginal}</strong>.</>}
           </div>
         )}
         {resultado && cerrado === false && (

@@ -2443,3 +2443,35 @@ página (con el nombre más largo se recorta el nombre y la cuenta se ve). El «
 el filtro en BRANDON. De día y de noche. tsc, 1.457 pruebas (7 nuevas) y build en verde.
 **Queda abierto:** que el filtro de GRUPO también cambie los números y «Para hacer hoy» (propuesto como mejora aparte
 el 21-dic; el dueño eligió no meterlo).
+
+### D-119 · 21-dic-2026 · Devolver la prestada no deja la moto propia «con el cliente» si sigue en el taller
+**De dónde sale:** el dueño pidió revisar las cuentas de la IGC58I y vio que la moto «sale como entregada o en la
+calle» estando en la empresa. A las 4:05 p. m. el supervisor recibió la prestada DQG97I (acta N.º 29, con firma y
+fotos) y «Devolver» marcó la IGC58I «Asignada», aunque su orden de taller «Daño en el motor» (7-dic) seguía en
+«Pendiente». Medido ese día: pasó en 8 de los 30 préstamos que ha habido. Pedido del dueño: «debemos dejar arreglado que
+no pase más». Eligió el arreglo A («Sí, hágalo así»).
+**Qué se decidió:** «Devolver» sigue recibiendo la prestada el día que el cliente la trae, para que el alquiler deje de
+correr. La moto propia queda «con el cliente» solo si ya está lista:
+- si tiene una orden de taller que no está «Finalizado», queda «en taller» (`Mantenimiento`). Cuando el taller aprieta
+  «Finalizar», pasa sola a «Asignada», porque el contrato activo ya apunta a ella. Eso ya lo hacía `finalizarProceso`;
+- si está en Fiscalía, Tránsito o Garantía, se queda así. `prestarReemplazo` ya respetaba esos estados.
+La ventana lo avisa en amarillo antes de confirmar («La IGC58I todavía está en el taller (orden…, desde el…)… se queda
+sin moto hasta que el taller le dé salida») y ya no dice «recupera su moto» cuando no es cierto.
+**Descartado:** no dejar devolver hasta que el taller suelte la moto, porque el alquiler seguiría corriendo con la
+prestada ya en la empresa. También un candado en la base: el 21-dic había 2 órdenes olvidadas (RLZ91H desde el 25-sep,
+IEW98I anotada dos veces) y ese candado frenaría entregas reales.
+**Cómo funciona:** `estadoPropiaAlDevolver()` y `ordenTallerAbierta()` en `src/utils/prestamoReemplazo.ts`, con su
+prueba. Las usan `devolverReemplazo` (`usePrestamos.ts`), que lee el taller y la moto ANTES de escribir nada y, si no
+puede leerlos, no adivina: corta y la ventana ofrece reintentar, y `ModalDevolverReemplazo`.
+**Qué se tocó de lo que ya había:** solo el estado en que queda la moto propia al devolver, y dos frases de la ventana.
+**No se tocó:** el alquiler (`cuentaAlquiler`, la deuda que se crea), el cambio de placa del contrato, «Finalizar» del
+taller, el rodar ni nada de plata. No hay migración. ZALA no cambia: «Mantenimiento» ya existía y dice «en taller».
+**Medido (21-dic, sesión del dueño, 375 px, préstamo fingido SOLO en la pantalla sobre la IGC58I real, sin confirmar):**
+sale el aviso amarillo con «Daño en el motor, desde el 7/12/2026», la frase «recupera su IGC58I» desaparece y no se
+sale de la ventana. Después se quitó el truco y se midió que la base no cambió. Los 4 préstamos activos de ese día
+tienen su moto propia con la orden abierta. tsc, 1.462 pruebas (7 nuevas) y build en verde.
+**La IGC58I de ese día:** el dueño dijo que ya está lista y se la entregan. No hace falta SQL: el taller aprieta
+«Finalizar» en la orden y queda con el cliente.
+**Queda abierto (mejoras aparte, sin aprobar):** el mismo chequeo en «✓ Entregar moto» de las retenidas (trampa de la
+XZO72H); el P0 de esa misma ventana (no pregunta el día real de la devolución y cobra mínimo 1 día); y el botón sigue
+diciendo «✓ Devolver (salió de taller)».

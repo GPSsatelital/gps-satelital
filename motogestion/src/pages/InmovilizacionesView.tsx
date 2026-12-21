@@ -575,6 +575,7 @@ export default function InmovilizacionesView({ onNavigate }: { onNavigate?: (vie
   // El modal de devolución (6 fotos + km) abre desde el panel de préstamos activos.
   const [devolverPrestamo, setDevolverPrestamo] = useState<{
     prestamoId: string; motoPrestadaId: string; placaPrestada: string; placaOriginal: string;
+    motoOriginalId: string | null;
     contratoId: string; clienteId: string | null; clienteNombre: string; kmSalida: number | null;
   } | null>(null);
 
@@ -1445,6 +1446,7 @@ Tiene plazo hasta el ${fmtFechaLarga(m.plazoHasta)}. Ese día la campana avisa s
                       motoPrestadaId: p.moto_prestada_id,
                       placaPrestada: motoP?.placa ?? "?",
                       placaOriginal: motoO?.placa ?? "?",
+                      motoOriginalId: p.moto_original_id,
                       contratoId: p.contrato_id,
                       clienteId: cli?.id ?? null,
                       clienteNombre: cli?.nombre ?? "—",
@@ -1605,6 +1607,7 @@ Tiene plazo hasta el ${fmtFechaLarga(m.plazoHasta)}. Ese día la campana avisa s
           motoPrestadaId={devolverPrestamo.motoPrestadaId}
           placaPrestada={devolverPrestamo.placaPrestada}
           placaOriginal={devolverPrestamo.placaOriginal}
+          motoOriginalId={devolverPrestamo.motoOriginalId}
           contratoId={devolverPrestamo.contratoId}
           clienteId={devolverPrestamo.clienteId}
           clienteNombre={devolverPrestamo.clienteNombre}

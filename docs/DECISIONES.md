@@ -2368,3 +2368,45 @@ guarda con la fecha de Londres (UTC). Y los $45.000 de CARLOS de antes del 26-oc
 de pago viva era la de la 208 sin una línea de comentario (se agregó al archivo después de correrla; hace lo
 mismo). Con la huella de la viva, el dueño la corrió antes del mediodía (las 6 comprobaciones bien, la prueba de
 adentro pasó) y la app se publicó a las 11:48 (3b23c0f); a las 11:51 producción ya servía «¿Dónde firmó?».
+
+### D-117 · 21-dic-2026 · La nómina: las semanas del 30-nov y del 7-dic se cierran y se pagan sin la firma de los supervisores, por única vez
+**De dónde sale:** el pedido del dueño del 21-dic, «hacer o cerrar la semana de nómina» (tablero, punto «18-dic:
+RETOMAR AQUÍ»). Las dos semanas ya se habían pagado en efectivo el viernes 18-dic con el Excel, sin cerrarlas en la
+app. El dueño: «y si lo cerramos esta vez sin firma ni foto, solo para ya dejar cerrado y seguir bien de aquí en
+adelante»; «se les pago a todos menos a alfonso»; «la excepción solo sera por esta vez». Y para hacerlo: «Hacelo vos».
+**Qué se decidió:**
+1. Las 2 semanas de los 6 supervisores se cierran «en el papel» (12 cierres) y se registra el pago a 5 (todos menos
+   ALFONSO ALARCON RAMIREZ, a quien no se le ha pagado: se le paga con su firma de recibido).
+2. Como no hay papel firmado por los supervisores, la foto de cada cierre y de cada pago es una **constancia del pago
+   del 18-dic**, hecha el 21-dic, que lo dice en rojo: sin firma de los supervisores, por única vez y por decisión del
+   dueño. Está en `Escritorio › Club Moteros - Documentos › 1 Nómina › 2026-12-21 Cierre de las semanas del 30-nov y
+   7-dic`.
+3. En «¿Cuánto dice el papel?» va lo que se pagó con el Excel del 18-dic. Así quedan guardadas las dos cifras.
+4. **Desde la semana del 14-dic se cierra y se paga con firma** (en pantalla, o el papel firmado con su foto).
+**Las cifras (la app congeló las del 21-dic; entre paréntesis, el Excel del 18-dic):**
+- 30-nov: ARIZA $843.750 ($847.500) · ALVAREZ $573.750 · WILINTON $480.000 ($487.500) · BRANDON $413.750 ·
+  LUMAR $266.250 · ALFONSO $11.250. Total $2.588.750.
+- 7-dic: ALVAREZ $647.500 · ARIZA $636.250 ($625.000) · WILINTON $480.000 ($487.500) · LUMAR $442.500 ·
+  BRANDON $301.250 · ALFONSO $255.000. Total $2.762.500.
+- Pagos registrados: ARIZA $1.480.000 · ALVAREZ $1.221.250 · WILINTON $960.000 · BRANDON $715.000 · LUMAR $708.750:
+  **$5.085.000** en la app. Lo entregado el 18-dic fue **$5.100.000**: los $15.000 de WILINTON (abajo).
+**Por qué la app y el papel no dicen lo mismo (medido el 21-dic):**
+- WILINTON −$15.000: la IEW48I se liquidó el 19-dic y el contrato quedó Cancelado. La nómina descarta todas las
+  semanas de un contrato cancelado, también las viejas sin cerrar (`nominaCobradores.ts`, el `continue` de
+  `c.estado === "Cancelado"`), y borró su prorrateo del 30-nov y su semana del 9-dic. Eran trabajo real y estaban
+  bien pagados.
+- ARIZA −$3.750: la IEW60I firmó un acuerdo nuevo el 19-dic y su semana del 23 al 29-nov pasó a contar «a tiempo» en
+  la semana del 23-nov. Lo pagado estaba bien.
+- ARIZA +$11.250: la IGC34I ($3.750) y la RLT68H ($7.500) pagaron el 13-dic y la oficina las anotó el 19-dic. **Se le
+  deben y van a mano el 30-dic.** El 18-dic se le dieron $7.500 a mano por la IGC57I.
+**Medido después (21-dic, 11:30 a. m.):** 12 cierres sin repetir, todos «en papel» con la constancia y sin firma; 5
+pagos con fecha 21-dic, cada uno igual a la suma de sus cierres; ningún cierre pagado dos veces; sin pagar solo las
+2 de ALFONSO ($266.250). La semana del 14 al 20-dic quedó igual que antes de cerrar (los mismos 309 renglones, ninguno
+nuevo ni perdido) y no se movió el total de ninguna de las 6 semanas que muestra la app.
+**Lo que no cambia:** la app, la base, las reglas de la nómina (D-116) y las semanas del 26-oct al 23-nov, que
+siguen sin cerrar.
+**Para el 30-dic:** ALFONSO, $266.250 de estas dos semanas, más su semana del 14-dic, con firma. ARIZA, $11.250 a mano.
+El efectivo de la IGC55I ($22.000, ARIZA), si se confirma después del cierre, entra en la semana abierta.
+**Sin arreglar, para decidir (código, sin plan):** (a) un contrato que se cancela borra sus semanas viejas sin cerrar
+de la nómina; (b) un acuerdo nuevo cambia cómo cuentan semanas viejas. Las dos mueven cifras ya pagadas en papel.
+**Dónde quedó:** `nomina_cierres` y `nomina_pagos` (observación de cada uno); la constancia, en el Escritorio.

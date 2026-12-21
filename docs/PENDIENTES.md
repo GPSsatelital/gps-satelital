@@ -24,6 +24,15 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- ✅ **21-dic: las semanas del 30-nov y del 7-dic, CERRADAS y PAGADAS en la app** (D-117). Las apretó Claude con la
+  sesión del dueño («Hacelo vos»): 12 cierres «en papel» y 5 pagos ($5.085.000; lo entregado el 18-dic fue
+  $5.100.000). Sin la firma de los supervisores, **por única vez**: la foto es una constancia del pago del 18-dic
+  (Escritorio › 1 Nómina › `2026-12-21 Cierre de las semanas del 30-nov y 7-dic`). Medido después: nada repetido y
+  la semana del 14-dic igual. **Desde la semana del 14-dic, con firma.**
+  🔲 **30-dic:** ALFONSO $266.250 (no cobró el 18-dic) + su semana del 14-dic, con firma · ARIZA $11.250 a mano
+  (IGC34I y RLT68H, anotadas el 19-dic). 🔲 Las semanas del 26-oct al 23-nov siguen sin cerrar: decidir qué se hace.
+  🔲 Dos defectos que movieron cifras ya pagadas (sin plan): un contrato cancelado borra sus semanas viejas (IEW48I,
+  −$15.000 a WILINTON) y un acuerdo nuevo cambia semanas viejas (IEW60I).
 - **18-dic: RETOMAR AQUÍ — la nómina, en este orden** (sesión del 17-dic en la tarde: todo medido en la app con la
   sesión del dueño, **nada cambiado** en la app ni en la base).
   1. 🧑 **El pago de la IGC57I, con los encargados** (plan aprobado el 17-dic: *«ese ajuste se hace mañana que ya
@@ -48,7 +57,8 @@ el mismo commit que cierra cada tarea.
   3. 💻 **Mejora 2 (elegida): aviso al anotar un pago en el contrato viejo de una moto que ya tiene otro cliente**
      (*«Esta moto hoy la tiene MANUEL; ¿seguro que el pago es de GABRIEL?»*). Hoy hay 5 contratos suspendidos así:
      RNB18H, DQL71I, IGJ79I, RLZ98H, IGC57I. Plan y dibujo de la pantalla antes de tocar código.
-  4. 🧑 **El cierre de la nómina del 26-oct al 13-dic**, por tandas según el día real de pago: 15-nov (semanas del
+  4. 🧑 ✅ *(21-dic: cerradas y pagadas solo las del 30-nov y 7-dic, D-117; las del 26-oct al 23-nov siguen
+     abiertas)* **El cierre de la nómina del 26-oct al 13-dic**, por tandas según el día real de pago: 15-nov (semanas del
      26-oct y 2-nov), 30-nov (9 y 16-nov), 15-dic (23 y 30-nov); la del 7 al 13-dic se cierra sin pagar y va el 30-dic.
      🔲 Sin respuesta: ¿un pago registrado por cada día de pago o uno solo por supervisor? (recomendado: uno por
      día). La foto de antes de cerrar (17-dic, 4:44 p. m.: 0 cierres y 0 pagos en la base) está en el Excel de

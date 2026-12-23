@@ -2443,3 +2443,34 @@ página (con el nombre más largo se recorta el nombre y la cuenta se ve). El «
 el filtro en BRANDON. De día y de noche. tsc, 1.457 pruebas (7 nuevas) y build en verde.
 **Queda abierto:** que el filtro de GRUPO también cambie los números y «Para hacer hoy» (propuesto como mejora aparte
 el 21-dic; el dueño eligió no meterlo).
+
+### D-121 · 23-dic-2026 · La nómina: las 5 semanas viejas (26-oct al 23-nov) también se cierran sin firma
+*(D-119 y D-120 están en sus ramas, sin publicar.)*
+**De dónde sale:** al cerrar las del 30-nov y 7-dic (D-117) quedaban abiertas las 5 anteriores, ya pagadas en papel. El
+18-dic el dueño había dicho dejarlas sin cerrar; el 21-dic lo cambió: eligió cerrarlas «sin firma, con una constancia».
+Es la **segunda excepción**; desde la semana del 14-dic se cierra y se paga con firma.
+**Qué se decidió:**
+1. Cerrarlas «en papel» con la constancia de foto. En «¿Cuánto dice el papel?» va la misma cifra de la app, dicho en la
+   observación: no hay papel completo de esas semanas.
+2. Anotar un pago por supervisor con la nota de que **no se entregó plata**. Sin eso, el 30-dic la app los ofrecía otra vez.
+3. Las cifras se movieron dos veces entre que se aprobaron y se cerraron. El 23-dic el dueño eligió cerrar «con lo que
+   diga la app», parando si a un supervisor le cambiaba más de $20.000. Lo más que cambió fue $3.750.
+**Las cifras (26-oct · 2-nov · 9-nov · 16-nov · 23-nov):**
+- ARIZA 698.750 · 680.000 · 563.750 · 733.750 · 1.003.750 = $3.680.000
+- ALVAREZ 563.750 · 606.250 · 463.750 · 622.500 · 726.250 = $2.982.500
+- BRANDON 756.250 · 512.500 · 497.500 · 378.750 · 315.000 = $2.460.000
+- LUMAR 457.500 · 395.000 · 320.000 · 262.500 · 536.250 = $1.971.250
+- WILINTON (desde el 2-nov) 302.500 · 401.250 · 380.000 · 437.500 = $1.521.250
+- JOHAN (solo 26-oct) 70.000. **Total: 25 cierres y 6 pagos por $12.685.000.**
+**Por qué se movían:** la nómina cuenta las semanas viejas con la moto que el contrato tiene HOY, no con la que tenía ese
+día. El 21-dic volvieron dos prestadas: la IGC58I (tenía la DQG97I) le devolvió $7.500 por semana a WILINTON, y la RLT86H
+(tenía la RML43H) le quitó $3.750 a él y le sumó $3.750 a ARIZA. La del 2-nov de ARIZA ya estaba cerrada: quedó con $7.500
+de más, escrito en su pago.
+**Medido después (23-dic, 1:15 p. m.):** 37 cierres y 11 pagos en total; ninguno repetido, ningún cierre pagado dos veces;
+sin pagar solo los 2 de ALFONSO ($266.250). Las semanas del 14 y del 21-dic quedaron iguales (339 y 115 renglones).
+**Diferencias conocidas con el papel:** ARIZA −$70.000 (IEW48I) y ALVAREZ −$70.000 (QCG99I), visita y referido borrados al
+liquidarse el cliente; LUMAR, en PRADERA del 9 al 29-nov, $696.250 en la app y $692.500 en el papel.
+**Queda abierto:** (a) la semana del 30-nov ya pagada le dio a ARIZA $7.500 de la DQG97I (pago del 1-dic) que eran de
+WILINTON (IGC58I): decidir si se arregla a mano el 30-dic. (b) Tercer defecto que mueve semanas viejas, junto a los dos de
+D-117: los préstamos. Sin plan.
+**Lo que no cambia:** el código, la base y las reglas de la nómina.

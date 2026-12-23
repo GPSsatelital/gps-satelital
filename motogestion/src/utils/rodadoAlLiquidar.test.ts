@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ajusteSalidaLedger } from "./cicloPago";
 import {
-  cuentaLiquidacion, diasGuardadosRodados,
+  cuentaLiquidacion, diasGuardadosRodados, renglonesDelRodado, rodadoAlDia,
   type ContratoConPlata, type ConvenioCuenta, type DeudaCuenta,
 } from "./cuentaLiquidacion";
 import { desgloseDeudas } from "./desgloseLiquidacion";
@@ -114,5 +114,83 @@ describe("cómo estaba ANTES del arreglo (23-dic): las dos puertas daban cifras 
     const aFavor = 500000 - 195000 + 1288000;
     expect(des.total).toBe(2883000);
     expect(aFavor - des.total).toBe(-1290000);
+  });
+});
+
+describe("DESPUÉS del arreglo (D-120): el rodado se cobra una sola vez, igual en las dos puertas", () => {
+  // Lo que devuelve `rodado_pendiente_liquidacion` desde la mig 247: (semanas rodadas − semanas del
+  // contrato que se corrieron) × valor de la semana. YAL68H: 3 − 2 = 1 semana. RML44H: 11 − 3 = 8.
+  const ROD_YAL68H = [{ numero: "ROD-0002", semanas: 1, monto: 202000 }];
+
+  it("la ventana de la YAL68H trae el renglón del rodado: con corte el 18-nov se le devuelven $254.500", () => {
+    const c = cuentaLiquidacion({
+      contrato: YAL68H, fechaCorte: "2026-11-18", saldoFavor: 0,
+      deudas: DEUDAS_YAL68H, convenios: CONVENIOS_YAL68H, pagos: [], diasNoUsados: DIAS_YAL68H,
+      rodado: ROD_YAL68H,
+    });
+    const renglon = c.enContra.renglones.find(r => /Rodado por deuda ROD-0002/.test(r.concepto));
+    expect(renglon?.monto).toBe(202000);
+    expect(renglon?.concepto).toBe("Rodado por deuda ROD-0002: 1 semana de deuda que se pasó al final (sin el recargo)");
+    expect(c.enContra.total).toBe(901500);
+    expect(c.saldoFinal).toBe(254500);
+  });
+
+  it("la liquidación de la YAL68H con el renglón nuevo da lo mismo que la ventana: +$254.500", () => {
+    const renglones = renglonesDelRodado(ROD_YAL68H);
+    const manuales = [...RENGLONES_LIQ0177.filter(r => !/Rodado por deuda/.test(r.concepto)), ...renglones];
+    const aj = ajusteSalidaLedger(YAL68H, D("2026-11-18"), DIAS_YAL68H);
+    const des = desgloseDeudas({ manuales, porCobrar: aj.porCobrar, ahorroDeLosDias: aj.ahorroPorCobrar, prepagadoNoUsado: aj.aFavor });
+    expect(1084000 - des.total - 95000).toBe(254500);
+  });
+
+  it("la LIQ-0179 (RML44H) con 8 semanas en vez de 11 habría quedado en −$705.000, no en −$1.290.000", () => {
+    const aj = ajusteSalidaLedger(RML44H, D("2026-11-27"), DIAS_RML44H);
+    const manuales = [
+      { concepto: "Lo que quedó del acuerdo #1 al rodarlo todo (no alcanzó a una semana)", monto: 19000 },
+      { concepto: "Multa por recolección/inmovilización", monto: 30000 },
+      ...renglonesDelRodado([{ numero: "ROD-0004", semanas: 8, monto: 1560000 }]),
+    ];
+    const des = desgloseDeudas({ manuales, porCobrar: aj.porCobrar, ahorroDeLosDias: aj.ahorroPorCobrar, prepagadoNoUsado: aj.aFavor });
+    expect(1593000 - des.total).toBe(-705000);
+  });
+
+  it("sin rodado, o con rodado en $0, no sale ningún renglón", () => {
+    expect(renglonesDelRodado([])).toEqual([]);
+    expect(renglonesDelRodado([{ numero: "ROD-0099", semanas: 0, monto: 0 }])).toEqual([]);
+  });
+});
+
+describe("la liquidación ya empezada se pone al día sola (D-120, decisión del dueño 23-dic)", () => {
+  const AHORA = [{ numero: "ROD-0002", semanas: 1, monto: 202000, valor_semana: 202000 }];
+
+  it("LIQ-0177: el renglón viejo de $606.000 (lo puso el sistema) pasa a $202.000", () => {
+    const out = rodadoAlDia(RENGLONES_LIQ0177, AHORA);
+    expect(out).toHaveLength(4);
+    expect(out[3]).toEqual({ concepto: "Rodado por deuda ROD-0002: 1 semana de deuda que se pasó al final (sin el recargo)", monto: 202000 });
+    expect(out.slice(0, 3)).toEqual(RENGLONES_LIQ0177.slice(0, 3));
+  });
+
+  it("si alguien lo cambió a mano, se respeta", () => {
+    const aMano = [{ concepto: "Rodado por deuda ROD-0002: 3 semanas rodadas sin pagar (sin el recargo)", monto: 500000 }];
+    expect(rodadoAlDia(aMano, AHORA)).toEqual(aMano);
+  });
+
+  it("registrar la revisión dos veces no lo vuelve a cambiar", () => {
+    const una = rodadoAlDia(RENGLONES_LIQ0177, AHORA);
+    expect(rodadoAlDia(una, AHORA)).toEqual(una);
+  });
+
+  it("si ya no queda nada del rodado, el renglón sale", () => {
+    const nada = [{ numero: "ROD-0002", semanas: 0, monto: 0, valor_semana: 202000 }];
+    expect(rodadoAlDia(RENGLONES_LIQ0177, nada).some(r => /Rodado por deuda/.test(r.concepto))).toBe(false);
+  });
+
+  it("si la base no respondió (lista vacía), no se toca nada", () => {
+    expect(rodadoAlDia(RENGLONES_LIQ0177, [])).toEqual(RENGLONES_LIQ0177);
+  });
+
+  it("el campo `auto` u otros datos del renglón se conservan", () => {
+    const conAuto = RENGLONES_LIQ0177.map(r => ({ ...r, auto: false as const }));
+    expect(rodadoAlDia(conAuto, AHORA)[3].auto).toBe(false);
   });
 });

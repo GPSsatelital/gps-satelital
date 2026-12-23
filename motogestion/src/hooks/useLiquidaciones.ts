@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { hoyISO } from "../utils/fecha";
 import { estadoMotoTrasLiberar } from "./useMotos";
-import { deudasYAcuerdos, conAbonado } from "../utils/cuentaLiquidacion";
+import { deudasYAcuerdos, conAbonado, renglonesDelRodado, type RodadoPendiente } from "../utils/cuentaLiquidacion";
 
 export type MotivoLiquidacion = "cumplimiento" | "retiro_voluntario" | "incumplimiento";
 export type EstadoLiquidacion = "iniciada" | "en_taller" | "calculada" | "documento_generado" | "firmada" | "cerrada" | "anulada";
@@ -243,13 +243,11 @@ export function useLiquidaciones() {
     // La MISMA cuenta que la proyección (`deudasYAcuerdos`). D-023: al que se va antes no se le
     // cobra su convenio de base (el ahorro es suyo y la semana ya la cobran los días que usó).
     detalleDeudas.push(...deudasYAcuerdos([], conAbonado(convenios ?? [], pagosConv ?? []), { seVaAntes: motivo !== "cumplimiento" }));
-    // RODADO POR DEUDA (D-044, mig 191): si se va antes, se le cobran las semanas rodadas que todavía
-    // no se le exigían, SIN el recargo. Las que ya se le exigían las cobra la cuenta de siempre.
-    // Sin la mig 191 la función no existe y no se agrega nada.
+    // RODADO POR DEUDA (D-044, mig 191): si se va antes, se le cobra lo rodado, SIN el recargo. D-120
+    // (mig 247): solo las semanas que no están ya en «Días que rodó y no pagó» — las del contrato que
+    // se corrieron las cobra esa línea. El mismo renglón que muestra la ventana «¿cuánto sale?».
     const { data: rodPend } = await supabase.rpc("rodado_pendiente_liquidacion", { p_contrato: contratoId, p_fecha: new Date().toISOString().slice(0, 10) });
-    for (const r of (rodPend ?? []) as Array<{ numero: string; semanas: number; monto: number }>) {
-      if (Number(r.monto) > 0) detalleDeudas.push({ concepto: `Rodado por deuda ${r.numero}: ${r.semanas} semanas rodadas sin pagar (sin el recargo)`, monto: Number(r.monto) });
-    }
+    detalleDeudas.push(...renglonesDelRodado((rodPend ?? []) as RodadoPendiente[]));
     const totalDeudas = detalleDeudas.reduce((acc, d) => acc + d.monto, 0);
 
     // La revisión de taller es obligatoria en toda liquidación: se crea una orden

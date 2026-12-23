@@ -8,7 +8,7 @@ Lista viva y **ordenada por prioridad**. La idea es que nada se pierda a medida 
 - 📋 = salió de la pizarra del dueño (foto del 19-sep).
 - ⚠️ **Por definir** = está anotado con una lectura provisional, pero **antes de construirlo hay que
   preguntarle al dueño la pregunta que dice ahí**. No arrancar sin esa respuesta.
-- Última revisión: **17-dic-2026, tarde** (reclamo de CARLOS ARIZA revisado placa por placa y el plan de la IGC57I
+- Última revisión: **23-dic-2026** (el rodado por deuda se cobraba dos veces al liquidar, D-120; antes, el **17-dic, tarde**: reclamo de CARLOS ARIZA revisado placa por placa y el plan de la IGC57I
   aprobado para el 18-dic, con los encargados; el dueño eligió las mejoras 1 y 2 de la nómina — ver el primer punto de
   AHORA; antes, ese mismo día: la nómina: cerrar una semana ya no paga dos veces, la ZIB64G de CARLOS ALVAREZ
   y cerrar o pagar con el papel firmado, D-116; el acta pide firma solo al entregar, D-115; el 15-dic: informe de cómo van los
@@ -24,6 +24,18 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- 🔨 **23-dic: el rodado por deuda se cobraba DOS VECES al liquidar, y la ventana «¿cuánto sale?» no lo traía**
+  (D-120, mig 247; pregunta del dueño con la YAL68H). Código hecho en la rama `trabajo/rodado-al-liquidar`: `tsc`,
+  1.472 pruebas (15 nuevas) y build en verde. 🔲 **Después de las 6 p. m.:** el dueño corre la 247 y después se publica
+  la app (en ese orden). 🔲 Después de publicar:
+  (a) **LIQ-0177 (YAL68H):** al registrar su revisión de taller, el renglón del rodado baja solo de $606.000 a
+  $202.000. Ojo: la deuda de taller de $95.000 (orden del 10-dic, finalizada el 18-dic) **no está en la liquidación**;
+  va como daño. Con corte el 18-nov y ese daño, se le devuelven $254.500.
+  (b) **LIQ-0179 (RML44H, cerrada el 12-dic sin firma):** cobró $585.000 de más (−$1.290.000; debía −$705.000). Se
+  arregla reabriéndola (D-113) y registrando otra vez la revisión. Decide el dueño.
+  (c) Sin medir: **el que TERMINA un contrato rodado.** La línea de días cuenta por calendario y podría cobrarle como
+  usadas las semanas que el rodado corrió al final.
+  (d) La «Preliquidación» de Cartera (`CobrosView`) tampoco mira el rodado.
 - ✅ **21-dic: las semanas del 30-nov y del 7-dic, CERRADAS y PAGADAS en la app** (D-117). Las apretó Claude con la
   sesión del dueño («Hacelo vos»): 12 cierres «en papel» y 5 pagos ($5.085.000; lo entregado el 18-dic fue
   $5.100.000). Sin la firma de los supervisores, **por única vez**: la foto es una constancia del pago del 18-dic

@@ -14,7 +14,8 @@ import { generarReciboEgresoLiquidacion } from "../utils/generarReciboEgresoLiqu
 import ModalFirmaLiquidacion from "../components/ModalFirmaLiquidacion";
 import { ajusteSalidaLedger } from "../utils/cicloPago";
 import { desgloseDeudas } from "../utils/desgloseLiquidacion";
-import { plataQueEsDelCliente, faltaParaCumplimiento, acuerdosEnLaLiquidacion, ahorroDeLosAcuerdos, conAbonado, diasGuardadosRodados } from "../utils/cuentaLiquidacion";
+import { plataQueEsDelCliente, faltaParaCumplimiento, acuerdosEnLaLiquidacion, ahorroDeLosAcuerdos, conAbonado, diasGuardadosRodados, rodadoAlDia, type RodadoPendiente } from "../utils/cuentaLiquidacion";
+import { supabase } from "../lib/supabase";
 import { useDeudas } from "../hooks/useDeudas";
 import { useConvenios } from "../hooks/useConvenios";
 import { hoyISO } from "../utils/fecha";
@@ -308,6 +309,20 @@ export default function LiquidacionesView() {
     return manuales.length > 0 ? manuales : [{ concepto: "", monto: 0 }];
   }
 
+  // D-120: lo que queda del rodado por deuda, con el valor de la semana de cada rodado (para saber si
+  // el renglón guardado lo puso el sistema). Si la base no responde, no se toca nada.
+  async function rodadosDelContrato(contratoId: string, fecha: string) {
+    const [{ data: pend, error }, { data: rods }] = await Promise.all([
+      supabase.rpc("rodado_pendiente_liquidacion", { p_contrato: contratoId, p_fecha: fecha }),
+      supabase.from("rodados_por_deuda").select("numero, valor_semana").eq("contrato_id", contratoId),
+    ]);
+    if (error) return [];
+    return ((pend ?? []) as RodadoPendiente[]).map(r => ({
+      ...r,
+      valor_semana: Number(((rods ?? []) as Array<{ numero: string; valor_semana: number }>).find(x => x.numero === r.numero)?.valor_semana ?? 0),
+    }));
+  }
+
   async function handleRegistrarTaller() {
     if (!sel) return;
     // Sin la fecha de entrega no se calcula. Es la decisión del dueño y no tiene atajo: el ajuste
@@ -340,7 +355,9 @@ export default function LiquidacionesView() {
       conAbonado(conveniosBD.filter(cv => cv.contrato_id === sel.contrato_id), pagosDelContrato(sel.contrato_id)),
       { seVaAntes },
     );
-    const deudasValidas = acuerdosLiq.renglones;
+    // D-120: lo mismo con el renglón del rodado por deuda (antes cobraba también las semanas del
+    // contrato que ya salen en «Días que rodó y no pagó»).
+    const deudasValidas = rodadoAlDia(acuerdosLiq.renglones, await rodadosDelContrato(sel.contrato_id, fechaEntregaMoto));
     // El formulario muestra la misma cifra que se guarda, no la vieja.
     setDeudas(deudasValidas.length > 0 ? deudasValidas : [{ concepto: "", monto: 0 }]);
     // AJUSTE DE SALIDA (libro de cajas, regla 9): se cobra hasta el día en que ENTREGÓ la moto

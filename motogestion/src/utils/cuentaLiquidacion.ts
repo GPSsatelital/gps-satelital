@@ -145,6 +145,49 @@ export function acuerdosEnLaLiquidacion<T extends RenglonCuenta>(
   return { renglones: out, cobrados };
 }
 
+/**
+ * D-120 (23-dic-2026): lo que devuelve `rodado_pendiente_liquidacion` (mig 247) — las semanas del
+ * rodado por deuda (D-044) que se cobran al liquidar, sin el recargo. Solo las que NO están ya en
+ * «Días que rodó y no pagó»: esa línea cuenta por calendario, así que las semanas DEL CONTRATO que el
+ * rodado corrió al final ya van ahí. Aquí quedan las que vinieron del acuerdo o de deudas.
+ */
+export type RodadoPendiente = { numero: string; semanas: number; monto: number };
+
+export function conceptoRodado(numero: string, semanas: number): string {
+  return semanas === 1
+    ? `Rodado por deuda ${numero}: 1 semana de deuda que se pasó al final (sin el recargo)`
+    : `Rodado por deuda ${numero}: ${semanas} semanas de deuda que se pasaron al final (sin el recargo)`;
+}
+
+/** El renglón del rodado, igual en la ventana «¿cuánto sale?» y en la liquidación de verdad. */
+export function renglonesDelRodado(rodados: RodadoPendiente[]): RenglonCuenta[] {
+  return rodados
+    .filter(r => Number(r.monto) > 0)
+    .map(r => ({ concepto: conceptoRodado(r.numero, Number(r.semanas)), monto: Number(r.monto) }));
+}
+
+/**
+ * D-120: el renglón del rodado que ya está escrito en una liquidación abierta se pone al día con la
+ * cuenta de hoy, como hace `acuerdosEnLaLiquidacion` con el del acuerdo. Solo se toca el que trae la
+ * cifra que puso el sistema (las N semanas de su propio texto × el valor de la semana de ese rodado);
+ * si alguien lo cambió a mano, se respeta. Si ya no queda nada que cobrar, el renglón sale.
+ */
+export function rodadoAlDia<T extends RenglonCuenta>(
+  renglones: T[],
+  rodados: Array<RodadoPendiente & { valor_semana: number }>,
+): T[] {
+  const out: T[] = [];
+  for (const r of renglones) {
+    const m = /^Rodado por deuda (\S+): (\d+) semanas?\b/.exec(r.concepto);
+    const rod = m ? rodados.find(x => x.numero === m[1]) : undefined;
+    const loPusoElSistema = !!m && !!rod && Number(rod.valor_semana) > 0
+      && Number(r.monto) === Number(m[2]) * Number(rod.valor_semana);
+    if (!loPusoElSistema || !rod) { out.push(r); continue; }
+    if (Number(rod.monto) > 0) out.push({ ...r, concepto: conceptoRodado(rod.numero, Number(rod.semanas)), monto: Number(rod.monto) });
+  }
+  return out;
+}
+
 const CONCEPTO_LEGIBLE: Record<string, string> = {
   multa_recoleccion: "Multa por recolección",
   tarifa_atrasada: "Tarifa atrasada",
@@ -310,8 +353,10 @@ export function cuentaLiquidacion(opts: {
   pagos?: Array<{ aplicado_convenio?: number | null; created_at?: string | null; fecha?: string | null }>;
   /** Días en que la moto estuvo guardada y se rodó: no se cobran como usados (`diasGuardadosRodados`, D-046). */
   diasNoUsados?: string[];
+  /** Lo que queda del rodado por deuda (`rodado_pendiente_liquidacion`, D-120). */
+  rodado?: RodadoPendiente[];
 }): CuentaLiquidacion {
-  const { contrato, fechaCorte, saldoFavor, deudas, danos = [], motivo, diasNoUsados = [] } = opts;
+  const { contrato, fechaCorte, saldoFavor, deudas, danos = [], motivo, diasNoUsados = [], rodado = [] } = opts;
   const convenios = opts.pagos ? conAbonado(opts.convenios, opts.pagos) : opts.convenios;
   const ajuste = ajusteSalidaLedger(contrato, new Date(fechaCorte + "T12:00:00"), diasNoUsados);
 
@@ -335,6 +380,7 @@ export function cuentaLiquidacion(opts: {
   const enContra: RenglonCuenta[] = [];
   if (ajuste.porCobrar > 0) enContra.push({ concepto: "Días que rodó y no pagó", monto: ajuste.porCobrar });
   enContra.push(...deudasYAcuerdos(deudas, convenios, { seVaAntes: motivo !== "cumplimiento" }));
+  enContra.push(...renglonesDelRodado(rodado));
   for (const d of danos) if (d.monto > 0) enContra.push({ concepto: `Daño: ${d.concepto}`, monto: d.monto });
 
   const totalFavor = aFavor.reduce((s, r) => s + r.monto, 0);

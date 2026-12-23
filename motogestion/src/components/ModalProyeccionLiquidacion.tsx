@@ -5,7 +5,8 @@ import { useConvenios } from "../hooks/useConvenios";
 import { usePagos, saldoAFavorDe } from "../hooks/usePagos";
 import { useUbicaciones } from "../hooks/useUbicaciones";
 import { useContratos, type Contrato } from "../hooks/useContratos";
-import { cuentaLiquidacion, diasGuardadosRodados } from "../utils/cuentaLiquidacion";
+import { supabase } from "../lib/supabase";
+import { cuentaLiquidacion, diasGuardadosRodados, type RodadoPendiente } from "../utils/cuentaLiquidacion";
 import { entradaVigente, diaDeLaRecepcion } from "../utils/recepcionDelContrato";
 import { hoyISO } from "../utils/fecha";
 import { inputStyle, labelStyle, secondaryBtn } from "../styles/shared";
@@ -17,6 +18,8 @@ import { inputStyle, labelStyle, secondaryBtn } from "../styles/shared";
 //
 // Usa la MISMA función que la liquidación de verdad (`cuentaLiquidacion`), así que lo que se ve
 // acá es lo que va a salir. Si fueran dos cuentas distintas, esto no serviría para decidir.
+// El rodado por deuda también sale de la misma función de la base que usa la liquidación
+// (`rodado_pendiente_liquidacion`). Hasta el 23-dic esta ventana no lo traía (D-120).
 
 const fmt = (n: number) => `$${Math.round(n).toLocaleString("es-CO")}`;
 
@@ -61,6 +64,23 @@ export default function ModalProyeccionLiquidacion({ contrato, clienteNombre, pl
   // "Cumplimiento" en ModalIniciarLiquidacion.
   const terminoDePagar = contrato.total_cajas != null && (contrato.cajas_pagadas ?? 0) >= contrato.total_cajas;
 
+  // null = todavía no llega: mientras tanto no se muestra el saldo, para que nadie lea una cifra
+  // que un segundo después cambia.
+  const [rodado, setRodado] = useState<RodadoPendiente[] | null>(null);
+  const [rodadoFallo, setRodadoFallo] = useState(false);
+  useEffect(() => {
+    let vigente = true;
+    setRodado(null);
+    setRodadoFallo(false);
+    supabase.rpc("rodado_pendiente_liquidacion", { p_contrato: contrato.id, p_fecha: fecha || hoyISO() })
+      .then(({ data, error }) => {
+        if (!vigente) return;
+        setRodadoFallo(!!error);
+        setRodado(error ? [] : ((data ?? []) as RodadoPendiente[]));
+      });
+    return () => { vigente = false; };
+  }, [contrato.id, fecha]);
+
   const cuenta = useMemo(() => {
     const pagosConfirmados = pagos.filter(p => p.contrato_id === contrato.id && p.estado === "Confirmado");
     return cuentaLiquidacion({
@@ -72,8 +92,9 @@ export default function ModalProyeccionLiquidacion({ contrato, clienteNombre, pl
       motivo: terminoDePagar ? "cumplimiento" : null,
       pagos: pagosConfirmados,
       diasNoUsados: diasGuardadosRodados(acuerdos.filter(a => a.contrato_id === contrato.id)),
+      rodado: rodado ?? [],
     });
-  }, [contrato, fecha, pagos, deudas, convenios, acuerdos, terminoDePagar]);
+  }, [contrato, fecha, pagos, deudas, convenios, acuerdos, terminoDePagar, rodado]);
 
   const leDevuelven = cuenta.saldoFinal >= 0;
 
@@ -149,20 +170,30 @@ export default function ModalProyeccionLiquidacion({ contrato, clienteNombre, pl
                     <strong style={{ whiteSpace: "nowrap", color: "var(--bad-ink)" }}>− {fmt(r.monto)}</strong>
                   </div>
                 ))}
+            {rodado === null && (
+              <div style={{ fontSize: 12.5, color: "var(--muted)" }}>Revisando si tiene rodado por deuda…</div>
+            )}
             <div style={{ borderTop: "1px solid var(--line)", paddingTop: 6, display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-              <strong>Total a descontar</strong><strong style={{ color: "var(--bad-ink)" }}>− {fmt(cuenta.enContra.total)}</strong>
+              <strong>Total a descontar</strong><strong style={{ color: "var(--bad-ink)" }}>{rodado === null ? "…" : `− ${fmt(cuenta.enContra.total)}`}</strong>
             </div>
           </div>
         </div>
 
+        {rodadoFallo && (
+          <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--warn-soft)", border: "1px solid var(--warn-ink)", fontSize: 12.5, color: "var(--warn-ink)", lineHeight: 1.5 }}>
+            ⚠️ No se pudo revisar si este contrato tiene <strong>rodado por deuda</strong>. Si lo tiene, ese
+            renglón no está sumado arriba: revise la cuenta con la oficina antes de decidir.
+          </div>
+        )}
+
         <div style={{ padding: "14px 16px", borderRadius: 14, textAlign: "center", background: leDevuelven ? "var(--ok-soft)" : "var(--bad-soft)", border: `1px solid ${leDevuelven ? "var(--ok-line)" : "var(--bad-line)"}` }}>
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, color: leDevuelven ? "var(--ok-ink)" : "var(--bad-ink)" }}>
-            {leDevuelven ? "Se le devuelve" : "Queda debiendo"}
+            {rodado === null ? "Calculando…" : leDevuelven ? "Se le devuelve" : "Queda debiendo"}
           </div>
           <div style={{ fontSize: 30, fontWeight: 700, marginTop: 4, color: leDevuelven ? "var(--ok-ink)" : "var(--bad-ink)" }}>
-            {fmt(Math.abs(cuenta.saldoFinal))}
+            {rodado === null ? "…" : fmt(Math.abs(cuenta.saldoFinal))}
           </div>
-          {!leDevuelven && (
+          {rodado !== null && !leDevuelven && (
             <div style={{ fontSize: 12, color: "var(--bad-ink)", marginTop: 6, lineHeight: 1.45 }}>
               Al cerrar la liquidación entraría a lista negra, y esa deuda queda viva para cobrársela si vuelve.
             </div>

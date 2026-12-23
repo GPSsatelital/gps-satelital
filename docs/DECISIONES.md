@@ -2443,3 +2443,35 @@ página (con el nombre más largo se recorta el nombre y la cuenta se ve). El «
 el filtro en BRANDON. De día y de noche. tsc, 1.457 pruebas (7 nuevas) y build en verde.
 **Queda abierto:** que el filtro de GRUPO también cambie los números y «Para hacer hoy» (propuesto como mejora aparte
 el 21-dic; el dueño eligió no meterlo).
+
+### D-120 · 23-dic-2026 · Liquidación: el rodado por deuda se cobra una sola vez, y la ventana «¿cuánto sale?» lo cuenta igual que la liquidación
+**De dónde sale:** la pregunta del dueño el 23-dic con la YAL68H (LIQ-0177, en taller): «en el botón de "si lo liquido
+cuánto sale", ¿está teniendo en cuenta el tiempo que se le rodó al final por deuda?». (El número D-119 lo tiene el arreglo
+de «Devolver» guardado en la rama `trabajo/devolver-con-taller-abierto`, todavía sin publicar.)
+**Lo que se encontró (medido con la sesión del dueño):** (1) la ventana no traía el rodado; (2) la liquidación de verdad lo
+cobraba DOS VECES. La línea «Días que rodó y no pagó» (`ajusteSalidaLedger`) cuenta por calendario y ya trae las semanas
+del contrato que el rodado corrió al final (`cajas_corridas`); el renglón «Rodado por deuda» las volvía a cobrar (la mig
+191 suponía que la cuenta normal cobraba solo lo exigido). YAL68H con corte el 18-nov: la ventana daba +$456.500, la
+liquidación −$149.500 y lo correcto es +$254.500. LIQ-0179 (RML44H, cerrada el 12-dic sin firma): −$1.290.000; lo
+correcto, −$705.000 ($585.000 de más). Los 12 rodados vigentes: $6.526.000 de más si se liquidaran hoy.
+**Qué se decidió:**
+1. El renglón del rodado cobra solo las semanas que vinieron del acuerdo o de deudas: (semanas rodadas − semanas del
+   contrato que se corrieron) × valor de la semana, sin el recargo. D-044 punto 8 no cambia: se cobra lo rodado, una vez.
+2. **«Cobrarla siempre»** (dueño, 23-dic): se quita la resta de «lo ya exigido». Con ella, si el cliente iba por las
+   últimas semanas del contrato, la semana que vino del acuerdo no se cobraba en ningún lado.
+3. La ventana «¿cuánto sale?» trae el mismo renglón, de la misma función de la base. Mientras llega no muestra el saldo;
+   si no lo puede leer, lo avisa en ámbar en vez de dar una cifra incompleta callada.
+4. **«Que se corrija sola»** (dueño, 23-dic): en una liquidación ya empezada, al registrar la revisión de taller el
+   renglón del rodado que puso el sistema se pone al día; si alguien lo cambió a mano, se respeta (igual que el del
+   acuerdo, D-046). Hoy la única abierta con ese renglón es la LIQ-0177.
+**Cómo funciona:** mig 247 (`rodado_pendiente_liquidacion`: mismo chequeo de rol de la 227, guarda de la función viva y
+prueba adentro). En la app, `renglonesDelRodado()` y `rodadoAlDia()` (`cuentaLiquidacion.ts`), que usan «Iniciar
+liquidación», la ventana y la revisión de taller. `rodadoAlLiquidar.test.ts` guarda las cifras reales de cómo estaba
+(5 pruebas, escritas antes de tocar nada) y de cómo queda (10).
+**Qué se tocó de lo que ya había:** la cifra del renglón «Rodado por deuda» y su texto (antes «N semanas rodadas sin pagar
+(sin el recargo)», ahora «N semanas de deuda que se pasaron al final (sin el recargo)»); la ventana ahora lo suma.
+**No se tocó:** la línea de días, el recargo, los rodados guardados (ninguna fila), la LIQ-0179 (sigue cerrada como
+quedó), ZALA (`zala.rodado` no lee esta cifra) y la «Preliquidación» de Cartera.
+**Queda abierto (en PENDIENTES):** reabrir y recalcular la LIQ-0179 (decide el dueño); sin medir, el que TERMINA un
+contrato rodado (la línea de días podría cobrarle como usadas las semanas que el rodado corrió al final); la
+«Preliquidación» de Cartera tampoco mira el rodado.

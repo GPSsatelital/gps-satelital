@@ -27,8 +27,8 @@ el mismo commit que cierra cada tarea.
 - ✅ **23-dic: las 5 semanas viejas de nómina (26-oct al 23-nov), CERRADAS y anotadas como pagadas** (D-121): 25 cierres
   y 6 pagos por $12.685.000, sin firma, con constancia y sin entregar plata. Medido: 37 cierres y 11 pagos en total, nada
   repetido. **No queda ninguna semana vieja abierta; desde la del 14-dic, con firma.**
-  🔲 **30-dic, para decidir:** $7.500 que la semana del 30-nov le pagó a ARIZA (DQG97I, pago del 1-dic) eran de WILINTON
-  (IGC58I). 🔲 Defecto sin plan: la nómina cuenta las semanas viejas con la moto de HOY; cada prestada que vuelve las mueve.
+  ✅ Los $7.500 que la semana del 30-nov le pagó a ARIZA y eran de WILINTON (IGC58I): **se dejan así** (dueño, 23-dic).
+  🔲 Defecto sin plan: la nómina cuenta las semanas viejas con la moto de HOY; cada prestada que vuelve las mueve.
 - ✅ **21-dic: las semanas del 30-nov y del 7-dic, CERRADAS y PAGADAS en la app** (D-117). Las apretó Claude con la
   sesión del dueño («Hacelo vos»): 12 cierres «en papel» y 5 pagos ($5.085.000; lo entregado el 18-dic fue
   $5.100.000). Sin la firma de los supervisores, **por única vez**: la foto es una constancia del pago del 18-dic
@@ -259,7 +259,6 @@ su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado d
 que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
 
 **⏳ ESPERANDO A FREDY**
-- Nómina, para el 30-dic (D-121): ¿los $7.500 que ARIZA recibió de la semana del 30-nov se le pasan a WILINTON?
 - Acta de entrega y recibo (D-114, publicada el 15-dic): mandarle al abogado el PDF de muestras (`3 Formatos para
   clientes › 2026-12-15 Muestras de las actas para el abogado`).
 - WILSON (RML46H): qué se hace con los $80.000 a favor y con la deuda de taller de $386.000 (preguntarle a SERGIO).

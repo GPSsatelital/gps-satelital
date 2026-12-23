@@ -2471,6 +2471,7 @@ sin pagar solo los 2 de ALFONSO ($266.250). Las semanas del 14 y del 21-dic qued
 **Diferencias conocidas con el papel:** ARIZA −$70.000 (IEW48I) y ALVAREZ −$70.000 (QCG99I), visita y referido borrados al
 liquidarse el cliente; LUMAR, en PRADERA del 9 al 29-nov, $696.250 en la app y $692.500 en el papel.
 **Queda abierto:** (a) la semana del 30-nov ya pagada le dio a ARIZA $7.500 de la DQG97I (pago del 1-dic) que eran de
-WILINTON (IGC58I): decidir si se arregla a mano el 30-dic. (b) Tercer defecto que mueve semanas viejas, junto a los dos de
+WILINTON (IGC58I). ✅ **El dueño decidió el 23-dic dejarlo así** («No, dejalo así»): no se le descuenta a ARIZA ni se le
+da a WILINTON. (b) Tercer defecto que mueve semanas viejas, junto a los dos de
 D-117: los préstamos. Sin plan.
 **Lo que no cambia:** el código, la base y las reglas de la nómina.

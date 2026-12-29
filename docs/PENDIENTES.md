@@ -276,6 +276,24 @@ el mismo commit que cierra cada tarea.
    datos» salen como imagen rota.** Se piden por el enlace público y el cubo `documentos` ya no es público (la base
    contesta «Bucket not found»). Pasa en producción, no es del acta. Se arregla cambiando las dos `<img>` por
    `ImgPrivada` (`FichaClienteView.tsx`, «Autorización de datos»). Sin tocar todavía: falta el sí del dueño.
+7. 💻 **(29-dic) Una re-visita saca de «Activo» a un cliente que ya tiene moto.** Les pasó a 3 clientes con contrato
+   Activo: quedaron en «Aprobado» o en «Pend. aprob.», y en su ficha salía «↩️ Devolver base» (la base también la
+   aceptaba, con el contrato andando). ✅ Corregidos el 29-dic por SQL (lo corrió el dueño, con candados; rastro
+   «Corrección: estado del cliente» en el historial de cada contrato). Medido: Activos 381 → 384, prueba espejo de
+   ZALA en 0. **El arreglo del código va después de la rama de D-120 (un solo carril); falta el plan y el sí del dueño:**
+   (a) `ModalVisita.tsx` (~179) pasa a «Pendiente evaluación» sin mirar el estado: solo debe hacerlo si el cliente
+   venía del embudo · (b) en la ficha, «✅ Aprobar visita» y «🔁 Repetir visita» salen en TODAS las visitas y cambian
+   el estado aunque tenga moto (`handleAprobarVisita`, `handleRepetirVisita`, ClientesView ~1102 y ~2046) · (c)
+   `conContrato` (ficha) y `devolver_base()` (mig 172) deciden por el estado del cliente, no por sus contratos · (d) el
+   candado `enforce_cliente_estado_change()` deja pasar a «Pendiente evaluación» desde cualquier estado y para
+   «Aprobado» solo mira el rol, no la visita · (e) `resolverVisita()` y el panel de aprobación no revisan el error ·
+   (f) `clientes.visita_asignada_a` no se limpia al entregar la moto: 221 clientes la tienen pegada, y según
+   `mis_visitas_asignadas()` (mig 113) a un AUXILIAR le salen como visitas pendientes.
+   **Mejora aparte, para que el dueño elija:** guardar la historia de cada cambio de estado del cliente (hoy no se puede
+   saber quién aprobó a alguien ni quién puso «Repetir»).
+   🧑 Mientras tanto: avisarle al equipo que **no aprieten «Aprobar visita» ni «Repetir visita» en clientes que ya tienen
+   moto**. Una clienta aprobada el 29-dic quedó con la visita sin marcar: sigue su flujo normal (dueño: «que todo quede
+   con su flujo normal en la app»); en «Aprobados» sale de última hasta que le marquen la visita.
 
 Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo**: terminada en
 su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0

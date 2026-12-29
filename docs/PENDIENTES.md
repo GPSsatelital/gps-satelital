@@ -24,10 +24,11 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
-- 🔨 **23 y 29-dic: la nómina — la retención paga UNA semana, la prestada va a la moto propia y nada se paga dos veces**
+- ✅ **23 y 29-dic: la nómina — la retención paga UNA semana, la prestada va a la moto propia y nada se paga dos veces**
   (D-122, pedido del dueño el 23-dic). Hecho y probado: tsc, 1.494 pruebas y build; comparado con los datos reales
-  (semana del 14-dic $3.146.250 → $3.123.750; del 21-dic $2.890.000 → $2.886.250). **Sin publicar.**
-  🔴 **No cerrar la semana del 14-dic ni la del 21-dic hasta publicarlo**: se cerrarían con la regla vieja.
+  (semana del 14-dic $3.146.250 → $3.123.750; del 21-dic $2.890.000 → $2.886.250). **Publicado el 29-dic** por pedido del
+  dueño («Publícalo»). No toca la base ni lo que se le cobra al cliente.
+  ✅ Las semanas del 14 y del 21-dic ya se pueden cerrar: salen con las reglas nuevas (el 30-dic, con firma).
   🔲 Para otra sesión (dueño, 23-dic: «eso déjalo anotado para después»): la «retención en campo», cuando se pone la
   multa sin hacer la retención en la app y el cliente la acepta o la firma como evidencia, para que nadie ponga multas
   sin hacer de verdad la gestión.

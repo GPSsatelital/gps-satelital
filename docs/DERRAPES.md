@@ -922,3 +922,18 @@ migración ENTERA con el `commit` cambiado por un `raise`; así se ensayó la 24
 cinco, se le vuelve a proponer al dueño la causa de fondo, de una línea: P4 «quitar la trampa de los claims».
 **✅ Arreglado de raíz el mismo día (mig 244, 6:15 p. m.):** `aplicada_por` lee el dato con `nullif(…, '')`. Ya no
 hace falta acordarse de la línea `'{}'`, aunque dejarla no hace daño.
+
+### 29-dic-2026 · En la revisión de los «Aprobados» con moto dije dos datos sin medirlos
+**Lo que dije:** (1) que la moto de uno de los tres clientes era su moto propia; (2) que no hacía falta quitarle la
+visita asignada a dos clientes porque el supervisor «los ve por las visitas que él mismo les hizo».
+**Lo que era verdad:** (1) ese cliente tiene un préstamo activo, y durante el préstamo `contratos.moto_id` apunta a la
+moto PRESTADA; la foto de después del SQL salió con la otra placa. El SQL estaba bien (usó el `moto_id` medido); lo
+que estaba mal fue la placa que nombré. (2) Según la mig 026, el supervisor ve a un cliente por la moto a su cargo, por
+`clientes.visita_asignada_a` o por una visita con `asignada_a` = él, no por quién la hizo. La conclusión (no tocar) no
+cambia, porque no tocarla no le quita nada a nadie, pero la razón la dije sin leerla.
+**Por qué me equivoqué:** nombré la moto por el contrato sin mirar si había préstamo, y expliqué el acceso de memoria
+en vez de leer `mis_clientes_subadmin()`.
+**Quién lo cazó:** yo, con la foto de después (1) y al releer la función antes de cerrar (2). No se tocó nada con el
+dato equivocado.
+**Qué lo evita ahora:** al decir «la moto de X», mirar primero si tiene un préstamo activo; al decir quién ve qué,
+citar la función de la base que lo decide (`mis_clientes_subadmin`, `mis_visitas_asignadas`) y no la intuición.

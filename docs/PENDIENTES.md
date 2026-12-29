@@ -24,11 +24,23 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- 🔨 **23 y 29-dic: la nómina — la retención paga UNA semana, la prestada va a la moto propia y nada se paga dos veces**
+  (D-122, pedido del dueño el 23-dic). Hecho y probado: tsc, 1.494 pruebas y build; comparado con los datos reales
+  (semana del 14-dic $3.146.250 → $3.123.750; del 21-dic $2.890.000 → $2.886.250). **Sin publicar.**
+  🔴 **No cerrar la semana del 14-dic ni la del 21-dic hasta publicarlo**: se cerrarían con la regla vieja.
+  🔲 Para otra sesión (dueño, 23-dic: «eso déjalo anotado para después»): la «retención en campo», cuando se pone la
+  multa sin hacer la retención en la app y el cliente la acepta o la firma como evidencia, para que nadie ponga multas
+  sin hacer de verdad la gestión.
+  🔲 Visto en el análisis, sin plan: de 54 contratos con semanas corridas, 4 no cuadran con lo registrado. RMU62H y
+  RLT88H tienen el doble anotado (corregir); la ZIB64G queda igual; la ZHO34G, solo con permiso.
+  🔲 Visto en el análisis, sin plan: el alquiler de la prestada que entra como transferencia cuenta para el portafolio
+  equivocado (RMZ48H: $27.000 y $14.000 a la cuenta de COSTA, cuentan para PRADERA; DQF52I: $10.000 a la de RASTREADOR).
 - ✅ **23-dic: las 5 semanas viejas de nómina (26-oct al 23-nov), CERRADAS y anotadas como pagadas** (D-121): 25 cierres
   y 6 pagos por $12.685.000, sin firma, con constancia y sin entregar plata. Medido: 37 cierres y 11 pagos en total, nada
   repetido. **No queda ninguna semana vieja abierta; desde la del 14-dic, con firma.**
   ✅ Los $7.500 que la semana del 30-nov le pagó a ARIZA y eran de WILINTON (IGC58I): **se dejan así** (dueño, 23-dic).
   🔲 Defecto sin plan: la nómina cuenta las semanas viejas con la moto de HOY; cada prestada que vuelve las mueve.
+  Desde la semana del 14-dic, la D-122 cuenta la semana con la moto propia del cliente: los préstamos ya no la mueven.
 - ✅ **21-dic: las semanas del 30-nov y del 7-dic, CERRADAS y PAGADAS en la app** (D-117). Las apretó Claude con la
   sesión del dueño («Hacelo vos»): 12 cierres «en papel» y 5 pagos ($5.085.000; lo entregado el 18-dic fue
   $5.100.000). Sin la firma de los supervisores, **por única vez**: la foto es una constancia del pago del 18-dic

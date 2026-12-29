@@ -1,5 +1,6 @@
 import { cajasExigidasHasta, periodosConvenioCorridos, proximoDiaPago, valorPeriodoReal, type ContratoCiclo } from "./cicloPago";
 import { rastroSaldoFavor, type PagoSaldo } from "./saldoFavor";
+import { prestamoActivoDelContrato, prestamoActivoDePrestada } from "./prestamoReemplazo";
 
 // LA NÓMINA DE LOS COBRADORES — la regla del dueño, cerrada el 22-ago pregunta por pregunta
 // (ver memoria regla-nomina-cobradores). Se paga por MOTO GESTIONADA, por ciclo del cliente:
@@ -61,6 +62,31 @@ export function vigiaCubre(desdeISO: string): boolean {
  * cliente pagó en ellas y se confirmó desde aquí entra en la semana de la confirmación.
  */
 export const INICIO_CORTES_NOMINA = "2026-10-26";
+
+/**
+ * D-122 — LAS REGLAS DEL 23-DIC-2026, decididas por el dueño una por una. Rigen desde la semana del
+ * 14-dic (elección del dueño); las semanas de antes se calculan como siempre.
+ *
+ *   · RETENER paga $10.000 por el trabajo + $7.500 por LA SEMANA MÁS VIEJA que debía el cliente,
+ *     «como si el cliente la hubiera pagado». Cuando el cliente la pague, esa semana sale en $0 con
+ *     su nota: ya se pagó. Las demás se pagan cuando el cliente las complete, como cualquier semana.
+ *   · Retenerla OTRA VEZ por la misma semana paga solo los $10.000.
+ *   · Se quita «la retención se traga su semana» (2c): la semana nueva que el cliente paga en la misma
+ *     semana de la retención se paga aparte.
+ *   · MOTO PRESTADA: la semana del contrato es de la moto PROPIA del cliente y de su supervisor, igual
+ *     que la plata (regla del 30-jul, `motoDelPortafolio`). Antes iba a la placa prestada.
+ *   · CANDADO: una semana que ya se pagó en una nómina cerrada no se vuelve a pagar (sale en $0), aunque
+ *     se borre el pago y el cliente la vuelva a pagar. Solo sirve con los cierres que guardan contrato y
+ *     caja, o sea los de desde el 14-dic.
+ */
+export const DESDE_D122 = "2026-12-14";
+
+/**
+ * Cuántos días antes de la semana se traen las anotaciones del vigía (ReportesView). Con ellas se sabe
+ * qué semana debía el cliente el día de cada retención (D-122): una retención más vieja que esto no se
+ * puede leer y se paga como siempre.
+ */
+export const VENTANA_NOMINA_DIAS = 84;
 
 export const VALOR_CICLO = 7500;
 // EL ATRASADO PASÓ DEL 30% AL 50% (decisión del dueño, 15-sep-2026). Sube CON ÉL la semana de
@@ -125,10 +151,12 @@ export const DESDE_CONFIRMA_VISITADOR = "2026-11-19";
  */
 export const VALOR_REFERIDO = 30000;
 
-export type TipoGestion = "ciclo" | "ciclo_atrasado" | "prorrateo" | "retencion" | "cuota_convenio" | "visita" | "referido";
+/** `ya_pagada` (D-122): la semana que el cliente pagó pero que al supervisor ya se le había pagado —con
+ *  la retención o en una nómina cerrada—. Sale en $0 con su nota, para que no la reclame como olvidada. */
+export type TipoGestion = "ciclo" | "ciclo_atrasado" | "prorrateo" | "retencion" | "cuota_convenio" | "visita" | "referido" | "ya_pagada";
 
 /** La gestión de COBRO de una moto. La visita y el referido no: se pagan por traer al cliente. */
-export const TIPOS_COBRO: ReadonlySet<TipoGestion> = new Set<TipoGestion>(["ciclo", "ciclo_atrasado", "prorrateo", "retencion", "cuota_convenio"]);
+export const TIPOS_COBRO: ReadonlySet<TipoGestion> = new Set<TipoGestion>(["ciclo", "ciclo_atrasado", "prorrateo", "retencion", "cuota_convenio", "ya_pagada"]);
 
 /** Anotación del vigía (mig 112): una caja que se llenó, con fecha y por cuál camino. */
 export type EventoCaja = {
@@ -210,6 +238,12 @@ export type GestionNomina = {
    * aunque la moto termine a cargo de otro.
    */
   cobradorId?: string | null;
+  /**
+   * El contrato y la caja de esta semana (D-122). Con ellos el candado sabe, semanas después, qué
+   * semana ya se pagó. En la retención, `caja` es la semana que cubrió. Solo desde el 14-dic.
+   */
+  contratoId?: string;
+  caja?: number;
 };
 
 export type NominaCobrador = {
@@ -223,6 +257,8 @@ export type NominaCobrador = {
   cuotasConvenio: number;
   visitas: number;
   referidos: number;
+  /** Semanas en $0 porque ya se habían pagado (D-122). */
+  yaPagadas: number;
   total: number;
 };
 
@@ -361,7 +397,14 @@ export function totalesPorGrupo(renglones: GestionNomina[]): Array<{ grupo: stri
   for (const r of renglones) m.set(r.grupo, (m.get(r.grupo) ?? 0) + r.valor);
   return [...m.entries()].map(([grupo, total]) => ({ grupo, total })).sort((a, b) => b.total - a.total);
 }
-export type RecepcionNomina = { moto_id: string; motivo: string; created_at: string };
+/** `contrato_id`: de qué cliente es la retención. Lo traen todas desde el 26-oct; sin él se busca por la moto. */
+export type RecepcionNomina = { moto_id: string; motivo: string; created_at: string; contrato_id?: string | null };
+
+/** El préstamo de una moto de reemplazo, lo que la nómina necesita de él (D-122). */
+export type PrestamoNomina = { contrato_id: string; estado: string; moto_original_id: string | null; moto_prestada_id: string };
+
+/** Una semana YA CERRADA de un supervisor, lo que necesita el candado (D-122). */
+export type CierreAnterior = { semana_lunes: string; renglones: Array<Pick<GestionNomina, "tipo" | "valor" | "contratoId" | "caja">> | null };
 
 /**
  * TIEMPO RODADO (decisión del dueño, 30-sep-2026, opción A): desde el día en que se le rueda tiempo
@@ -945,9 +988,26 @@ export function nominaSemanaDetallada(opts: {
    * Sin libro, todo es del supervisor de hoy, como antes.
    */
   asignaciones?: TramoAsignacion[] | null;
+  /** Los préstamos de reemplazo (D-122): mientras dura uno, la semana es de la moto propia del cliente. */
+  prestamos?: PrestamoNomina[] | null;
+  /** Los renglones de las semanas ya cerradas (D-122): una semana pagada en una de ellas no se paga otra vez. */
+  cierresAnteriores?: CierreAnterior[] | null;
 }): { nominas: NominaCobrador[]; sinGestion: MotoSinGestion[]; visitasPorConfirmar: VisitaPorConfirmar[] } {
   const { desde, hasta, contratos, pagos, motos, recepciones, clientesPorId, convenios = [], visitas = [], referidos = [] } = opts;
   const libro = opts.asignaciones ? libroDeAsignaciones(opts.asignaciones) : null;
+  // D-122: las reglas del 23-dic valen desde la semana del 14-dic. Las semanas de antes, como siempre.
+  const reglasD122 = desde >= DESDE_D122;
+  const prestamos = opts.prestamos ?? [];
+  /** La moto de la que es la semana de este contrato: la PROPIA del cliente, aunque ande en una prestada (D-122). */
+  const motoIdDe = (c: { id: string; moto_id: string | null }): string | null =>
+    reglasD122 ? (prestamoActivoDelContrato(c.id, prestamos)?.moto_original_id ?? c.moto_id) : c.moto_id;
+  /** Lo que se sabe de cada semana de cada contrato, para saber cuál debía el día de una retención (D-122):
+   *  `paq` = el día en que quedó completa para la nómina (null = todavía no), `creada` = cuándo se llenó. */
+  const cajasDe = new Map<string, Map<number, { paq: string | null; creada: string | null }>>();
+  /** «la semana del 30 de nov al 6 de dic» de una caja de un contrato, contada como estaba ese día. */
+  const textoCaja = new Map<string, (n: number, d: string) => string>();
+  /** El día en que se empezaba a exigir una caja, contada como estaba ese día (null = no se sabe). */
+  const inicioDeCaja = new Map<string, (n: number, d: string) => string | null>();
   /** De quién era la moto ese día (D-061). Si el libro no sabe de ella, del supervisor de hoy. */
   const quienEl = (moto: MotoNomina, d: string): string | null => {
     const q = libro?.aQuienEl(moto.id, d);
@@ -1076,8 +1136,9 @@ export function nominaSemanaDetallada(opts: {
     // Diarios por fuera (decisión del dueño) y sin motor no hay libro que leer. Los contratos
     // Cancelados tampoco: sus cajas viejas no son gestión de esta semana.
     if (!c.motor_v2 || c.forma_pago === "Diario" || !c.fecha_inicio_cajas || c.estado === "Cancelado") continue;
-    if (!c.moto_id) continue;
-    const moto = motoDe.get(c.moto_id);
+    const motoIdC = motoIdDe(c);
+    if (!motoIdC) continue;
+    const moto = motoDe.get(motoIdC);
     if (!moto) continue;
 
     const valor = valorPeriodoReal(c);
@@ -1147,6 +1208,24 @@ export function nominaSemanaDetallada(opts: {
 
     // ── MODO EXACTO (mig 112): las anotaciones del vigía dicen qué caja se llenó y cuándo ──
     if (eventos) {
+      const conocidas = new Map<number, { paq: string | null; creada: string | null }>();
+      if (reglasD122) {
+        cajasDe.set(c.id, conocidas);
+        textoCaja.set(c.id, (n, d) => {
+          const k = n - previas + semanasCorridasAl(d);
+          if (k < 1) return `la caja ${n}`;
+          const ex = exigenciaDe(k);
+          const fin = masDias(proximoDiaPago(c, new Date(ex + "T12:00:00")).toISOString().slice(0, 10), -1);
+          const p = periodoDe(c);
+          return `${p.el} ${p.nombre} ${rangoCorto(ex, fin)}`;
+        });
+        inicioDeCaja.set(c.id, (n, d) => {
+          const k = n - previas + semanasCorridasAl(d);
+          return k < 1 ? null : exigenciaDe(k);
+        });
+      }
+      /** Contrato y caja en el renglón, para el candado (D-122). Antes del 14-dic el renglón queda como siempre. */
+      const marca = (n: number) => reglasD122 ? { contratoId: c.id, caja: n } : {};
       const enOrden = semanasEnOrdenDePago(c, pagosPorContrato.get(c.id) ?? [], eventosPorContrato.get(c.id) ?? [], partiturasPorContrato.get(c.id) ?? [],
         desde >= INICIO_CORTES_NOMINA);
       enOrdenPorContrato.set(c.id, enOrden);
@@ -1160,7 +1239,18 @@ export function nominaSemanaDetallada(opts: {
         // Las cajas marcadas por un CONVENIO no se pagan por la anotación: entró papel, no
         // plata. Su plata real llega en las cuotas — que son la pata-convenio de los paquetes
         // semanales, no renglones propios (regla del paquete, 23-ago).
-        if (ev.fuente === "convenio") continue;
+        if (ev.fuente === "convenio") {
+          // D-122: para saber qué debía el cliente el día de una retención, esa semana está al día desde el
+          // día en que el acuerdo la llenó; antes, la debía (DPU60I: retenida el 27-dic, el acuerdo de su
+          // semana se firmó el 28). Sigue sin ser renglón.
+          if (reglasD122 && ev.caja_numero > 0 && !conocidas.has(ev.caja_numero)) {
+            const k = ev.caja_numero - previas + semanasCorridasAl(ev.fecha);
+            if (k >= 1 && (c.total_cajas == null || ev.caja_numero <= c.total_cajas)) {
+              conocidas.set(ev.caja_numero, { paq: ev.fecha, creada: ev.created_at ?? null });
+            }
+          }
+          continue;
+        }
         // Con pagos anotados en desorden manda el día en que el cliente terminó de pagar ESA semana
         // (en orden de sus fechas); si no, el del pago que la llenó. Dónde se paga no cambia (`ubicar`).
         let fEv = (ev.caja_numero > 0 && enOrden?.get(ev.caja_numero)) || fechaReal(ev);
@@ -1180,7 +1270,7 @@ export function nominaSemanaDetallada(opts: {
             if (pagoEnLaSemana && !pagoCorrido.has(c.id)) pagoCorrido.set(c.id, { pago: fEv, seCuenta: fP, confirmado: ev.fecha, paquete: fEv });
             continue;
           }
-          renglones.push({ motoId: moto.id, placa: moto.placa, grupo: moto.grupo ?? "—", cliente, tipo: "prorrateo", fecha: fP, pagadoEl: fEv, valor: VALOR_CICLO, ...deQuien(moto, quien) });
+          renglones.push({ motoId: moto.id, placa: moto.placa, grupo: moto.grupo ?? "—", cliente, tipo: "prorrateo", fecha: fP, pagadoEl: fEv, valor: VALOR_CICLO, ...deQuien(moto, quien), ...marca(0) });
           continue;
         }
         // La semana ADELANTADA del wizard (su primera caja, pagada con la base): nadie la cobró.
@@ -1196,6 +1286,7 @@ export function nominaSemanaDetallada(opts: {
         // una caja llena de una semana vieja puede volverse renglón esta semana, si la cuota
         // del convenio que le faltaba recién entró.
         const paq = fechaPaquete(exigencia, fEv);
+        conocidas.set(ev.caja_numero, { paq, creada: ev.created_at ?? null });
         if (paq === null) {
           // La caja SÍ se llenó esta semana, pero falta la pata del convenio. No es un renglón
           // —es la regla del paquete— pero tampoco es "no pagó": se anota para poder decirle al
@@ -1223,6 +1314,7 @@ export function nominaSemanaDetallada(opts: {
           valor: atrasada ? VALOR_ATRASADO : VALOR_CICLO,
           ...(atrasada ? { porque: porQueAtrasada(c, exigencia, fEv, paq) } : {}),
           ...deQuien(moto, quien),
+          ...marca(ev.caja_numero),
         });
       }
       continue;   // con anotaciones no se relee ningún pago: una sola fuente de verdad
@@ -1303,7 +1395,7 @@ export function nominaSemanaDetallada(opts: {
   for (const info of convenioPorContrato.values()) {
     const c = contratos.find(x => x.id === info.cv.contrato_id);
     if (!c || c.estado !== "Suspendido" || !c.moto_id || c.forma_pago === "Diario") continue;
-    const moto = motoDe.get(c.moto_id);
+    const moto = motoDe.get(motoIdDe(c) ?? c.moto_id);
     if (!moto) continue;
     const cliente = clientesPorId.get(c.cliente_id) ?? "—";
     const retenidaDesde = ultimaRetencion(c);
@@ -1319,21 +1411,122 @@ export function nominaSemanaDetallada(opts: {
   }
 
   // ── 2) RETENCIONES: una sola vez, la semana en que se retiene (con el día de Colombia, D-060) ───
+  const contratoDeRetencion = (r: RecepcionNomina) =>
+    (reglasD122 && r.contrato_id ? contratos.find(x => x.id === r.contrato_id) : undefined)
+    ?? contratos.find(x => x.moto_id === r.moto_id && x.estado !== "Cancelado");
+  const porInstante = (a: RecepcionNomina, b: RecepcionNomina) => Date.parse(a.created_at) - Date.parse(b.created_at);
+
+  // D-122: las semanas que salieron con plata en una nómina ya cerrada: `contrato|caja` → el lunes de esa
+  // nómina. Solo los cierres desde el 14-dic traen contrato y caja; los de antes no frenan nada.
+  const pagadaEnCierre = new Map<string, string>();
+  if (reglasD122) for (const ci of opts.cierresAnteriores ?? []) {
+    if (ci.semana_lunes >= desde) continue;
+    for (const r of ci.renglones ?? []) {
+      if (!r.contratoId || r.caja == null || r.valor <= 0) continue;
+      if (r.tipo !== "ciclo" && r.tipo !== "ciclo_atrasado" && r.tipo !== "prorrateo") continue;
+      const k = r.contratoId + "|" + r.caja;
+      const antes = pagadaEnCierre.get(k);
+      if (!antes || ci.semana_lunes < antes) pagadaEnCierre.set(k, ci.semana_lunes);
+    }
+  }
+
+  // D-122: QUÉ SEMANA CUBRE CADA RETENCIÓN. Es la más vieja que el cliente debía en ese instante: la que
+  // todavía no estaba completa para la nómina (sin pagar, o sin la cuota de su acuerdo). Se repasan todas
+  // las retenciones que se pueden leer, en orden, para saber si la semana ya la había cubierto otra
+  // —aunque fuera de otra semana de nómina—.
+  // 🔴 Regla del dueño (29-dic): «si ya le pagaron la semana esa, solo 10; y si no, completo». Desde el
+  // 14-dic, si el cliente no debía ninguna semana, o si esa semana ya se le pagó al supervisor (en otra
+  // retención o en una nómina cerrada), la retención vale $10.000. Las retenciones de antes del 14-dic ya
+  // se pagaron a $17.500: esas siguen cubriendo una semana (la que seguía, si no debía ninguna), para que
+  // esos $7.500 no se paguen dos veces (dueño, 29-dic: «En $0»).
+  type Conocida = { paq: string | null; creada: string | null };
+  const cajaQueDebia = (c: ContratoNomina, conocidas: Map<number, Conocida>, dR: string, tR: string): number | null => {
+    const t = Date.parse(tR);
+    // Con «Rodar todo» (D-087), la semana que esperaba su cuota ya no la espera: lo del acuerdo pasó al
+    // final del contrato y esa semana nunca va a tener renglón. Desde ese día no se debe.
+    const rodadoEl = convenioPorContrato.get(c.id)?.cv.rodado_el ?? null;
+    const completa = (x: Conocida) => x.paq !== null
+      ? x.paq < dR || (x.paq === dR && !!x.creada && Date.parse(x.creada) <= t)
+      : !!rodadoEl && rodadoEl <= dR;
+    const debidas = [...conocidas.entries()].filter(([, x]) => !completa(x)).map(([n]) => n);
+    let siguiente = (c.cajas_pagadas ?? 0) + 1;
+    if (!c.es_migrado && siguiente === 1) siguiente = 2;   // la adelantada del wizard nace paga con la base
+    if (c.total_cajas == null || siguiente <= c.total_cajas) debidas.push(siguiente);
+    return debidas.length ? Math.min(...debidas) : null;
+  };
+  /** Por moto y lunes: la semana que cubrió esa retención (null = no debía ninguna), el día de la otra
+   *  retención que ya la había cubierto, o el lunes de la nómina cerrada en que ya se pagó. */
+  const cobertura = new Map<string, { caja: number | null; repetida: string | null; cierre: string | null }>();
+  /** `contrato|caja` → el día de la primera retención que cubrió esa semana. */
+  const cubiertaPor = new Map<string, string>();
+  if (reglasD122) {
+    const ventana = masDias(desde, -VENTANA_NOMINA_DIAS);
+    const vistas = new Set<string>();
+    for (const r of recepciones.filter(x => x.motivo === "retencion_mora").sort(porInstante)) {
+      const f = diaColombia(r.created_at);
+      const clave = r.moto_id + "|" + lunesDe(f);
+      if (vistas.has(clave)) continue;            // la misma regla de abajo: una por moto y semana
+      vistas.add(clave);
+      if (f < ventana) continue;                  // sin sus anotaciones no se sabe qué debía
+      const c = contratoDeRetencion(r);
+      const conocidas = c ? cajasDe.get(c.id) : undefined;
+      if (!c || !conocidas) continue;
+      const n = cajaQueDebia(c, conocidas, f, r.created_at);
+      const nueva = f >= DESDE_D122;
+      // No debía ninguna: todas pagas, o la que seguía todavía no se le exigía ese día.
+      const inicio = n === null ? null : inicioDeCaja.get(c.id)?.(n, f) ?? null;
+      const noDebia = n === null || (inicio !== null && inicio > f);
+      if (noDebia && nueva) { cobertura.set(clave, { caja: null, repetida: null, cierre: null }); continue; }
+      if (n === null) continue;
+      const k = c.id + "|" + n;
+      const cierre = nueva ? pagadaEnCierre.get(k) ?? null : null;
+      cobertura.set(clave, { caja: n, repetida: cubiertaPor.get(k) ?? null, cierre });
+      if (!cubiertaPor.has(k) && !cierre) cubiertaPor.set(k, f);
+    }
+  }
+
   const yaRetenida = new Set<string>();
-  for (const r of recepciones) {
+  for (const r of reglasD122 ? [...recepciones].sort(porInstante) : recepciones) {
     if (r.motivo !== "retencion_mora") continue;
     const f = diaColombia(r.created_at);
     if (f < desde || f > hasta) continue;
     if (yaRetenida.has(r.moto_id)) continue;      // dos registros de la misma moto = una retención
     yaRetenida.add(r.moto_id);
-    const moto = motoDe.get(r.moto_id);
+    const contrato = contratoDeRetencion(r);
+    // D-122: el renglón es de la moto PROPIA del cliente, aunque la que se retuvo fuera la prestada.
+    const moto = motoDe.get((reglasD122 && contrato ? motoIdDe(contrato) : null) ?? r.moto_id);
     if (!moto) continue;
-    const contrato = contratos.find(x => x.moto_id === r.moto_id && x.estado !== "Cancelado");
     if (contrato?.forma_pago === "Diario") continue;   // los diarios están por fuera de la nómina
     const cliente = contrato ? (clientesPorId.get(contrato.cliente_id) ?? "—") : "—";
     // Es de quien tenía la moto a la hora en que se retuvo (D-061): esa hora sí se sabe.
     const q = libro?.aQuienEn(moto.id, r.created_at);
-    renglones.push({ motoId: moto.id, placa: moto.placa, grupo: moto.grupo ?? "—", cliente, tipo: "retencion", fecha: f, valor: VALOR_RETENCION, ...deQuien(moto, q !== undefined ? q : moto.subadmin_id) });
+    // D-122: $10.000 por retener + $7.500 por la semana más vieja que debía; si no debía ninguna, o si
+    // esa semana ya se le pagó, solo los $10.000.
+    const cub = contrato ? cobertura.get(r.moto_id + "|" + lunesDe(f)) : undefined;
+    let valor = VALOR_RETENCION;
+    const notas: string[] = [];
+    if (cub && contrato && cub.caja === null) {
+      valor = EXTRA_RETENCION;
+      notas.push(`${plata(EXTRA_RETENCION)} por retener: el cliente no debía ninguna semana.`);
+    } else if (cub && contrato && cub.caja !== null) {
+      const semana = textoCaja.get(contrato.id)?.(cub.caja, f) ?? `la caja ${cub.caja}`;
+      if (cub.repetida) {
+        valor = EXTRA_RETENCION;
+        notas.push(`${plata(EXTRA_RETENCION)} por retener: ${semana} ya se había pagado con la retención del ${fechaCorta(cub.repetida)}.`);
+      } else if (cub.cierre) {
+        valor = EXTRA_RETENCION;
+        notas.push(`${plata(EXTRA_RETENCION)} por retener: ${semana} ya se le pagó en la nómina de la semana ${semanaCorta(cub.cierre)}.`);
+      } else {
+        notas.push(`${plata(EXTRA_RETENCION)} por retener + ${plata(VALOR_CICLO)} por ${semana}, la más vieja que debía.`);
+      }
+    }
+    if (moto.id !== r.moto_id) notas.push(`Retuvieron la moto prestada ${motoDe.get(r.moto_id)?.placa ?? ""}.`.replace(" .", "."));
+    renglones.push({
+      motoId: moto.id, placa: moto.placa, grupo: moto.grupo ?? "—", cliente, tipo: "retencion", fecha: f, valor,
+      ...(notas.length ? { porque: notas.join(" ") } : {}),
+      ...deQuien(moto, q !== undefined ? q : moto.subadmin_id),
+      ...(cub && contrato && cub.caja !== null ? { contratoId: contrato.id, caja: cub.caja } : {}),
+    });
   }
 
   // ── 2b) VISITAS: $30.000 a QUIEN LA HIZO, en la semana en que se entregó la moto ──────────
@@ -1457,9 +1650,35 @@ export function nominaSemanaDetallada(opts: {
   // que quedó en ella. Antes miraba la semana del renglón: a IGC53I y RML58H, que pagaron su semana a
   // tiempo el 17-oct (confirmada el 19), la retención del 25 les quitaba esos $7.500; y lo pagado en la
   // semana de la retención pero confirmado con esa semana ya cerrada, se pagaba aparte.
+  //
+  // 🔴 D-122 (23-dic-2026): desde la semana del 14-dic esta regla NO corre. La retención ya no se traga lo
+  // que el cliente pagó esa semana: cubre UNA semana, la más vieja que debía, y esa sale en $0 cuando el
+  // cliente la pague (ver `yaPagada` abajo). Lo demás se paga cuando el cliente lo complete.
+  //
+  // ── 2e) EL CANDADO (D-122): una semana que al supervisor ya se le pagó no se le vuelve a pagar ──────
+  // Ya se le pagó si la cubrió una retención, o si salió con plata en una nómina cerrada (el cliente la
+  // pagó, después se borró ese pago y la volvió a pagar). Sale en $0, con la nota de cuándo se pagó.
+  // (`pagadaEnCierre` se arma arriba, antes de las retenciones.)
+  const yaPagada = (r: GestionNomina): GestionNomina => {
+    if (!r.contratoId || r.caja == null) return r;
+    if (r.tipo !== "ciclo" && r.tipo !== "ciclo_atrasado" && r.tipo !== "prorrateo") return r;
+    const k = r.contratoId + "|" + r.caja;
+    const ret = cubiertaPor.get(k);
+    const cierre = ret ? undefined : pagadaEnCierre.get(k);
+    if (!ret && !cierre) return r;
+    const texto = r.caja === 0 ? "el primer pago (prorrateo)"
+      : textoCaja.get(r.contratoId)?.(r.caja, r.pagadoEl ?? r.fecha) ?? `la caja ${r.caja}`;
+    const semana = texto[0].toUpperCase() + texto.slice(1);
+    return {
+      ...r, tipo: "ya_pagada", valor: 0,
+      porque: ret ? `${semana}: ya se pagó con la retención del ${fechaCorta(ret)}.`
+        : `${semana}: ya se le pagó en la nómina de la semana ${semanaCorta(cierre!)}.`,
+    };
+  };
+
   const semanaDeRetencion = new Set<string>();
   for (const [motoId, fs] of retencionesDeMoto) for (const f of fs) semanaDeRetencion.add(motoId + "|" + lunesDe(f));
-  const renglonesFinales = semanaDeRetencion.size === 0 ? renglones : renglones.filter(r =>
+  const renglonesFinales = reglasD122 ? renglones.map(yaPagada) : semanaDeRetencion.size === 0 ? renglones : renglones.filter(r =>
     // La visita y el referido NO son gestión de cobro de esa semana: son por traer al cliente y
     // por ir a su casa. La retención no se los traga.
     r.tipo === "retencion" || r.tipo === "visita" || r.tipo === "referido"
@@ -1488,6 +1707,7 @@ export function nominaSemanaDetallada(opts: {
     renglonesDeMoto.get(r.motoId)!.push(r);
   }
   const sinGestion: MotoSinGestion[] = [];
+  const motoDelContrato = new Map(contratos.map(x => [x.id, motoIdDe(x)]));
   for (const m of motos) {
     const quien = quienEl(m, desde);
     if (!quien) continue;
@@ -1500,7 +1720,8 @@ export function nominaSemanaDetallada(opts: {
       const cobros = renglonesFinales.filter(r => r.motoId === m.id && TIPOS_COBRO.has(r.tipo));
       if (cobros.length === 0 || cobros.some(r => cobradorDe(r) === quien)) continue;
     }
-    const c = contratos.find(x => x.moto_id === m.id && x.estado !== "Cancelado" && x.estado !== "Finalizado");
+    // D-122: el contrato de esta moto es el que la tiene como moto PROPIA (antes del 14-dic, el que está en ella).
+    const c = contratos.find(x => motoDelContrato.get(x.id) === m.id && x.estado !== "Cancelado" && x.estado !== "Finalizado");
     let motivo: MotivoSinGestion;
     let detalle: string | undefined;
     const corrido = c ? pagoCorrido.get(c.id) : undefined;
@@ -1512,7 +1733,13 @@ export function nominaSemanaDetallada(opts: {
       motivo = "cambio_supervisor";
       detalle = `Pasó a otro supervisor el ${fechaCorta(paso)}: lo que el cliente pagó desde ese día se le cuenta al nuevo`;
     }
-    else if (!c) motivo = "sin_contrato";
+    else if (!c) {
+      motivo = "sin_contrato";
+      // La moto que está prestada no tiene cliente propio: su semana es de la moto del cliente (D-122).
+      const pr = reglasD122 ? prestamoActivoDePrestada(m.id, prestamos) : null;
+      const propia = pr?.moto_original_id ? motoDe.get(pr.moto_original_id) : undefined;
+      if (propia) detalle = `Está prestada al cliente de la ${propia.placa}: lo que él paga se le cuenta a esa placa`;
+    }
     else if (c.forma_pago === "Diario") motivo = "diario";
     else if (corrido) {
       motivo = "pago_otra_semana";
@@ -1630,6 +1857,7 @@ export function resumirRenglones(subadminId: string | null, renglones: GestionNo
     cuotasConvenio: rs.filter(r => r.tipo === "cuota_convenio").length,
     visitas: rs.filter(r => r.tipo === "visita").length,
     referidos: rs.filter(r => r.tipo === "referido").length,
+    yaPagadas: rs.filter(r => r.tipo === "ya_pagada").length,
     total: rs.reduce((s, r) => s + r.valor, 0),
   };
 }

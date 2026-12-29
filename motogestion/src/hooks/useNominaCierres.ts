@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { hoyISO } from "../utils/fecha";
-import type { GestionNomina } from "../utils/nominaCobradores";
+import type { GestionNomina, CierreAnterior } from "../utils/nominaCobradores";
 
 /**
  * Las semanas de nómina YA PAGADAS (mig 120).
@@ -71,6 +71,28 @@ export function useCierresDeSemanas(semanas: string[], activo: boolean, intento 
   }, [clave, activo]); // eslint-disable-line react-hooks/exhaustive-deps
   const vigente = traido?.clave === clave ? traido : null;
   return { cierres: vigente?.cierres ?? SIN_CORTOS, cargando: activo && semanas.length > 0 && !vigente, error: !!vigente?.error };
+}
+
+const SIN_ANTERIORES: CierreAnterior[] = [];
+
+/**
+ * Los renglones de las semanas ya cerradas entre `desde` (incluido) y `hasta` (sin incluir), para el
+ * CANDADO de la nómina (D-122): una semana que ya se le pagó al supervisor no se le vuelve a pagar.
+ * Solo trae la semana y los renglones; cada semana pesa unos 70 KB.
+ */
+export function useRenglonesCerrados(desde: string, hasta: string, activo: boolean, intento = 0) {
+  const clave = `${desde}|${hasta}|${intento}`;
+  const [traido, setTraido] = useState<{ clave: string; cierres: CierreAnterior[]; error: boolean } | null>(null);
+  const vacio = desde >= hasta;
+  useEffect(() => {
+    if (!activo || vacio) return;
+    let vivo = true;
+    void supabase.from("nomina_cierres").select("semana_lunes, renglones").gte("semana_lunes", desde).lt("semana_lunes", hasta)
+      .then(({ data, error }) => { if (vivo) setTraido({ clave, cierres: (data ?? []) as CierreAnterior[], error: !!error }); });
+    return () => { vivo = false; };
+  }, [clave, activo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const vigente = traido?.clave === clave ? traido : null;
+  return { cierres: vacio ? SIN_ANTERIORES : vigente?.cierres ?? SIN_ANTERIORES, cargando: activo && !vacio && !vigente, error: !vacio && !!vigente?.error };
 }
 
 export function useNominaCierres(semanaLunes: string, activo: boolean) {

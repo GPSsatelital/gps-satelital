@@ -2508,3 +2508,49 @@ tienen su moto propia con la orden abierta. tsc, 1.462 pruebas (7 nuevas) y buil
 **Queda abierto (mejoras aparte, sin aprobar):** el mismo chequeo en «✓ Entregar moto» de las retenidas (trampa de la
 XZO72H); el P0 de esa misma ventana (no pregunta el día real de la devolución y cobra mínimo 1 día); y el botón sigue
 diciendo «✓ Devolver (salió de taller)».
+
+### D-122 · 23 y 29-dic-2026 · La nómina: la retención paga UNA semana, la prestada va a la moto propia y nada se paga dos veces
+*(D-120 está en su rama, sin publicar.)*
+**De dónde sale:** el 23-dic el dueño preguntó cómo cuenta la nómina los ruedos, los ajustes y la retención de una moto
+que se entrega la misma semana sin el pago completo. El análisis encontró 7 huecos. Su lógica de la retención: «se paga
+10.000 por la gestión y se paga los 7.500 la semana como si el cliente la hubiera pagado […] no se le pagan dos veces si
+ya se le pagó con la retención». Revisó las reglas una por una y aprobó el plan («Sí, hazlo»).
+**Qué se decidió (rige desde la semana del 14-dic; las nóminas cerradas no se tocan):**
+1. La retención vale $10.000 por retener + $7.500 por **la semana más vieja** que el cliente debía en ese instante. Esa
+   semana sale en $0 cuando el cliente la pague, con la nota «ya se pagó con la retención del …».
+2. Lo demás que pague el cliente se le paga aparte al supervisor cuando lo complete (a tiempo $7.500, atrasada $3.750).
+   Se quita la regla vieja de que la retención se tragaba todo lo que el cliente pagaba esa semana.
+3. Retenerla otra vez por la misma semana: $10.000.
+4. (29-dic) «Si ya le pagaron la semana esa, solo 10; y si no, completo»: si el cliente no debía ninguna semana, o si
+   esa semana ya se le pagó al supervisor en una nómina cerrada, la retención vale $10.000.
+5. (29-dic, «En $0») Una retención de antes del 14-dic, ya pagada a $17.500, también cubre su semana (si el cliente no
+   debía ninguna, la que seguía): esos $7.500 no se pagan dos veces.
+6. «Rodar todo» no cambia: rodar no es pagar. Las semanas que esperaban la cuota no se pagan; las del final, cuando el
+   cliente las pague.
+7. Moto prestada: la semana del contrato es del supervisor de la **moto propia** del cliente, con su placa, igual que la
+   plata (`motoDelPortafolio`, regla del 30-jul). La prestada sale en el reverso de quien la tiene: «Está prestada al
+   cliente de la X: lo que él paga se le cuenta a esa placa».
+8. Candado: una semana que salió con plata en una nómina cerrada no se vuelve a pagar. Sale en $0 con «ya se le pagó en
+   la nómina de la semana del …».
+9. Desde la semana del 14-dic, por elección del dueño (se recomendaba la del 21-dic).
+**Cómo funciona:** `nominaSemanaDetallada()` en `src/utils/nominaCobradores.ts` (`DESDE_D122`, `VENTANA_NOMINA_DIAS` =
+84 días y el tipo nuevo `ya_pagada`). Cada renglón guarda ahora su contrato y su semana (`contratoId`, `caja`); los
+cierres de antes del 14-dic no los traen y no frenan nada. Reportes lee los préstamos y los renglones de los cierres
+desde el 14-dic (`useRenglonesCerrados`, unos 70 KB por semana) y no deja cerrar mientras no estén. Para saber qué
+debía el cliente al retenerlo, la semana que llenó un acuerdo cuenta como al día desde el día del acuerdo (DPU60I:
+retenida el 27-dic, acuerdo del 28: la debía). Una retención de más de 84 días antes de la semana vale $17.500 y no
+cubre nada, como antes.
+**Qué se tocó de lo que ya había:** cuánto vale la retención y la regla de que se tragaba la semana (solo desde el
+14-dic); a quién va la semana de un cliente con moto prestada; el total de retenciones del desprendible (ahora suma lo
+que vale cada una, no N × $17.500); los textos de «cómo se paga» del desprendible y de Reportes → Equipo.
+**No se tocó:** el cobro al cliente, Cartera, el reparto de los pagos, la Caja, ZALA, la base (no hay migración) ni las
+nóminas cerradas.
+**Puede verse distinto:** renglones grises en $0, «Semana ya pagada», con su nota; retenciones de $10.000 con su nota;
+la semana de un cliente con moto prestada en la hoja de otro supervisor.
+**Medido (29-dic, sesión del dueño, el cálculo viejo contra el nuevo con los mismos datos):** semana del 14 al 20-dic
+$3.146.250 → $3.123.750 (ALVAREZ −11.250, LUMAR −11.250, ARIZA +3.750, WILINTON +3.750; «sin supervisor» −7.500 por la
+RLZ98H, prestada al cliente de la DQL78I, que es de ARIZA). Semana del 21 al 27-dic $2.890.000 → $2.886.250 (ALVAREZ
++3.750, WILINTON −7.500). Ninguna retención de $10.000 en las dos. Cada diferencia se revisó placa por placa. tsc,
+1.494 pruebas (32 nuevas en `nominaD122.test.ts`, 5 escritas antes del cambio) y build en verde.
+**Queda abierto:** la «retención en campo» con multa y firma del cliente, para que nadie ponga multas sin hacer la
+gestión (para otra sesión); «Inmovilizar» no pregunta si la moto la trajo el cliente (DPU60I).

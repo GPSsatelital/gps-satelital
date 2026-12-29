@@ -1,5 +1,5 @@
 import type { NominaCobrador, GestionNomina, MotoSinGestion } from "./nominaCobradores";
-import { VALOR_CICLO, VALOR_ATRASADO, VALOR_RETENCION, VALOR_REFERIDO, PCT_ATRASADO, totalesPorGrupo, TEXTO_SIN_GESTION } from "./nominaCobradores";
+import { VALOR_CICLO, VALOR_ATRASADO, VALOR_RETENCION, VALOR_REFERIDO, PCT_ATRASADO, EXTRA_RETENCION, DESDE_D122, totalesPorGrupo, TEXTO_SIN_GESTION } from "./nominaCobradores";
 
 // EL DESPRENDIBLE DE NÓMINA DE UN COBRADOR — pedido textual del dueño (22-ago): "debe ser un
 // documento detallado para que cada cobrador o subadmin pueda verificar bien qué le están
@@ -28,7 +28,25 @@ const TIPO_LABEL: Record<GestionNomina["tipo"], string> = {
   cuota_convenio: `Convenio de retenida (${PCT_ATRASADO}%)`,
   visita: "Visita domiciliaria",
   referido: "Referido propio (lo trajo)",
+  ya_pagada: "Semana ya pagada",
 };
+
+/**
+ * La fila de las retenciones en los totales. Se suma lo que vale cada una y no «N × $17.500»: desde el
+ * 14-dic (D-122) una retención por una semana que ya había cubierto otra vale solo $10.000.
+ */
+function filaRetenciones(nomina: NominaCobrador): string {
+  const rs = nomina.renglones.filter(r => r.tipo === "retencion");
+  if (rs.length === 0) return "";
+  const suma = rs.reduce((s, r) => s + r.valor, 0);
+  const n = rs.length;
+  const nombre = `${n} retenci${n === 1 ? "ón" : "ones"}`;
+  const todas = rs.every(r => r.valor === VALOR_RETENCION);
+  const cuantas10 = rs.filter(r => r.valor === EXTRA_RETENCION).length;
+  const texto = todas ? `${nombre} × ${cop(VALOR_RETENCION)}`
+    : `${nombre} (${cuantas10} a ${cop(EXTRA_RETENCION)}: su semana ya la había cubierto otra retención)`;
+  return `<tr><td>${texto}</td><td class="num">${cop(suma)}</td></tr>`;
+}
 
 /**
  * El HTML del desprendible. Vive aparte de `generarDesprendibleNomina` para poder PROBARLO:
@@ -117,7 +135,8 @@ export function htmlDesprendibleNomina(
     ${nomina.prorrateos > 0 ? `<tr><td>${nomina.prorrateos} prorrateo${nomina.prorrateos === 1 ? "" : "s"} × ${cop(VALOR_CICLO)}</td><td class="num">${cop(nomina.prorrateos * VALOR_CICLO)}</td></tr>` : ""}
     ${nomina.ciclosAtrasados > 0 ? `<tr><td>${nomina.ciclosAtrasados} ciclo${nomina.ciclosAtrasados === 1 ? "" : "s"} atrasado${nomina.ciclosAtrasados === 1 ? "" : "s"} × ${cop(VALOR_ATRASADO)}</td><td class="num">${cop(nomina.ciclosAtrasados * VALOR_ATRASADO)}</td></tr>` : ""}
     ${nomina.cuotasConvenio > 0 ? `<tr><td>${nomina.cuotasConvenio} semana${nomina.cuotasConvenio === 1 ? "" : "s"} de convenio de retenida × ${cop(VALOR_ATRASADO)}</td><td class="num">${cop(nomina.cuotasConvenio * VALOR_ATRASADO)}</td></tr>` : ""}
-    ${nomina.retenciones > 0 ? `<tr><td>${nomina.retenciones} retenci${nomina.retenciones === 1 ? "ón" : "ones"} × ${cop(VALOR_RETENCION)}</td><td class="num">${cop(nomina.retenciones * VALOR_RETENCION)}</td></tr>` : ""}
+    ${filaRetenciones(nomina)}
+    ${nomina.yaPagadas > 0 ? `<tr><td>${nomina.yaPagadas} semana${nomina.yaPagadas === 1 ? "" : "s"} que ya se había${nomina.yaPagadas === 1 ? "" : "n"} pagado × ${cop(0)}</td><td class="num">${cop(0)}</td></tr>` : ""}
     ${nomina.referidos > 0 ? `<tr><td>${nomina.referidos} referido${nomina.referidos === 1 ? "" : "s"} propio${nomina.referidos === 1 ? "" : "s"} × ${cop(VALOR_REFERIDO)}</td><td class="num">${cop(nomina.referidos * VALOR_REFERIDO)}</td></tr>` : ""}
     <tr class="total-final"><td>TOTAL A PAGAR</td><td class="num">${cop(nomina.total)}</td></tr>
   </table>
@@ -161,8 +180,15 @@ export function htmlDesprendibleNomina(
     paquete completo entra (si una parte llegó tarde, vale el ${PCT_ATRASADO}%; mientras falte algo, no se paga) —
     las cuotas del convenio no se pagan por separado, y las adelantadas dejan cubiertas las semanas
     que vienen. Una moto retenida cuyo cliente sigue pagando su convenio vale el ${PCT_ATRASADO}% por semana.
-    Retener una moto vale ${cop(VALOR_RETENCION)} (${cop(VALOR_CICLO)} + $10.000 por el trabajo de
-    guardarla), una sola vez, la semana en que se retiene. Una moto en mora que ni pagó ni se retuvo
+    ${desde >= DESDE_D122
+      ? `Retener una moto vale ${cop(VALOR_RETENCION)}: ${cop(EXTRA_RETENCION)} por el trabajo de guardarla y
+    ${cop(VALOR_CICLO)} por la semana más vieja que debía el cliente, como si la hubiera pagado. Cuando el
+    cliente la pague, esa semana sale en ${cop(0)}: ya se pagó. Las demás se pagan cuando el cliente las
+    complete. Si se retiene otra vez por la misma semana, vale ${cop(EXTRA_RETENCION)}. Una semana que ya
+    se pagó en una nómina cerrada no se vuelve a pagar. Con moto prestada, la semana del cliente es de su
+    moto propia.`
+      : `Retener una moto vale ${cop(VALOR_RETENCION)} (${cop(VALOR_CICLO)} + $10.000 por el trabajo de
+    guardarla), una sola vez, la semana en que se retiene.`} Una moto en mora que ni pagó ni se retuvo
     no genera pago: no hubo gestión. Traer un cliente nuevo (referido propio) vale ${cop(VALOR_REFERIDO)}, una sola vez, en la semana en que ese cliente recibe su moto.
   </div>
 

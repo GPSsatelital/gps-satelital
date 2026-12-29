@@ -28,11 +28,11 @@ import {
 import ModalDescargar, { type ColumnaDescarga, type HojaExtra } from "../components/ModalDescargar";
 import Placa from "../components/Placa";
 import { useVisitas } from "../hooks/useVisitas";
-import { useNominaCierres, useCierresDeSemanas } from "../hooks/useNominaCierres";
+import { useNominaCierres, useCierresDeSemanas, useRenglonesCerrados } from "../hooks/useNominaCierres";
 import ModalCerrarNomina from "../components/ModalCerrarNomina";
 import { useConvenios } from "../hooks/useConvenios";
 import { useUbicaciones } from "../hooks/useUbicaciones";
-import { nominaSemanaDetallada, rodadasDesdeRegistros, libroDeAsignaciones, TEXTO_SIN_GESTION, TIPOS_COBRO, lunesDe, resumirRenglones, totalesPorGrupo, vigiaCubre, VALOR_CICLO, VALOR_ATRASADO, VALOR_RETENCION, PCT_ATRASADO, VALOR_VISITA, VALOR_REFERIDO, INICIO_CORTES_NOMINA, type TipoGestion, type GestionNomina } from "../utils/nominaCobradores";
+import { nominaSemanaDetallada, rodadasDesdeRegistros, libroDeAsignaciones, TEXTO_SIN_GESTION, TIPOS_COBRO, lunesDe, resumirRenglones, totalesPorGrupo, vigiaCubre, VALOR_CICLO, VALOR_ATRASADO, VALOR_RETENCION, PCT_ATRASADO, VALOR_VISITA, VALOR_REFERIDO, INICIO_CORTES_NOMINA, DESDE_D122, VENTANA_NOMINA_DIAS, type TipoGestion, type GestionNomina } from "../utils/nominaCobradores";
 import { etapaCorte, diaDeCorte, porConfirmarPorCobrador, semanaCerradaSegun, cierreEnSegun, semanasPorPagar, proximoPagoQuincenal } from "../utils/corteNomina";
 import { useNominaPagos } from "../hooks/useNominaPagos";
 import ModalPagoNomina from "../components/ModalPagoNomina";
@@ -229,10 +229,11 @@ function textoSemanaCorto(lunes: string) {
 const TIPO_NOMINA: Record<TipoGestion, string> = {
   ciclo: "Semana cobrada a tiempo", ciclo_atrasado: "Semana atrasada", prorrateo: "Primer pago (prorrateo)",
   retencion: "Retención", cuota_convenio: "Cuota de acuerdo de una retenida", visita: "Visita domiciliaria", referido: "Referido: trajo al cliente",
+  ya_pagada: "Semana ya pagada ($0)",
 };
 const TIPO_NOMINA_CORTO: Record<TipoGestion, string> = {
   ciclo: "A tiempo", ciclo_atrasado: "Atrasadas", prorrateo: "Prorrateo", retencion: "Retenciones",
-  cuota_convenio: "Acuerdo de retenida", visita: "Visitas", referido: "Referidos",
+  cuota_convenio: "Acuerdo de retenida", visita: "Visitas", referido: "Referidos", ya_pagada: "Ya pagadas",
 };
 
 /** Dónde quedó Reportes la última vez en esta pestaña del navegador (ver `vista` en ReportesView). */
@@ -408,7 +409,7 @@ export default function ReportesView({ onNavigate }: Props) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
   // Informes de gestión: lista de sub-admins + fila expandida (drill-down)
   const { subadmins } = useSubadmins();
-  const { prestamos } = usePrestamos();
+  const { prestamos, loading: cargandoPrestamos } = usePrestamos();
   const { recepciones } = useUbicaciones();   // retenciones de la semana → nómina de cobradores
   // Nómina: por defecto la última semana COMPLETA (lunes a domingo) — la nómina se liquida
   // cuando la semana ya cerró. Las flechas mueven de a una semana.
@@ -472,7 +473,7 @@ export default function ReportesView({ onNavigate }: Props) {
   // entró — la nómina filtra por la fecha del paquete completo, no por la del evento.
   const desdeEventosNomina = useMemo(() => {
     const d = new Date(lunesNomina + "T12:00:00");
-    d.setDate(d.getDate() - 84);
+    d.setDate(d.getDate() - VENTANA_NOMINA_DIAS);
     return d.toISOString().slice(0, 10);
   }, [lunesNomina]);
   const [intentoNomina, setIntentoNomina] = useState(0);
@@ -516,11 +517,16 @@ export default function ReportesView({ onNavigate }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [cierresDesdeInicio, pagosNomina]);
   const [pagandoA, setPagandoA] = useState<string | null>(null);   // supervisor al que se le registra el pago
+  // EL CANDADO (D-122): los renglones de las semanas ya cerradas desde el 14-dic, hasta 12 semanas atrás.
+  // Una semana que ya se le pagó a un supervisor no se le vuelve a pagar.
+  const desdeCandado = masDias(lunesNomina, -VENTANA_NOMINA_DIAS) > DESDE_D122 ? masDias(lunesNomina, -VENTANA_NOMINA_DIAS) : DESDE_D122;
+  const { cierres: cierresAnteriores, cargando: cargandoCandado, error: errorCandado } =
+    useRenglonesCerrados(desdeCandado, lunesNomina, tab === "nomina" || pdfPideNomina, intentoNomina);
   // Un cierre congela la cifra para siempre: no se deja pagar ni imprimir mientras falte algo de la
-  // semana (las cajas, las rodadas, el libro de asignaciones, los cierres o los pagos). Si algo
-  // falló, se dice y no se paga.
-  const nominaCargando = cargandoCajas || cargandoRodadas || cargandoLibro || cargandoCierres || cargandoCierresTodos || sinDatos;
-  const nominaError = errorCajas || errorRodadas || errorLibro || errorCierres || errorCierresTodos || (!!errorDatos && sinDatos);
+  // semana (las cajas, las rodadas, el libro de asignaciones, los cierres, los préstamos o los pagos).
+  // Si algo falló, se dice y no se paga.
+  const nominaCargando = cargandoCajas || cargandoRodadas || cargandoLibro || cargandoCierres || cargandoCierresTodos || cargandoCandado || cargandoPrestamos || sinDatos;
+  const nominaError = errorCajas || errorRodadas || errorLibro || errorCierres || errorCierresTodos || errorCandado || (!!errorDatos && sinDatos);
   const nominaLista = !nominaCargando && !nominaError;
   const reintentarNomina = () => { setIntentoNomina(i => i + 1); void recargarCierres(); };
   const textoSemanaNomina = textoSemana(lunesNomina, domingoNomina);
@@ -552,7 +558,10 @@ export default function ReportesView({ onNavigate }: Props) {
       asignaciones: tramosAsignacion,
       // Para decir quién confirmó la visita cuando no es quien la hizo (D-095).
       nombresPorId: new Map(subadmins.map(s => [s.id, s.nombre])),
-  }), [contratos, pagos, motos, recepciones, clientes, convenios, visitas, rodadasNomina, rodadoTodoEl, semanaCerradaNomina, cierreEnNomina, tramosAsignacion, subadmins]);
+      // D-122: con moto prestada la semana es de la moto propia, y lo ya pagado en un cierre no se repite.
+      prestamos,
+      cierresAnteriores,
+  }), [contratos, pagos, motos, recepciones, clientes, convenios, visitas, rodadasNomina, rodadoTodoEl, semanaCerradaNomina, cierreEnNomina, tramosAsignacion, subadmins, prestamos, cierresAnteriores]);
   const nominaDetalle = useMemo(() => {
     if (tab !== "nomina" && !pdfPideNomina) return { nominas: [], sinGestion: [], visitasPorConfirmar: [] } as ReturnType<typeof nominaSemanaDetallada>;
     return nominaSemanaDetallada({ ...entradasNomina, desde: lunesNomina, hasta: domingoNomina, eventos: eventosNomina });
@@ -569,12 +578,12 @@ export default function ReportesView({ onNavigate }: Props) {
     for (let l = DESDE_TENDENCIA; l <= fin; l = masDias(l, 7)) out.push(l);
     return out.slice(-6);
   }, [lunesDeHoy]);
-  const { eventos: eventosTendencia, cargando: cargandoEventosTend } = useCajasLlenadas(masDias(semanasTendencia[0], -84), masDias(semanasTendencia[semanasTendencia.length - 1], 6), tab === "nomina", intentoNomina);
+  const { eventos: eventosTendencia, cargando: cargandoEventosTend } = useCajasLlenadas(masDias(semanasTendencia[0], -VENTANA_NOMINA_DIAS), masDias(semanasTendencia[semanasTendencia.length - 1], 6), tab === "nomina", intentoNomina);
   const { cierres: cierresTendencia, cargando: cargandoCierresTend } = useCierresDeSemanas(semanasTendencia, tab === "nomina", intentoNomina);
   const tendenciaNomina = useMemo(() => {
     if (tab !== "nomina" || !eventosTendencia) return [];
     return semanasTendencia.map(l => {
-      const desdeEv = masDias(l, -84);
+      const desdeEv = masDias(l, -VENTANA_NOMINA_DIAS);
       const hastaSem = masDias(l, 6);
       // Sin cortar en el domingo: lo confirmado después puede ser de esta semana (día en que pagó).
       const ev = eventosTendencia.filter(e => e.fecha >= desdeEv);
@@ -2209,7 +2218,8 @@ export default function ReportesView({ onNavigate }: Props) {
     id: `${r.motoId}|${r.tipo}|${r.fecha}|${i}`, placa: r.placa, grupo: r.grupo, titulo: r.cliente,
     // La atrasada dice qué semana era y por qué llegó tarde (D-084), en vez de solo la fecha.
     subtitulo: `${TIPO_NOMINA[r.tipo]} · ${r.porque ?? fechaCortaN(r.fecha)}${quien !== undefined ? ` · ${nombreCobradorN(quien)}` : ""}`,
-    monto: r.valor, montoColor: "var(--ok-ink)", filtro: r.tipo, onClick: () => irDesdeMoto(r.motoId),
+    // La semana ya pagada (D-122) va en $0 y en gris: se ve, pero no se confunde con plata que se paga.
+    monto: r.valor, montoColor: r.valor === 0 ? "var(--muted)" : "var(--ok-ink)", filtro: r.tipo, onClick: () => irDesdeMoto(r.motoId),
     csv: { Placa: r.placa, Cliente: r.cliente, Grupo: r.grupo, Pago: TIPO_NOMINA[r.tipo], "Por qué": r.porque ?? "", Fecha: r.fecha, Valor: r.valor, ...(quien !== undefined ? { Cobrador: nombreCobradorN(quien) } : {}) },
   });
   const chipsTipos = (rs: GestionNomina[], extra: { clave: string; etiqueta: string }[] = []) => {

@@ -297,7 +297,8 @@ el mismo commit que cierra cada tarea.
 
 Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo**: terminada en
 su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0
-que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes.
+que siguen vivos · la lista del 9-dic, empezando por el informe de SOAT y tecno de los lunes. Para 2027: el **bono de fin de año de los
+supervisores en la app** (P3, pedido del 31-dic).
 
 **⏳ ESPERANDO A FREDY**
 - Acta de entrega y recibo (D-114, publicada el 15-dic): mandarle al abogado el PDF de muestras (`3 Formatos para
@@ -2037,6 +2038,24 @@ Lo que está afectando cifras reales de clientes en este momento.
 ---
 
 ## P3 — Módulos por construir
+
+- [ ] 💻 **(31-dic) BONO DE FIN DE AÑO DE LOS SUPERVISORES 2027: QUE EL SISTEMA LO VAYA CALCULANDO Y GUARDANDO CADA
+  SEMANA** (pedido del dueño el 31-dic: «para después hacerlo o implementarlo para el siguiente año y que vaya guardando
+  todo para que no se pierda ninguna información»). La regla es la D-123 (30-dic): por moto, según el % de semanas
+  pagadas completas y a tiempo cada mes ($0 · $3.000 · $4.000 · $5.000), «pagó su semana» como en la nómina y el %
+  del mes leído con un decimal.
+  - **Por qué hace falta:** el bono de 2026 se reconstruyó al final del año, en el navegador, con el código de la nómina
+    del 30-dic. Antes del 22-ago no había con qué medir, y en agosto y septiembre hubo motos sin un supervisor seguro.
+    Si la cuenta de cada semana se guarda cuando la semana termina, al final del año solo se suma y no se pierde nada.
+  - **Lo que ya existe y podría servir (sin medir para esto):** los cierres de nómina guardan sus renglones desde el
+    14-dic (D-122), y la evaluación semanal guarda la foto de la cartera de cada día (`cartera_del_dia`, migs 224 y
+    241).
+  - **Cómo se hizo en 2026, para repetirlo a mano si no está listo:** memoria `bono-fin-de-ano-supervisores-30dic`. El
+    programa del PDF y los datos están en Club Moteros - Documentos › 2 Supervisores › «2026-11-13 Programa que hace
+    las hojas (no se entrega)».
+  - ⚠️ **Por definir con el dueño antes de construir:** si la regla sigue igual en 2027 (escalones, desde qué semana, el
+    supervisor que entra a mitad de año), quién lo ve en la app y si cada supervisor ve cómo va mes a mes. Cuando toque,
+    se propone con dibujo y plan.
 
 - [ ] 💻 **(1-dic) EL RASTRO DE LAS RECOGIDAS, LAS ENTREGAS Y LOS ACUERDOS** — la otra mitad del pedido de SAMIR
   («cuando pasan a algún otro lado ya no se puede ver el historial»). El dueño eligió hacer primero las deudas y esto

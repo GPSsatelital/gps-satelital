@@ -937,3 +937,21 @@ en vez de leer `mis_clientes_subadmin()`.
 dato equivocado.
 **Qué lo evita ahora:** al decir «la moto de X», mirar primero si tiene un préstamo activo; al decir quién ve qué,
 citar la función de la base que lo decide (`mis_clientes_subadmin`, `mis_visitas_asignadas`) y no la intuición.
+
+### 30-dic-2026 · En el bono de los supervisores conté como «pagada» una semana que la nómina no paga
+**Lo que dije:** que una moto contaba como «pagó su semana» aunque el cliente no hubiera abonado esa semana la cuota
+del acuerdo, y le mostré al dueño totales armados así.
+**Lo que era verdad:** en la nómina la semana y la cuota del acuerdo van juntas: si la cuota llega en otra semana, se
+paga como atrasada, y si no llega, no se paga. Mi cuenta daba por pagadas 32 semanas que se cubrieron con un acuerdo
+(papel, sin plata) y 163 en que la cuota llegó en otra semana. Medido con `nominaSemanaDetallada()`: la nómina pagó
+152 de esas 163 como atrasadas. Con la regla de la nómina, el total era $2.753.217.
+**Por qué me equivoqué:** clasifiqué los renglones por su nombre (`pago_otra_semana`, `acuerdo_cubrio`) sin leer qué
+hace la nómina con cada uno.
+**Quién lo cazó:** yo, al leer el código de la nómina para contestarle al dueño «¿cómo se está pagando la nómina
+actualmente?». Se le explicó, eligió la regla de la nómina y el PDF salió con esa.
+**Lo otro del mismo día:** cuatro veces el dueño dijo que no entendía («aun no entendi», «no me has entendido?»). La
+explicación iba dentro de la ventana de la pregunta, que tapa el resto. Entendió cuando se lo expliqué en el mensaje,
+con un ejemplo y una tabla.
+**Qué lo evita ahora:** cuando una cuenta nueva diga que «es como la nómina», leer en `nominaCobradores.ts` qué hace
+la nómina con cada caso y medir las dos cuentas lado a lado antes de mostrarle una cifra al dueño. Y las explicaciones
+van en el mensaje, con un ejemplo; la ventana de la pregunta lleva solo la pregunta.

@@ -2554,3 +2554,34 @@ RLZ98H, prestada al cliente de la DQL78I, que es de ARIZA). Semana del 21 al 27-
 1.494 pruebas (32 nuevas en `nominaD122.test.ts`, 5 escritas antes del cambio) y build en verde.
 **Queda abierto:** la «retención en campo» con multa y firma del cliente, para que nadie ponga multas sin hacer la
 gestión (para otra sesión); «Inmovilizar» no pregunta si la moto la trajo el cliente (DPU60I).
+
+### D-123 · 30-dic-2026 · Bono de fin de año de los supervisores: por moto, según el % de semanas pagadas cada mes
+*(Pago de una sola vez, aparte de la nómina. No hay código ni migración: se midió con la sesión del dueño, solo lectura.
+D-120 sigue en su rama, sin publicar.)*
+**Pedido del dueño:** «sacar un cálculo según la gestión de los supervisores a lo largo del tiempo»; «es un bono de fin
+de año que se les va a dar». Cerró cada punto de la regla uno por uno y eligió «a) Como la nómina».
+**Qué se decidió:**
+1. Se paga **por moto**, según el cumplimiento del mes: menos de 60 % → $0 · 60 % a menos de 80 % → $3.000 · 80 % a
+   menos de 90 % → $4.000 · 90 % a 100 % → $5.000. El % del mes se lee con un decimal (punto 7).
+2. Cada semana (lunes a domingo) se miran las motos que tenían que pagar su semana y cuántas la pagaron completa y a
+   tiempo. El mes es el promedio simple de sus semanas (el % y el número de motos); la semana va al mes donde cae su
+   jueves. Pago del mes = motos promedio × valor por moto. Cada mes se paga aparte y el bono es la suma.
+3. «Pagó su semana» se cuenta **igual que en la nómina**: la semana y la cuota del acuerdo van juntas, cuenta el día en
+   que el cliente pagó aunque la oficina lo registre después, y la semana que se cubrió con un acuerdo (sin plata) no
+   cuenta como pagada.
+4. No entran en la cuenta (ni suman ni restan): motos retenidas o guardadas, semanas rodadas al final, contratos
+   diarios, semanas en que no le tocaba pagar, motos que cambiaron de supervisor esa semana y motos sin supervisor
+   seguro.
+5. Empieza el 24-ago: antes del 22-ago el sistema no anotaba qué semana pagaba cada cliente. La semana del 24 al 30-ago
+   es una cuenta aparte y se muestra junto a septiembre.
+6. Al supervisor que entró el 30-nov no se le cuenta su primera semana: solo 2 motos tenían que pagar.
+7. Un mes de un supervisor dio 59,9999 %. Con un decimal se lee 60,0 %, y el dueño decidió pagarlo («Sí, pagarle
+   $111.750»). Desde ahí el % del mes se lee con un decimal; ningún otro mes cambió de escalón.
+**Resultado (medido el 30-dic a las 7:10 p. m., semanas hasta el 27-dic):** total **$2.864.967** entre los 6
+supervisores; 4.297 semanas de moto revisadas y 3.074 pagadas. El detalle por supervisor, mes por mes y placa por
+placa, está en el PDF que se le entregó al dueño (no se versiona).
+**Cómo se calculó:** con `nominaSemanaDetallada()` de `src/utils/nominaCobradores.ts`, corrida en el navegador semana
+por semana con los mismos datos de la nómina. Los datos quedaron en un archivo con huella SHA-256, y el programa que
+hace el PDF comprueba la huella y los totales antes de imprimir.
+**Qué se tocó de lo que ya había:** nada. No cambia la nómina, ni el cobro, ni la base.
+**Queda abierto:** nada. Es un pago de una sola vez; si se vuelve a dar, se mide otra vez con la misma regla.

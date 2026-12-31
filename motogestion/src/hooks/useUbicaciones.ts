@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase";
 import { createTableStore } from "./createTableStore";
+import { mensajeFallaRecoleccion } from "../utils/inmovilizacion";
 
 export type UbicacionFisica = "con_cliente" | "bodega" | "oficina" | "taller" | "patios_transito" | "fiscalia" | "otro";
 // `prestamo_entrega` / `prestamo_devolucion` (mig 164, 22-sep-2026): prestar un reemplazo era el
@@ -195,6 +196,47 @@ export function useUbicaciones() {
     };
   }
 
+  /**
+   * La recolección por mora ENTERA en una sola transacción de la base (mig 248, D-124): recepción,
+   * historial, gestión, contrato Suspendido, moto Recuperada (o Mantenimiento), multa y lavada.
+   * Queda todo o no queda nada. `recepcion_id` lo pone la ventana al abrirse: si la señal se corta
+   * después de guardar y se vuelve a tocar el botón, la base lo reconoce y contesta «ya estaba».
+   * Las otras ventanas que reciben motos siguen con `registrarRecepcion` (están en el tablero).
+   */
+  async function registrarRecoleccion(data: {
+    recepcion_id: string;
+    contrato_id: string;
+    moto_id: string;
+    condicion_general: CondicionVehiculo;
+    descripcion_danos: string | null;
+    kilometros: number | null;
+    ubicacion_destino: UbicacionFisica;
+    nombre_entrega: string;
+    fotos: string[];
+    observaciones: string | null;
+    lavado: boolean;
+    llave_entregada: boolean;
+  }): Promise<{ error: string | null; yaEstaba: boolean }> {
+    const { data: res, error } = await supabase.rpc("registrar_recoleccion", {
+      p_recepcion_id: data.recepcion_id,
+      p_contrato_id: data.contrato_id,
+      p_moto_id: data.moto_id,
+      p_condicion: data.condicion_general,
+      p_danos: data.descripcion_danos,
+      p_kilometros: data.kilometros,
+      p_destino: data.ubicacion_destino,
+      p_nombre_entrega: data.nombre_entrega,
+      p_fotos: data.fotos,
+      p_observaciones: data.observaciones,
+      p_lavado: data.lavado,
+      p_llave: data.llave_entregada,
+    });
+    if (error) return { error: mensajeFallaRecoleccion(error), yaEstaba: false };
+    // Igual que registrarRecepcion: la lista ya tiene que mostrar la moto en su sitio al cerrar.
+    await Promise.all([recepcionesStore.refetch(true), historialStore.refetch(true)]);
+    return { error: null, yaEstaba: (res as { ya_estaba?: boolean } | null)?.ya_estaba === true };
+  }
+
   async function crearAcuerdoTiempo(data: {
     contrato_id: string;
     cliente_id: string;
@@ -262,6 +304,7 @@ export function useUbicaciones() {
     acuerdos,
     cambiarUbicacion,
     registrarRecepcion,
+    registrarRecoleccion,
     crearAcuerdoTiempo,
     subirDocumentoAcuerdo,
     subirFotoRecepcion,

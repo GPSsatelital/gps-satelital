@@ -2585,3 +2585,32 @@ por semana con los mismos datos de la nómina. Los datos quedaron en un archivo 
 hace el PDF comprueba la huella y los totales antes de imprimir.
 **Qué se tocó de lo que ya había:** nada. No cambia la nómina, ni el cobro, ni la base.
 **Queda abierto:** nada. Es un pago de una sola vez; si se vuelve a dar, se mide otra vez con la misma regla.
+
+## D-124 · 31-dic-2026 · La recolección se guarda toda o no se guarda nada (caso DQL71I)
+*(Migración 248 y la ventana de recolección, en la rama `claude/bold-villani-aeac73`. D-120 sigue en su rama, sin
+publicar.)*
+**El caso:** el 31-dic a las 09:48 CARLOS ARIZA recolectó la DQL71I. La ventana guardaba por pasos sueltos (recepción →
+gestión → suspender el contrato → multa → lavada) y algo se cortó después de la gestión: quedaron la recepción y la
+gestión, pero el contrato siguió Activo y la moto Asignada, sin multa, lavada ni acta. Lo intentó tres veces (09:48,
+09:52 y 09:58): el candado de la recepción (mig 204, 30 minutos) frenó las dos últimas, porque cada intento empezaba
+otra vez desde la recepción. Medido: de 234 recepciones por retención o liquidación desde el 1-oct, es la única que
+quedó así, y en la nómina de ARIZA la retención cuenta una sola vez ($17.500).
+**Pedido del dueño:** «no veo corrección para que no vuelva a pasar». Eligió: «Solo la recolección — arreglo la ventana
+que falló y anoto las otras 4 en el tablero para después». La DQL71I se completa por SQL (lo corre el dueño).
+**Qué se decidió:**
+1. La recolección por mora es **una sola operación de la base** (`registrar_recoleccion`, mig 248): los mismos pasos,
+   en el mismo orden y con los mismos valores ($30.000 de multa, $15.000 de lavada), pero si uno falla no queda nada.
+2. El número de la recepción lo pone la ventana al abrirse. Si se corta la señal después de guardar y se vuelve a
+   tocar el botón, la base contesta «ya estaba» y no repite nada. Las fotos ya subidas no se vuelven a subir.
+3. Recolecta quien podía hacerlo hasta hoy: con el permiso «recolectar_moto» y siendo ADMIN, ADMIN_PRINCIPAL o
+   SECRETARIA, o SUBADMIN con la moto a su cargo. Solo contratos Activos y con esa moto, como las dos entradas de la app.
+4. El acta sigue aparte y después, como antes: si falla, se reintenta solo el acta.
+**Qué se tocó de lo que ya había:** `ModalRecoleccion.tsx` (los 5 pasos sueltos pasan a ser una llamada; el acta,
+igual), `useUbicaciones.ts` (una función nueva al lado de `registrarRecepcion`, que no se tocó) e `inmovilizacion.ts`
+(el texto que ve el funcionario si no se guarda, con su prueba).
+**Qué NO se tocó:** las otras ventanas que reciben motos (Motos › recepción, entregar/devolver, prestar, liquidar:
+quedan en el tablero), los candados de la 204, los valores de la multa y la lavada, la nómina y el acta.
+**Qué puede verse distinto:** si algo falla, el funcionario lee «No se guardó nada: …» con el motivo, o «Se cortó la
+señal… Toca el botón otra vez» cuando no se sabe si alcanzó a guardarse. Un contrato sin moto ya no se puede recolectar
+(medido el 31-dic: ninguno de los 334 contratos Activos está sin moto).
+**Queda abierto:** las otras 4 ventanas (tablero, SIGUIENTE 8) y el acta que le falta a la DQL71I.

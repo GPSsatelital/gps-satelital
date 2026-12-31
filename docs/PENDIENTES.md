@@ -24,6 +24,15 @@ mismo día se guarda en GitHub en una rama con nombre, nunca en archivos sueltos
 el mismo commit que cierra cada tarea.
 
 **▶️ AHORA (una sola cosa)**
+- 🔨 **31-dic: la recolección se guarda TODA o no se guarda NADA** (D-124, mig 248; caso DQL71I; arreglo aprobado por el
+  dueño el 31-dic: «Solo la recolección»). La ventana guardaba por pasos sueltos y la DQL71I quedó a medias (recepción y
+  gestión sí; contrato Activo, sin multa, lavada ni acta); al reintentar, el candado de la recepción frenaba todo. Ahora
+  una función de la base (`registrar_recoleccion`) lo hace en una sola operación, y el reintento con el mismo número
+  contesta «ya estaba». Código en la rama `claude/bold-villani-aeac73`: tsc, 1.499 pruebas y build en verde.
+  🔲 El dueño corre la 248 (prueba adentro) · 🔲 verla a 375 px sin guardar nada · 🔲 publicar.
+  🔲 DQL71I: el SQL de corrección (31-dic, en el chat) seguía sin correr a las 12:40 p. m. (contrato Activo, 0 deudas).
+  Que ARIZA no la vuelva a recolectar mientras tanto: el candado de 30 minutos ya venció y quedaría repetida.
+  🔲 Preguntarle a ARIZA qué decía el primer mensaje rojo (el de las 09:48), para saber qué paso falló.
 - ✅ **23 y 29-dic: la nómina — la retención paga UNA semana, la prestada va a la moto propia y nada se paga dos veces**
   (D-122, pedido del dueño el 23-dic). Hecho y probado: tsc, 1.494 pruebas y build; comparado con los datos reales
   (semana del 14-dic $3.146.250 → $3.123.750; del 21-dic $2.890.000 → $2.886.250). **Publicado el 29-dic** por pedido del
@@ -294,6 +303,19 @@ el mismo commit que cierra cada tarea.
    🧑 Mientras tanto: avisarle al equipo que **no aprieten «Aprobar visita» ni «Repetir visita» en clientes que ya tienen
    moto**. Una clienta aprobada el 29-dic quedó con la visita sin marcar: sigue su flujo normal (dueño: «que todo quede
    con su flujo normal en la app»); en «Aprobados» sale de última hasta que le marquen la visita.
+8. 💻 **(31-dic, D-124) Las otras 4 ventanas que reciben una moto tienen el mismo hueco que tenía la recolección.**
+   Guardan por pasos sueltos: si algo falla después de la recepción, queda a medias, y el candado de 30 minutos (mig
+   204) frena el reintento. Dueño, 31-dic: «arreglo la ventana que falló y anoto las otras 4 en el tablero para
+   después». (a) Motos › «Registrar recepción» (`MotosView.tsx`, `handleRegistrarRecepcion`: recepción → suspender →
+   multa → lavada) · (b) `ModalEntregaDevolucion.tsx` (recepción «otro» → reactivar el contrato) · (c)
+   `ModalPrestarReemplazo.tsx` (recepción «prestamo_entrega» → prestar) · (d) `ModalIniciarLiquidacion.tsx` (ya reanuda
+   la liquidación, pero si falla la multa o la lavada después de suspender, el reintento se las salta). La
+   `ModalDevolverReemplazo.tsx` ya lo tenía resuelto (`recepcionHecha` + `reintentarCierre`). Molde: la 248. Plan y sí
+   del dueño antes de tocar.
+   **Mejora aparte, para que el dueño elija:** un botón «Hacer el acta que faltó» para una recepción que quedó sin acta
+   (hoy no hay cómo; le daría su acta a la DQL71I).
+   Visto en la barrida del 31-dic, sin revisar: 17 retenciones desde el 1-oct sin multa en la hora siguiente (todas sí
+   quedaron suspendidas); falta ver si la multa se quitó a mano.
 
 Después: ~~la entrega 2 de la evaluación~~ ✅ publicada el 11-dic (D-109) · el **acta de entrega y recibo**: terminada en
 su rama y publicada el 15-dic (D-114) · la parte 2 del taller · ~~el candado de los mensajes~~ ✅ publicado el 11-dic · los P0

@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useUbicaciones, type UbicacionFisica, type CondicionVehiculo } from "../hooks/useUbicaciones";
-import { useContratos } from "../hooks/useContratos";
-import { MULTA_RECOLECCION, VALOR_LAVADA } from "../utils/inmovilizacion";
+import { MULTA_RECOLECCION } from "../utils/inmovilizacion";
 import PreguntasRecepcion from "./PreguntasRecepcion";
-import { useDeudas } from "../hooks/useDeudas";
-import { useGestiones } from "../hooks/useGestiones";
 import { useAuth } from "../contexts/AuthContext";
+import { idNuevoActa } from "../utils/actaVehiculo";
 import { inputStyle, labelStyle, primaryBtn, secondaryBtn } from "../styles/shared";
 import MoneyInput from "./MoneyInput";
 import { ANGULOS_FOTO, IconoAngulo, fotosQueFaltan, type AnguloFoto } from "./FotosAngulos";
@@ -19,6 +17,10 @@ import CopiaActa from "./CopiaActa";
 // contrato, marca la moto Recuperada (o Mantenimiento si entra directo a taller),
 // crea la multa de recolección (ver MULTA_RECOLECCION) y deja la gestión tipo "recoleccion".
 // Reemplaza el confirm() simple que hacía todo sin evidencia.
+//
+// Desde el 31-dic (mig 248, D-124) todo eso es UNA sola operación en la base: queda todo o no queda
+// nada. Antes eran pasos sueltos: la DQL71I quedó a medias (recepción y gestión sí; contrato sin
+// suspender, sin multa ni lavada) y el candado de la recepción no dejaba terminarla al reintentar.
 //
 // Desde el 7-nov (D-066) lleva el ACTA DE ENTREGA Y RECIBO: se llena aquí mismo y se guarda al final,
 // después de todo lo demás, porque cuelga de la recepción. Si el acta falla, la recolección ya quedó:
@@ -41,11 +43,14 @@ const DESTINOS: { value: UbicacionFisica; label: string }[] = [
 ];
 
 export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre, motoId, placa, onClose, onDone }: Props) {
-  const { registrarRecepcion } = useUbicaciones();
-  const { suspenderContrato } = useContratos();
-  const { registrarDeuda } = useDeudas();
-  const { registrarGestion } = useGestiones();
+  const { registrarRecoleccion } = useUbicaciones();
   const { profile } = useAuth();
+  // El número de la recepción nace al abrir la ventana y no cambia: si la señal se corta después de
+  // guardar y se vuelve a tocar el botón, la base lo reconoce y no repite nada (mig 248).
+  const [recepcionId] = useState(idNuevoActa);
+  const [yaEstaba, setYaEstaba] = useState(false);
+  // Lo que ya se subió no se sube otra vez al reintentar (la DQL71I dejó tres juegos de las mismas fotos).
+  const subidas = useRef<Partial<Record<AnguloFoto, { dataUrl: string; url: string }>>>({});
 
   const [condicion, setCondicion] = useState<CondicionVehiculo>("buena");
   const [danos, setDanos] = useState("");
@@ -71,11 +76,18 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
     for (const { key, label } of ANGULOS_FOTO) {
       const dataUrl = fotosAngulos[key];
       if (!dataUrl) continue;
+      const ya = subidas.current[key];
+      if (ya && ya.dataUrl === dataUrl) {
+        urls.push(ya.url);
+        fotos.push({ label, url: ya.url, dataUrl });
+        continue;
+      }
       const blob = await (await fetch(dataUrl)).blob();
       const path = `recepciones/${motoId ?? contratoId}/${key}_${Date.now()}.jpg`;
       const { error: up } = await supabase.storage.from("documentos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
       if (!up) {
         const { data } = supabase.storage.from("documentos").getPublicUrl(path);
+        subidas.current[key] = { dataUrl, url: data.publicUrl };
         urls.push(data.publicUrl);
         fotos.push({ label, url: data.publicUrl, dataUrl });
       } else {
@@ -94,82 +106,41 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
   async function handleGuardar() {
     if (guardando) return;
     if (!profile) { setError("Sesión no válida."); return; }
-    if (motoId && acta.falta) { setError(acta.falta); return; }
+    // Sin moto no hay nada que recoger (medido el 31-dic: ningún contrato Activo está sin moto).
+    if (!motoId) { setError("Este contrato no tiene moto asignada: no hay moto que recolectar."); return; }
+    if (acta.falta) { setError(acta.falta); return; }
     const faltantes = fotosQueFaltan(fotosAngulos, acta.sinFotoDePersona);
     if (faltantes.length > 0) { setError(`Falta la foto: ${faltantes.map(a => a.label).join(", ")}.`); return; }
+    // La llave se pregunta SIEMPRE en una recolección: es justo el caso en que el cliente
+    // puede no estar y el funcionario llega con la copia. Sin respuesta no se guarda.
+    if (llaveEntregada == null) { setError("Indica cómo llegó la llave: ¿la entregó el cliente o hubo que ir con la copia?"); return; }
     setError(null);
     setGuardando(true);
     try {
-      // Lo que el acta necesita de la recepción: su id y las fotos (con la foto del teléfono, para el PDF).
-      let recepcionId: string | null = null;
-      let fotosActa: FotoActa[] = [];
+      const { urls: fotosUrls, fallidas, fotos: fotosActa } = await subirFotos();
+      if (fallidas > 0) { setError(`No se pudieron subir ${fallidas} foto(s). Revisa la conexión e intenta de nuevo — la recolección necesita las 6 fotos como respaldo.`); return; }
 
-      // 1. Recepción del vehículo con evidencia
-      if (motoId) {
-        // La llave se pregunta SIEMPRE en una recolección: es justo el caso en que el cliente
-        // puede no estar y el funcionario llega con la copia. Sin respuesta no se guarda.
-        if (llaveEntregada == null) { setError("Indica cómo llegó la llave: ¿la entregó el cliente o hubo que ir con la copia?"); return; }
-        const { urls: fotosUrls, fallidas, fotos } = await subirFotos();
-        if (fallidas > 0) { setError(`No se pudieron subir ${fallidas} foto(s). Revisa la conexión e intenta de nuevo — la recolección necesita las 6 fotos como respaldo.`); return; }
-        fotosActa = fotos;
-        const { error: errRec, id: idRec } = await registrarRecepcion({
-          moto_id: motoId,
-          contrato_id: contratoId,
-          cliente_id: clienteId,
-          motivo: "retencion_mora",
-          condicion_general: condicion,
-          descripcion_danos: danos || undefined,
-          kilometros: kilometros ? Number(kilometros) : undefined,
-          ubicacion_destino: destino,
-          quien_recibe: profile.id,
-          nombre_entrega: clienteNombre,
-          fotos: fotosUrls,
-          observaciones: observaciones || undefined,
-          lavado,
-          llave_entregada: llaveEntregada,
-        });
-        if (errRec) { setError("Error al registrar la recepción: " + errRec); return; }
-        recepcionId = idRec;
-      }
-
-      // 2. Gestión de recolección (historial + ANCLA del reloj de 7 días para liquidar).
-      // Si esto falla y se siguiera, la moto quedaría Suspendida/Recuperada sin gestión → el
-      // reloj de retención nunca arrancaría (diasRetenida=0 para siempre). Por eso se aborta aquí.
-      const { error: errGest } = await registrarGestion(contratoId, "recoleccion", "Moto recolectada por mora — recepción registrada", profile.id);
-      if (errGest) { setError("Error al registrar la gestión de recolección: " + errGest); return; }
-
-      // 3. Contrato → Suspendido, moto → Recuperada
-      const { error: errSusp } = await suspenderContrato(contratoId, motoId, "mora");
-      if (errSusp) { setError("Error al suspender el contrato: " + errSusp); return; }
-
-      // 3b. Si entra directo a taller, el estado físico manda sobre "Recuperada"
-      if (motoId && destino === "taller") {
-        await supabase.from("motos").update({ estado: "Mantenimiento" }).eq("id", motoId);
-      }
-
-      // 4. Multa de recolección (se cobra cada vez que se recolecta)
-      const { error: errDeuda } = await registrarDeuda(
-        contratoId, "multa_recoleccion", "Multa por recolección/inmovilización", MULTA_RECOLECCION, profile.id,
-      );
-      if (errDeuda) { setError("Error al registrar la multa: " + errDeuda); return; }
-
-      // 5. Lavada (2-sep): si se marcó, nace la deuda sola — mismo concepto `lavada` que ya se
-      // podía crear a mano desde Cartera, ahora sin que nadie tenga que acordarse.
-      if (lavado) {
-        const { error: errLav } = await registrarDeuda(
-          contratoId, "lavada", "Lavada del vehículo al recibirlo", VALOR_LAVADA, profile.id,
-        );
-        if (errLav) { setError("La moto quedó recibida y la multa creada, pero falló crear la deuda de la lavada: " + errLav); return; }
-      }
-
+      // Recepción, gestión (el ancla del reloj de 7 días para liquidar), contrato Suspendido, moto
+      // Recuperada (o Mantenimiento si va a taller), multa y lavada: UNA operación en la base.
+      const { error: errRec, yaEstaba: yaEstabaGuardada } = await registrarRecoleccion({
+        recepcion_id: recepcionId,
+        contrato_id: contratoId,
+        moto_id: motoId,
+        condicion_general: condicion,
+        descripcion_danos: danos || null,
+        kilometros: kmNumero,
+        ubicacion_destino: destino,
+        nombre_entrega: clienteNombre,
+        fotos: fotosUrls,
+        observaciones: observaciones || null,
+        lavado,
+        llave_entregada: llaveEntregada,
+      });
+      if (errRec) { setError(errRec); return; }
+      setYaEstaba(yaEstabaGuardada);
       setExito(true);
-      if (!motoId) {
-        setTimeout(() => { onDone?.(); onClose(); }, 1200);
-        return;
-      }
 
-      // 6. El acta, al final: cuelga de la recepción. Si falla, todo lo de arriba ya quedó guardado.
-      if (!recepcionId) { setError("La recolección quedó guardada, pero la recepción no devolvió su número y el acta no se pudo hacer."); return; }
+      // El acta, al final: cuelga de la recepción. Si falla, la recolección ya quedó guardada.
       await acta.guardar({
         recepcionId,
         km: kmNumero,
@@ -318,6 +289,7 @@ export default function ModalRecoleccion({ contratoId, clienteId, clienteNombre,
         {exito && (
           <div style={{ color: "var(--ok-ink)", background: "var(--ok-soft)", padding: "10px 14px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
             Recolección registrada: contrato suspendido y multa creada.
+            {yaEstaba && <div style={{ fontWeight: 500, fontSize: 12, marginTop: 4 }}>Ya había quedado guardada en el intento anterior: no se repitió nada.</div>}
           </div>
         )}
 

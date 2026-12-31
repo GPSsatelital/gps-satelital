@@ -1,5 +1,29 @@
 import { describe, it, expect } from "vitest";
-import { razonParaInmovilizar, motivoNoInmovilizable } from "./inmovilizacion";
+import { razonParaInmovilizar, motivoNoInmovilizable, mensajeFallaRecoleccion } from "./inmovilizacion";
+
+// La recolección se guarda toda o nada (mig 248, D-124). Lo que la pantalla le dice al funcionario
+// decide si vuelve a tocar el botón (seguro: el reintento no repite nada) o si lee por qué no entró.
+describe("mensajeFallaRecoleccion", () => {
+  it("sin señal: no se sabe si quedó, se pide tocar otra vez", () => {
+    expect(mensajeFallaRecoleccion({ message: "TypeError: Failed to fetch", code: "" }))
+      .toMatch(/^Se cortó la señal .* Toca el botón otra vez/);
+    expect(mensajeFallaRecoleccion({ message: "TypeError: Load failed" })).toMatch(/^Se cortó la señal/);
+  });
+  it("la página de error de un servidor de en medio tampoco dice si quedó", () => {
+    expect(mensajeFallaRecoleccion({ message: "<html><body>502 Bad Gateway</body></html>" })).toMatch(/^Se cortó la señal/);
+  });
+  it("la base contestó: no guardó nada y se dice por qué, con sus palabras", () => {
+    expect(mensajeFallaRecoleccion({
+      message: "Este contrato ya no está Activo (está Suspendido): no se recolecta otra vez.", code: "P0001",
+    })).toBe("No se guardó nada: Este contrato ya no está Activo (está Suspendido): no se recolecta otra vez.");
+  });
+  it("falta correr la migración 248", () => {
+    expect(mensajeFallaRecoleccion({ message: "Could not find the function", code: "PGRST202" })).toMatch(/migración 248/);
+  });
+  it("la sesión se venció: no sirve tocar otra vez, hay que volver a entrar", () => {
+    expect(mensajeFallaRecoleccion({ message: "JWT expired", code: "PGRST301" })).toMatch(/^Tu sesión se venció/);
+  });
+});
 
 // Reglas de CUÁNDO se le puede quitar la moto a un cliente. Es lo más delicado del sistema:
 // abrirlo de más es quitarle la herramienta de trabajo a alguien que está cumpliendo; cerrarlo

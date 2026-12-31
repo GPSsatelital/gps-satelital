@@ -40,6 +40,30 @@ export const MULTA_RECOLECCION = 30000;
  */
 export const VALOR_LAVADA = 15000;
 
+/**
+ * Qué decirle al funcionario cuando la recolección no se guardó (mig 248, D-124). Desde la 248 la
+ * base la guarda TODA o no guarda nada; lo único que la pantalla no puede saber es si la señal se
+ * cortó DESPUÉS de guardarse. Por eso, ante la duda, se le pide tocar el botón otra vez: la ventana
+ * manda el mismo número de recepción y la base contesta «ya estaba», sin repetir nada.
+ * Caso que lo originó: DQL71I, 31-dic — la ventana vieja guardaba por pasos y quedó a medias.
+ */
+export function mensajeFallaRecoleccion(error: { message?: string | null; code?: string | null }): string {
+  const m = (error.message ?? "").trim();
+  const code = error.code ?? "";
+  if (code === "PGRST202") {
+    return "Falta actualizar la base de datos (migración 248). No se guardó nada: avisa a la oficina.";
+  }
+  if (code === "PGRST301" || /jwt expired/i.test(m)) {
+    return "Tu sesión se venció. No se guardó nada: vuelve a entrar a la app y repite la recolección.";
+  }
+  // Contestó la base (código de Postgres de 5 caracteres): no guardó nada y dice por qué.
+  if (/^[0-9A-Z]{5}$/.test(code) && m && m.length <= 300 && !m.startsWith("<")) {
+    return `No se guardó nada: ${m}`;
+  }
+  // Sin señal, respuesta cortada o la página de error de un servidor de en medio: no se sabe.
+  return "Se cortó la señal y no se sabe si alcanzó a guardarse. Toca el botón otra vez: si ya había quedado guardada, no se repite nada.";
+}
+
 export type RazonInmovilizar = "mora" | "gabela" | "deuda";
 
 /** Rótulo corto para mostrar POR QUÉ se habilitó (queda en pantalla y en la gestión). */

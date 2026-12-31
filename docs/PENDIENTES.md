@@ -29,8 +29,10 @@ el mismo commit que cierra cada tarea.
   gestión sí; contrato Activo, sin multa, lavada ni acta); al reintentar, el candado de la recepción frenaba todo. Ahora
   una función de la base (`registrar_recoleccion`) lo hace en una sola operación, y el reintento con el mismo número
   contesta «ya estaba». Código en la rama `claude/bold-villani-aeac73`: tsc, 1.499 pruebas y build en verde.
-  🔲 El dueño corre la 248 (prueba adentro) · 🔲 verla a 375 px sin guardar nada · 🔲 publicar.
-  🔲 DQL71I: el SQL de corrección (31-dic, en el chat) seguía sin correr a las 12:40 p. m. (contrato Activo, 0 deudas).
+  ✅ Vista a 375 px con una base de mentira, sin guardar nada real: guarda, el reintento dice «ya estaba», la señal
+  cortada y el contrato que ya no está Activo dan su mensaje, y sale la copia del acta.
+  🔲 El dueño corre la 248 (prueba adentro) · 🔲 publicar.
+  🔲 DQL71I: el SQL de corrección (31-dic, en el chat) seguía sin correr a las 12:57 p. m. (contrato Activo, 0 deudas).
   Que ARIZA no la vuelva a recolectar mientras tanto: el candado de 30 minutos ya venció y quedaría repetida.
   🔲 Preguntarle a ARIZA qué decía el primer mensaje rojo (el de las 09:48), para saber qué paso falló.
 - ✅ **23 y 29-dic: la nómina — la retención paga UNA semana, la prestada va a la moto propia y nada se paga dos veces**

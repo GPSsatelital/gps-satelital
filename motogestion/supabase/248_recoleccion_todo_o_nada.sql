@@ -251,8 +251,9 @@ begin
   exception when sqlstate 'ZZ248' then
     v_res := sqlerrm;
   end;
+  -- Ojo: concat_ws escribe un sí/no como 't'/'f'; lo que viene de ->> (texto del JSON) queda 'true'/'false'.
   if v_res is distinct from
-     'false|true|true|1|true|1|1|Suspendido/mora|Recuperada/bodega|lavada:15000:15000,multa_recoleccion:30000:30000' then
+     'false|true|t|1|t|1|1|Suspendido/mora|Recuperada/bodega|lavada:15000:15000,multa_recoleccion:30000:30000' then
     raise exception 'PRUEBA 248 (a) falló: %. No se guardó nada.', v_res;
   end if;
 
@@ -284,7 +285,7 @@ begin
   exception when sqlstate 'ZZ248' then
     v_res := sqlerrm;
   end;
-  if v_res is distinct from 'true|0|true|true|true|true|Activo|true' then
+  if v_res is distinct from 't|0|t|t|t|t|Activo|t' then
     raise exception 'PRUEBA 248 (b) falló: %. No se guardó nada.', v_res;
   end if;
 

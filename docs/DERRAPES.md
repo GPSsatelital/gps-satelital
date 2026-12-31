@@ -955,3 +955,16 @@ con un ejemplo y una tabla.
 **Qué lo evita ahora:** cuando una cuenta nueva diga que «es como la nómina», leer en `nominaCobradores.ts` qué hace
 la nómina con cada caso y medir las dos cuentas lado a lado antes de mostrarle una cifra al dueño. Y las explicaciones
 van en el mensaje, con un ejemplo; la ventana de la pregunta lleva solo la pregunta.
+
+### 31-dic-2026 · La prueba de la migración 248 esperaba «true» y la base escribe «t»
+**Lo que pasó:** le entregué al dueño la 248 diciendo que tenía su prueba adentro. Al correrla, la prueba la frenó:
+«PRUEBA 248 (a) falló: false|true|t|1|t|…». La función había hecho todo bien (guardó, el reintento dijo «ya estaba»,
+la segunda recolección no entró, contrato Suspendido, multa y lavada). Lo que estaba mal era lo que la prueba esperaba:
+`concat_ws` escribe un sí/no como `t`/`f`, y yo había escrito `true`. La parte (b) tenía el mismo defecto.
+**Por qué me equivoqué:** escribí el resultado esperado de memoria y no lo comparé con una corrida real. Probé la
+ventana con una base de mentira, pero la prueba de la base solo se puede correr en la base, y eso lo hace el dueño.
+**Quién lo cazó:** la prueba misma, en la base, al correrla el dueño. No se guardó nada: medido después (13:03), la
+función no existía y la 248 no estaba anotada.
+**Qué lo evita ahora:** en una prueba que arma un texto con `concat_ws`, los sí/no se esperan como `t`/`f` (o se
+convierten antes con `::text`, que sí da `true`/`false`). Y antes de entregar una migración con prueba, leer línea
+por línea cómo sale cada pedazo del texto esperado.
